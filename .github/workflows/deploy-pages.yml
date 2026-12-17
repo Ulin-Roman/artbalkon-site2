@@ -1,62 +1,96 @@
-name: Configure the independent preview
+name: Publish ArtBalkon preview
+
 on:
   push:
     branches: [main]
-    paths: ['.github/workflows/deploy-pages.yml']
+  workflow_dispatch:
+
 permissions:
-  contents: write
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
 jobs:
-  configure:
-    if: github.repository == 'Ulin-Roman/artbalkon-site2'
+  deploy:
     runs-on: ubuntu-latest
+    env:
+      PAGES_ARTIFACT_NAME: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
-      - name: Keep preview traffic out of production analytics and update the preview notes
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install build dependencies
+        run: npm ci
+      - name: Sync Yandex review summary
         run: |
-          set -euo pipefail
-          python3 - <<'PY'
-          from pathlib import Path
-          import re
-          def replace(file,pattern,value):
-              path = Path(file)
-              text, count = re.subn(pattern,lambda m: value,path.read_text(),flags=re.S|re.M)
-              assert count == 1, (file,pattern,count)
-              path.write_text(text)
-          replace('src/components.mjs',r'<!-- Yandex[.]Metrika counter -->.*?<!-- /Yandex[.]Metrika counter -->','')
-          replace('src/components.mjs',r'<noscript><div><img src="https://mc[.]yandex[.]ru/watch/113425011"[^>]*></div></noscript>','')
-          replace('src/components.mjs',r'<script src="https://cdn[.]callibri[.]ru/callibri[.]js" defer></script>','')
-          replace('src/content.mjs','metrikaId:113425011,webvisor:true','metrikaId:null,webvisor:false')
-          replace('AGENTS.md',r'^- Постоянное указание пользователя от 12 октября 2026:[^\n]+',
-              '- Этот репозиторий служит для редактирования и предпросмотра на https://ulin-roman.github.io/artbalkon-site2/. После изменений в main проверьте сборку GitHub Pages и опубликованную копию. Деплой на REG.RU и изменения в исходном репозитории в эту публикацию не входят.')
-          replace('README.md',r'^# ArtBalkon$', '''# АртБалкон · Версия для правок
-
-          [Открыть копию на GitHub Pages](https://ulin-roman.github.io/artbalkon-site2/)
-
-          Исходники и фотографии перенесены из [artbalkon-site на 17 декабря 2026 года](https://github.com/Ulin-Roman/artbalkon-site/tree/01a5ba4dc4a3cdc130fb21117141b59870ddaf2f). Копия развивается отдельно. Изменения в `main` публикуются только на GitHub Pages этого репозитория.
-
-          В опубликованной копии отключены отправка заявок, Метрика, Вебвизор и Callibri. Страницы имеют `noindex,follow`. Телефон и внешние ссылки ведут на реальные контакты компании.''')
-          replace('README.md',r'## Заявки и публикация.*?## Локальные формы', '''## Публикация копии
-
-          Workflow `.github/workflows/deploy-pages.yml` запускает проверки и собирает статический сайт для GitHub Pages. Он не загружает файлы на REG.RU. Для воспроизведения сборки на Linux или macOS выполните следующие команды.
-
-          ```sh
-          npm ci
-          export SITE_BASE_PATH=/artbalkon-site2/
-          export SITE_ORIGIN=https://ulin-roman.github.io/artbalkon-site2
-          export SITE_STATIC_ONLY=true
+          node --test scripts/yandex-reviews.test.mjs
+          node scripts/sync-yandex-reviews.mjs
+      - name: Build and verify static preview
+        env:
+          SITE_BASE_PATH: /artbalkon-site2/
+          SITE_ORIGIN: https://ulin-roman.github.io/artbalkon-site2
+          SITE_STATIC_ONLY: 'true'
+        run: |
           npm run build
           npm run check
           npm test
-          ```
-
-          В режиме предпросмотра сайт не публикует sitemap, а формы показывают сообщение и телефон. Вызов по ссылке на телефон и переход в мессенджер остаются доступными.
-
-          ## Локальные формы''')
-          replace('README.md',r'## Реклама и SEO.*?## Проверки','## Проверки')
-          PY
-          git diff --stat
-          git add README.md AGENTS.md src/components.mjs src/content.mjs
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Disable production trackers in the copy and document the Pages-only workflow"
-          git push origin HEAD:refs/heads/main
+          node <<'JS'
+          const fs = require('node:fs');
+          const assert = require('node:assert/strict');
+          const config = JSON.parse(fs.readFileSync('dist/site-config.json', 'utf8'));
+          assert.equal(config.basePath, process.env.SITE_BASE_PATH);
+          assert.equal(config.leadEndpoint, null);
+          assert.equal(config.metrikaId, null);
+          for (const path of fs.readdirSync('dist', { recursive: true })) {
+            if (!path.endsWith('.html')) continue;
+            const html = fs.readFileSync('dist/' + path, 'utf8');
+            assert.doesNotMatch(html, /mc[.]yandex[.]ru|cdn[.]callibri[.]ru|\/artbalkon-site\//i, path);
+          }
+          JS
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Upload dist
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+          name: ${{ env.PAGES_ARTIFACT_NAME }}
+      - name: Install Pages artifact readiness client
+        run: npm install --prefix "$RUNNER_TEMP/pages-artifact-client" --no-save --package-lock=false --ignore-scripts --no-audit --no-fund @actions/artifact@2.1.3
+      - name: Wait for Pages artifact metadata
+        timeout-minutes: 3
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { DefaultArtifactClient } = require(process.env.RUNNER_TEMP + '/pages-artifact-client/node_modules/@actions/artifact');
+            const client = new DefaultArtifactClient();
+            const name = process.env.PAGES_ARTIFACT_NAME;
+            for (let attempt = 1; attempt <= 12; attempt++) {
+              const { artifacts } = await client.listArtifacts();
+              const matches = artifacts.filter(artifact => artifact.name === name);
+              if (matches.length > 1) throw new Error('Ambiguous Pages artifact: ' + name);
+              if (matches.length === 1 && matches[0].size > 0) {
+                core.info('Pages artifact ready: ' + name + ' (id ' + matches[0].id + ')');
+                return;
+              }
+              core.info('Waiting for Pages artifact metadata: ' + attempt + '/12');
+              if (attempt < 12) await new Promise(resolve => setTimeout(resolve, 10000));
+            }
+            throw new Error('Pages artifact metadata did not become visible: ' + name);
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: ${{ env.PAGES_ARTIFACT_NAME }}
+          timeout: '600000'
