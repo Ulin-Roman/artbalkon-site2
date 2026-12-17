@@ -1,0 +1,76 @@
+import {createServer} from 'node:http';
+import {readFile,mkdtemp,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join,resolve,sep,extname} from 'node:path';
+import {execFile} from 'node:child_process';
+import {promisify} from 'node:util';
+import assert from 'node:assert/strict';
+
+// Only the compiled Pages copy is served on loopback. The QA document never goes to dist.
+const types={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.json':'application/json','.webp':'image/webp','.svg':'image/svg+xml','.woff2':'font/woff2'};
+const widths=[320,360,375,412,640,768,820,910,1024,1280,1440];
+function verify(){
+ const log=document.getElementById('report');
+ const frames=Array.from(document.querySelectorAll('iframe'));
+ window.addEventListener('load',async()=>{
+   try{
+    await Promise.all(frames.map(f=>f.contentDocument.fonts.ready));
+    for(const frame of frames){
+     const d=frame.contentDocument, w=frame.contentWindow;
+     const find=s=>d.querySelector(s);
+     const test=(ok,label)=>{if(!ok)throw Error(frame.width+'px '+label)};
+     const fit=stage=>{
+       const overflow=d.documentElement.scrollWidth-d.documentElement.clientWidth;
+       const nodes=[...d.querySelectorAll('body *:not(svg *)')].filter(el=>el.getBoundingClientRect().right>w.innerWidth+1&&w.getComputedStyle(el).visibility!=='hidden').slice(0,5).map(el=>el.tagName+'.'+el.className);
+       test(overflow<=1,stage+' overflow '+overflow+'px '+nodes.join(', '));
+     };
+     test(find('.ab-next').offsetWidth>100,'primary action');
+     const cta=Math.round(find('.ab-next').getBoundingClientRect().bottom);
+     const title=find('#ab-h1');
+     const lines=Math.round(title.offsetHeight/parseFloat(w.getComputedStyle(title).lineHeight));
+     fit('intro');
+     find('.ab-object label:nth-child(2) input').click();
+     find('.ab-service label:nth-child(3) input').click();
+     find('.ab-next').click();
+     test(!find('#ab-contact').hidden && find('[data-ab-summary]').textContent.includes('Лоджия'),'request');
+     find('.ab-channel label:nth-child(2) input').click();
+     test(find('#ab-quick [name="calculation"]').value.includes('MAX'),'channel');
+     fit('contact');
+     find('.ab-back').click();
+     test(find('.ab-service input:checked').value==='Утепление','preserve options');
+     find('.ab-work:nth-child(2) .ab-photo').click();
+     test(find('.ab-gallery').open,'gallery');
+     find('.ab-gallery-nav button:last-child').click();
+     find('.ab-gallery .ab-btn').click();
+     test(!find('.ab-gallery').open && find('[data-ab-case]').textContent.includes('шкафом'),'gallery to request');
+     test(/[0-9]/.test(find('[data-calc-total]').textContent),'detailed estimate');
+     fit('portfolio selection');
+     log.textContent+=' '+frame.width+'px '+lines+' lines, CTA '+cta+'px.';
+    }
+    log.setAttribute('data-result','success');
+   }catch(error){log.textContent+=' ERROR '+error.message;}
+ });
+}
+export async function checkPreviewWidths(directory,base){
+ const root=resolve(directory),profile=await mkdtemp(join(tmpdir(),'artbalkon-qa-'));
+ const server=createServer(async(req,res)=>{
+  res.setHeader('Content-Security-Policy',"default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-src 'self'; form-action 'none'");
+  if(req.url==='/preview-check'){
+   res.setHeader('Content-Type','text/html; charset=utf-8');
+   return res.end(`<!doctype html><meta charset="utf-8"><pre id="report"></pre>${widths.map(width=>`<iframe src="${base}" width="${width}" height="850" style="border:0"></iframe>`).join('')}<script>(${verify.toString()})()</script>`);
+  }
+  const route=new URL(req.url,'http://127.0.0.1').pathname;
+  const file=resolve(root,route.slice(base.length)||'index.html');
+  if(req.method!=='GET'||!route.startsWith(base)||!file.startsWith(root+sep)){res.writeHead(404);res.end();return}
+  try{const data=await readFile(file);res.writeHead(200,{'Content-Type':types[extname(file)]||'application/octet-stream'});res.end(data)}
+  catch{res.writeHead(404);res.end()}
+ });
+ try{
+   await new Promise((ok,fail)=>server.once('error',fail).listen(0,'127.0.0.1',ok));
+   const url='http://127.0.0.1:'+server.address().port+'/preview-check';
+   const {stdout}=await promisify(execFile)('google-chrome',['--headless','--disable-background-networking','--disable-dev-shm-usage','--disable-gpu','--no-first-run','--disable-extensions','--user-data-dir='+profile,'--virtual-time-budget=6500','--dump-dom',url],{timeout:60000,maxBuffer:2**21});
+   const result=stdout.match(/<pre id="report"[^>]*>[^<]*<\/pre>/)?.[0]||'Chrome produced no report';
+   console.log('Responsive homepage:',result);
+   assert.match(result,/data-result="success"/,'Check preview layout and interactions: '+result);
+ }finally{server.close();await rm(profile,{recursive:true,force:true,maxRetries:3})}
+}

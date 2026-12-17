@@ -41,7 +41,9 @@ const optimizeHtml=(html,pagePath)=>html.replace(/https:\/\/[^"\s<>]+\/assets\/[
  const finishingPhoto=tag.match(/data-finishing-photo="(\d+)"/);
  const isPortfolioThumbnail=tag.includes('width="960"');
  let sizes;
- if(/\bclass="[^"]*\bhero-image\b/.test(tag)){
+ if(pagePath==='/' && /^\/assets\/(?:owner-projects\/balcony-office-|social-(?:telegram|vk)-finishing-)/.test(src)){
+  sizes='(max-width:680px) 46vw, (max-width:980px) 25vw, 200px';
+ }else if(/\bclass="[^"]*\bhero-image\b/.test(tag)){
   sizes=heroImageSizes(entry.width/entry.height,{insulation:pagePath==='/uteplenie-balkonov/',preserveDesktop:!preciselySizedDesktopHeroPaths.has(pagePath)});
  }else if(src.startsWith('/assets/finishing-materials/')){
   // Square samples are 88/116 CSS pixels plus the 6% hover zoom.
@@ -112,7 +114,7 @@ const optimizeHtml=(html,pagePath)=>html.replace(/https:\/\/[^"\s<>]+\/assets\/[
  const variants=preview?[...entry.variants,preview].sort((a,b)=>a.width-b.width):entry.variants;
  return dimensionedTag.replace(/\s(?:srcset|sizes)="[^"]*"/g,'').replace('src="'+src+'"','src="'+entry.src+'"') .replace('>',' srcset="'+variants.map(v=>v.src+' '+v.width+'w').join(', ')+'" sizes="'+sizes+'">');
 }).replace(/\/(styles\.css|app\.js)\?v=[^" ]+/g,(_,file)=>'/'+file+'?v='+fingerprint(file==='styles.css'?cssResult.code:appCode));
-import {shellWithQuiz as shell,home,servicePageWithSeo as servicePage,esc,homeHeroImage,serviceHeroAsset} from '../src/components.mjs';
+import {shellWithQuiz as shell,previewHome,servicePageWithSeo as servicePage,esc,serviceHeroAsset} from '../src/components.mjs';
 import {company,services,serviceSeo,integrations} from '../src/content.mjs';
 import {showHeroPrices} from '../src/landing-pages.mjs';
 const rawBase=process.env.SITE_BASE_PATH||'/';
@@ -147,7 +149,26 @@ await rm('dist/phone-mask.mjs');
 await rm('dist/promotion-month.mjs');
 await writeFile('dist/.nojekyll','');
 const routes=[];
-async function page(path,body,meta={}){const dir='dist'+path;await mkdir(dir,{recursive:true});await writeFile(dir+'index.html',baseHtml(optimizeHtml(shell(body,{path,...meta}),path)));if(!meta.noindex)routes.push(path);}
+// Keep the new CSS and interaction code local to the preview homepage.
+const previewBundles=await bundleScript({
+ entryPoints:['src/preview-home.css','src/preview-form.js'],outdir:'dist',
+ entryNames:'[name]-[hash]',write:false,bundle:true,minify:true,format:'iife',
+ target:['chrome100','firefox100','safari15.4'],legalComments:'none'
+});
+const previewTags=[];
+for(const file of previewBundles.outputFiles){
+ const name=relative(resolve('dist'),file.path);
+ await writeFile(file.path,file.contents);
+ previewTags.push(name.endsWith('.css')?'<link rel="stylesheet" href="/'+name+'">':'<script src="/'+name+'" defer></script>');
+}
+async function page(path,body,meta={}){
+ const dir='dist'+path;
+ await mkdir(dir,{recursive:true});
+ let html=shell(body,{path,...meta});
+ if(path==='/')html=html.replace('</head>',previewTags.join('')+'</head>');
+ await writeFile(dir+'index.html',baseHtml(optimizeHtml(html,path)));
+ if(!meta.noindex)routes.push(path);
+}
 const permanentRedirects=[];
 async function redirect(path,target,label){
  const dir='dist'+path,destination=base==='/'?target:base+target.slice(1),canonical=company.origin.replace(/\/$/,'')+target.split('#')[0];
@@ -157,7 +178,7 @@ async function redirect(path,target,label){
  await writeFile(dir+'index.html',html);
  permanentRedirects.push({path,target});
 }
-await page('/',home(),{image:imageAsset(homeHeroImage)});
+await page('/',previewHome(),{image:imageAsset('owner-projects/balcony-office-after.webp')});
 const bundledServiceSlugs=new Set(['balkon-pod-klyuch','krysha-nad-balkonom','mebel-dlya-balkona','elektrika-na-balkone']);
 // These pages offer an individual quote while their starting prices are hidden.
 const quoteOnlySlugs=new Set(['osteklenie-balkonov','uteplenie-balkonov','holodnoe-osteklenie','teploe-osteklenie','panoramnoe-osteklenie']);
