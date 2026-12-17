@@ -1,0 +1,31 @@
+name: Copy ArtBalkon source snapshot
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/deploy-pages.yml']
+permissions:
+  contents: write
+jobs:
+  copy:
+    if: github.repository == 'Ulin-Roman/artbalkon-site2'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Import source and assets without deployment workflows
+        env:
+          SOURCE_SHA: 01a5ba4dc4a3cdc130fb21117141b59870ddaf2f
+        run: |
+          set -euo pipefail
+          test ! -e package.json
+          test "$(git ls-files | wc -l)" -eq 2
+          git fetch --no-tags --depth=1 https://github.com/Ulin-Roman/artbalkon-site.git "$SOURCE_SHA"
+          test "$(git rev-parse FETCH_HEAD)" = "$SOURCE_SHA"
+          git restore --source="$SOURCE_SHA" --staged --worktree -- . ':(exclude).github/workflows'
+          git diff --cached --exit-code "$SOURCE_SHA" -- . ':(exclude).github/workflows'
+          test -f package.json
+          test -f scripts/build.mjs
+          git ls-files | wc -l
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -qm "Copy ArtBalkon from Ulin-Roman/artbalkon-site@$SOURCE_SHA without production workflows"
+          git push origin HEAD:refs/heads/main
