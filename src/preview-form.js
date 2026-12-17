@@ -56,10 +56,24 @@ if(form){
  const expandTarget=()=>{
   if(['#complex-options','#cold-warm-balcony'].includes(location.hash)){
     const section=document.querySelector(location.hash);
-    section.closest('details').open=true;
+    const details=section?.closest('details');
+    if(!details)return;
+    details.open=true;
     section.scrollIntoView({block:'start'});
   }
  };
+ const up=document.querySelector('#scroll-top');
+ if(up&&typeof IntersectionObserver!=='undefined'){
+   const visible=new Set();
+   const observer=new IntersectionObserver(entries=>{
+     for(const {isIntersecting,target} of entries){
+       if(isIntersecting)visible.add(target);
+       else visible.delete(target);
+     }
+     up.classList.toggle('ab-near-action',visible.size>0);
+   });
+   for(const action of document.querySelectorAll('.ab-request,.ab-work .ab-btn,.ab-tasks'))observer.observe(action);
+ }
  addEventListener('hashchange',expandTarget);
  addEventListener('pageshow',()=>{summarize();expandTarget()});
  summarize();
