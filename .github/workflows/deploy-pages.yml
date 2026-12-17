@@ -1,4 +1,4 @@
-name: Copy ArtBalkon source snapshot
+name: Configure the independent preview
 on:
   push:
     branches: [main]
@@ -6,26 +6,57 @@ on:
 permissions:
   contents: write
 jobs:
-  copy:
+  configure:
     if: github.repository == 'Ulin-Roman/artbalkon-site2'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Import source and assets without deployment workflows
-        env:
-          SOURCE_SHA: 01a5ba4dc4a3cdc130fb21117141b59870ddaf2f
+      - name: Keep preview traffic out of production analytics and update the preview notes
         run: |
           set -euo pipefail
-          test ! -e package.json
-          test "$(git ls-files | wc -l)" -eq 2
-          git fetch --no-tags --depth=1 https://github.com/Ulin-Roman/artbalkon-site.git "$SOURCE_SHA"
-          test "$(git rev-parse FETCH_HEAD)" = "$SOURCE_SHA"
-          git restore --source="$SOURCE_SHA" --staged --worktree -- . ':(exclude).github/workflows'
-          git diff --cached --exit-code "$SOURCE_SHA" -- . ':(exclude).github/workflows'
-          test -f package.json
-          test -f scripts/build.mjs
-          git ls-files | wc -l
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          def replace(file,pattern,value):
+              path = Path(file)
+              text, count = re.subn(pattern,lambda m: value,path.read_text(),flags=re.S|re.M)
+              assert count == 1, (file,pattern,count)
+              path.write_text(text)
+          replace('src/components.mjs',r'<!-- Yandex[.]Metrika counter -->.*?<!-- /Yandex[.]Metrika counter -->','')
+          replace('src/components.mjs',r'<noscript><div><img src="https://mc[.]yandex[.]ru/watch/113425011"[^>]*></div></noscript>','')
+          replace('src/components.mjs',r'<script src="https://cdn[.]callibri[.]ru/callibri[.]js" defer></script>','')
+          replace('src/content.mjs','metrikaId:113425011,webvisor:true','metrikaId:null,webvisor:false')
+          replace('AGENTS.md',r'^- Постоянное указание пользователя от 12 октября 2026:[^\n]+',
+              '- Этот репозиторий служит для редактирования и предпросмотра на https://ulin-roman.github.io/artbalkon-site2/. После изменений в main проверьте сборку GitHub Pages и опубликованную копию. Деплой на REG.RU и изменения в исходном репозитории в эту публикацию не входят.')
+          replace('README.md',r'^# ArtBalkon$', '''# АртБалкон · Версия для правок
+
+          [Открыть копию на GitHub Pages](https://ulin-roman.github.io/artbalkon-site2/)
+
+          Исходники и фотографии перенесены из [artbalkon-site на 17 декабря 2026 года](https://github.com/Ulin-Roman/artbalkon-site/tree/01a5ba4dc4a3cdc130fb21117141b59870ddaf2f). Копия развивается отдельно. Изменения в `main` публикуются только на GitHub Pages этого репозитория.
+
+          В опубликованной копии отключены отправка заявок, Метрика, Вебвизор и Callibri. Страницы имеют `noindex,follow`. Телефон и внешние ссылки ведут на реальные контакты компании.''')
+          replace('README.md',r'## Заявки и публикация.*?## Локальные формы', '''## Публикация копии
+
+          Workflow `.github/workflows/deploy-pages.yml` запускает проверки и собирает статический сайт для GitHub Pages. Он не загружает файлы на REG.RU. Для воспроизведения сборки на Linux или macOS выполните следующие команды.
+
+          ```sh
+          npm ci
+          export SITE_BASE_PATH=/artbalkon-site2/
+          export SITE_ORIGIN=https://ulin-roman.github.io/artbalkon-site2
+          export SITE_STATIC_ONLY=true
+          npm run build
+          npm run check
+          npm test
+          ```
+
+          В режиме предпросмотра сайт не публикует sitemap, а формы показывают сообщение и телефон. Вызов по ссылке на телефон и переход в мессенджер остаются доступными.
+
+          ## Локальные формы''')
+          replace('README.md',r'## Реклама и SEO.*?## Проверки','## Проверки')
+          PY
+          git diff --stat
+          git add README.md AGENTS.md src/components.mjs src/content.mjs
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -qm "Copy ArtBalkon from Ulin-Roman/artbalkon-site@$SOURCE_SHA without production workflows"
+          git commit -m "Disable production trackers in the copy and document the Pages-only workflow"
           git push origin HEAD:refs/heads/main
