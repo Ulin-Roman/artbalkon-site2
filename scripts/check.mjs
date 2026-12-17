@@ -53,6 +53,7 @@ for(const html of [renderHome(),...services.map(s=>servicePageWithSeo(s))]){
 }
 const requiredLocation='в Москве и Московской области';
 const bundledServiceSlugs=['krysha-nad-balkonom','mebel-dlya-balkona','elektrika-na-balkone'];
+// Regression coverage of the original full service template. The Pages version is checked below after compilation.
 const homeHtml=renderHome();
 
 // Both glazing choices must be readable together without interaction.
@@ -780,6 +781,26 @@ for(const source of ['calculator-scene.mjs','calculator-scene-loader.mjs'])await
 const builtApp=await readFile(join(root,'app.js'),'utf8');
 assert.match(builtApp,/calculator-scene\.js\?v=[a-f0-9]{12}/,'Lazy calculator module must have a cache version');
 const home=await readFile(join(root,'index.html'),'utf8');
+const orderedAnchors=['ab-quick','before-after','services','finishing-calculator','reviews','video-process','about','callback','contacts'];
+let lastAnchor=-1;
+for(const anchor of orderedAnchors){
+ const start=home.indexOf('id="'+anchor+'"');
+ assert.ok(start>lastAnchor,'Missing or misplaced homepage section: '+anchor);
+ lastAnchor=start;
+}
+assert.match(home,/preview-home-[A-Z0-9]+[.]css/);
+assert.match(home,/preview-form-[A-Z0-9]+[.]js/);
+assert.ok(!home.includes('class="landing-price"'),'No unconfirmed turnkey price');
+assert.equal((home.match(/class="ab-work"/g)||[]).length,3,'Three real projects in the homepage gallery');
+for(const source of ['owner-projects/balcony-office','social-telegram-finishing-v1','social-vk-finishing-v1']){
+ const rawGallery=await readFile('src/preview-portfolio.html','utf8');
+ assert.ok(rawGallery.includes(source),'Missing portfolio source: '+source);
+}
+assert.ok(home.includes('name="length" value="Не знаю"')&&home.includes('name="channel" value="Напишите в MAX"'),'Contact flow must work without exact measurements');
+if(process.env.GITHUB_ACTIONS==='true' && staticOnly) {
+ const {checkPreviewWidths}=await import('./preview-widths.mjs');
+ await checkPreviewWidths(root,base);
+}
 for(const [attribute,asset] of [
  ['data-poster','process-poster.webp'],['data-mobile-src','process-work-portrait-v1.mp4'],['data-mobile-poster','process-poster-portrait-v1.webp'],
  ['data-poster','result-poster.webp'],['data-mobile-src','process-result-portrait-v1.mp4'],['data-mobile-poster','result-poster-portrait-v1.webp']
