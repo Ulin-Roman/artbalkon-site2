@@ -1,8 +1,19 @@
 <section id="before-after" class="ab-works" aria-labelledby="ab-works-title">
   <div class="ab-wrap">
-    <h2 class="ab-title" id="ab-works-title">Как изменились балконы наших заказчиков</h2>
-    <p class="ab-intro">Выберите похожий балкон. Рассчитаем, сколько будет стоить такой вариант у вас.</p>
-    <div class="ab-work-grid">
+    <div class="ab-works-heading">
+      <h2 class="ab-title" id="ab-works-title">Наши работы</h2>
+      <div class="ab-work-tabs" role="tablist" aria-labelledby="ab-works-title" hidden>
+        <button type="button" role="tab" id="ab-tab-projects" aria-controls="ab-projects" aria-selected="true">Готовые работы</button>
+        <button type="button" role="tab" id="ab-tab-comparisons" aria-controls="ab-comparisons" aria-selected="false" tabindex="-1">До и после</button>
+      </div>
+    </div>
+    <div id="ab-projects" role="tabpanel" aria-labelledby="ab-tab-projects">
+      <div class="ab-work-grid ab-tg-grid" id="ab-project-grid">
+        <!--TELEGRAM_PROJECTS-->
+      </div>
+      <button type="button" class="ab-more" aria-controls="ab-project-grid" hidden>Показать ещё <span></span></button>
+    </div>
+    <div class="ab-work-grid" id="ab-comparisons" role="tabpanel" aria-labelledby="ab-tab-comparisons">
       <article class="ab-work" data-before="assets/owner-projects/balcony-office-before.webp" data-after="assets/owner-projects/balcony-office-after.webp">
         <div class="ab-pair">
           <button type="button" class="ab-photo" aria-haspopup="dialog" aria-label="Увеличить фото балкона до обустройства кабинета">
@@ -64,9 +75,9 @@
         </div>
         <div class="ab-gallery-image"></div>
         <div class="ab-gallery-nav">
-          <button type="button" aria-label="Предыдущее фото">←</button>
+          <button type="button" aria-label="Предыдущее фото"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
           <span aria-live="polite" aria-atomic="true"></span>
-          <button type="button" aria-label="Следующее фото">→</button>
+          <button type="button" aria-label="Следующее фото"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
         </div>
         <button type="button" class="ab-btn" data-ab-project="" data-ab-service="">Запросить расчёт</button>
       </div>

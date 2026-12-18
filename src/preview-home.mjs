@@ -1,7 +1,32 @@
 import {readFileSync} from 'node:fs';
 import {newFinishingNavigation,newGlazingNavigation} from './landing-pages.mjs';
+import {jpegDimensions} from '../scripts/jpeg-dimensions.mjs';
+import {telegramProjects} from './preview-projects.mjs';
 
 const portfolio=readFileSync(new URL('./preview-portfolio.html',import.meta.url),'utf8');
+
+function renderPortfolio(esc,projectDisplayTitle){
+ const cards=telegramProjects.map(project=>{
+   const title=esc(projectDisplayTitle(project));
+   const photos=project.photos.map(({file,alt,stage})=>{
+     const src='/assets/owner-projects/'+file;
+     const {width,height}=jpegDimensions(readFileSync(new URL('../public'+src,import.meta.url)));
+     const note=stage?' data-stage="'+esc(stage)+'"':'';
+     return `<img src="${esc(src)}" width="${width}" height="${height}" loading="lazy" decoding="async" alt="${esc(alt)}"${note}>`;
+   });
+   const action=project.object==='Лоджия'?'Рассчитать похожую лоджию':'Рассчитать похожий балкон';
+   return `<article class="ab-tg-work">
+     <button class="ab-photo" type="button" aria-haspopup="dialog" aria-label="Смотреть фото проекта «${title}»">
+       ${photos[0]}<span>${photos.length} фото</span>
+     </button>
+     <template>${photos.slice(1).join('')}</template>
+     <h3>${title}</h3>
+     <p>${esc(project.description)}</p>
+     <button type="button" class="ab-btn" aria-haspopup="dialog" data-ab-project="${title}" data-ab-service="${esc(project.service)}" data-ab-object="${esc(project.object)}">${action}</button>
+   </article>`;
+ });
+ return portfolio.replace('<!--TELEGRAM_PROJECTS-->',()=>cards.join('\n'));
+}
 
 const glazingTypes=[
  ['Тёплое остекление','teploe-osteklenie'],
@@ -112,7 +137,7 @@ function quickForm(consent,uiIcon,gift){
  </div>`;
 }
 const checks=['Замер и смета бесплатно','Фиксируем стоимость в договоре','Гарантия до 5 лет по договору','Вывозим мусор после работ'];
-export function previewHero({consent,ratings,uiIcon,gift}){
+export function previewHero({consent,ratings,uiIcon,gift,esc,projectDisplayTitle}){
  return `<section class="ab-hero ab-wrap" aria-labelledby="ab-h1" id="quiz">
    <div class="ab-offer">
      <h1 id="ab-h1">Балконы и лоджии<br> под ключ в Москве<br> <span>и Московской области</span></h1>
@@ -120,7 +145,7 @@ export function previewHero({consent,ratings,uiIcon,gift}){
    </div>
    ${quickForm(consent,uiIcon,gift)}
    ${ratings}
- </section>${portfolio}`;
+ </section>${renderPortfolio(esc,projectDisplayTitle)}`;
 }
 const tasks=[
  ['Остекление','osteklenie-balkonov','Подберём профиль и окна под ваши задачи.','M4 3h16v18H4zM12 3v18M4 9h16M9 13v3M15 13v3'],

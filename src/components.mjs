@@ -430,7 +430,7 @@ export function previewHome(){
   .replace('Оставьте контакты — перезвоним и договоримся об удобном времени замера.','Оставьте номер телефона. Согласуем день и время выезда замерщика.')
   .replace('Отправить заявку','Записаться на замер');
  return [
-  previewHero({consent,ratings:heroRatingBadges(),uiIcon,gift:giftBadge()}),
+  previewHero({consent,ratings:heroRatingBadges(),uiIcon,gift:giftBadge(),esc,projectDisplayTitle}),
   previewServices(glazingChoiceSection()),
   calculator,
   reviewsSection().replace('Что говорят наши клиенты','Что говорят заказчики о нашей работе'),
