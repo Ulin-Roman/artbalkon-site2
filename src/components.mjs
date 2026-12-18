@@ -430,10 +430,9 @@ export function previewHome(){
   .replace('Оставьте контакты — перезвоним и договоримся об удобном времени замера.','Оставьте номер телефона. Согласуем день и время выезда замерщика.')
   .replace('Отправить заявку','Записаться на замер');
  return [
-  previewHero({consent,ratings:heroRatingBadges(),uiIcon}),
+  previewHero({consent,ratings:heroRatingBadges(),uiIcon,gift:giftBadge()}),
   previewServices(glazingChoiceSection()),
   calculator,
-  '<div class="ab-gift gift-banner">'+giftBadge()+'</div>',
   reviewsSection().replace('Что говорят наши клиенты','Что говорят заказчики о нашей работе'),
   processVideoSection().replace('Видео: процесс работы<br><span>До и после</span>','Как проходит монтаж и что получается в итоге'),
   previewSteps(),

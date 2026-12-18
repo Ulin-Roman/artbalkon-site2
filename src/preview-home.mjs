@@ -40,9 +40,11 @@ export const previewNav=[
  sectionLink('Отзывы','reviews'),sectionLink('Контакты','contacts')
 ].join('');
 
-const calculatorIcon=`<svg width="26" height="31" viewBox="0 0 26 31" fill="none" aria-hidden="true">
- <rect x="1" y="1" width="24" height="29" rx="5" fill="#00797e"/><rect x="5" y="5" width="16" height="6" rx="1.5" fill="white"/>
- <path d="M7 17h.1m5.9 0h.1m5.9 0h.1M7 23h.1m5.9 0h.1m5.9 0h.1" stroke="white" stroke-width="3" stroke-linecap="round"/></svg>`;
+const calculatorIcon=`<svg width="28" height="32" viewBox="0 0 28 32" fill="none" aria-hidden="true">
+ <defs><linearGradient id="ab-calc-teal" x2=".75" y2="1"><stop stop-color="#0aaba9"/><stop offset="1" stop-color="#00666b"/></linearGradient></defs>
+ <rect x=".5" y=".5" width="27" height="31" rx="7" fill="url(#ab-calc-teal)"/><rect x="4" y="4" width="20" height="7" rx="2.5" fill="#f3fffe"/>
+ <path d="M18 7.5h3" stroke="#00797e" stroke-width="2" stroke-linecap="round"/>
+ <path d="M6 17h5m-2.5-2.5v5m8-2.5h5.5M6.5 23l4 4m0-4-4 4m10-3.5H22m-5.5 3H22" stroke="white" stroke-width="2" stroke-linecap="round"/></svg>`;
 const choices=(name,title,options,selected=0,labels=options)=>`
  <fieldset class="ab-select ab-${name}"><legend>${title}</legend>
  <div class="ab-options">${options.map((opt,i)=>`<label>
@@ -50,8 +52,9 @@ const choices=(name,title,options,selected=0,labels=options)=>`
    <span>${name==='length'&&i===0?'<span class="ab-wide">Меньше 3 м</span><span class="ab-small">&lt; 3 м</span>':labels[i]}</span>
  </label>`).join('')}</div></fieldset>`;
 
-function quickForm(consent,uiIcon){
+function quickForm(consent,uiIcon,gift){
  return `<div class="ab-request">
+ <div class="ab-gift gift-banner">${gift}</div>
  <form class="ab-sheet" data-lead-form="callback" id="ab-quick" data-inline-estimate aria-labelledby="ab-quick-heading" novalidate>
    <div id="ab-options">
      <h2 tabindex="-1" id="ab-quick-heading">${calculatorIcon} <span>Бесплатный расчёт<span class="ab-wide"> стоимости</span></span></h2>
@@ -83,13 +86,13 @@ function quickForm(consent,uiIcon){
  </div>`;
 }
 const checks=['Замер и смета бесплатно','Фиксируем стоимость в договоре','Гарантия до 5 лет по договору'];
-export function previewHero({consent,ratings,uiIcon}){
+export function previewHero({consent,ratings,uiIcon,gift}){
  return `<section class="ab-hero ab-wrap" aria-labelledby="ab-h1" id="quiz">
    <div class="ab-offer">
      <h1 id="ab-h1">Балконы и лоджии<br> под ключ в Москве<br> <span>и Московской области</span></h1>
      <ul>${checks.map(v=>`<li>${v}</li>`).join('')}</ul>
    </div>
-   ${quickForm(consent,uiIcon)}
+   ${quickForm(consent,uiIcon,gift)}
    ${ratings}
  </section>${portfolio}`;
 }

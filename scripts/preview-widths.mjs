@@ -27,6 +27,17 @@ function verify(servicePaths){
      };
      const phone=find('[data-ab-route="phone"]'),chat=find('[data-ab-route="messenger"]');
      const calc=()=>find('#ab-quick [name="calculation"]').value;
+     const checkGift=()=>{
+       const card=find('#ab-quick').getBoundingClientRect();
+       const badge=find('.ab-request [data-gift-open]').getBoundingClientRect();
+       const icon=find('.ab-request .gift-badge-icon').getBoundingClientRect();
+       const heading=d.getElementById(find('#ab-quick').getAttribute('aria-labelledby'));
+       test(badge.left<card.right&&badge.right>card.right&&badge.top<card.top&&badge.bottom>card.top,'gift across top-right corner');
+       test(Math.max(icon.bottom,badge.bottom)<=heading.getBoundingClientRect().top+1,'gift clear of calculator title');
+       test(badge.left>=0&&Math.max(badge.right,icon.right)<=d.documentElement.clientWidth+1,'gift inside viewport');
+     };
+     test(d.querySelectorAll('[data-gift-open]').length===1,'single gift trigger');
+     checkGift();
      test(!find('.ab-tagline')&&find('#ab-h1 + ul'),'benefits directly after heading');
      for(const btn of [phone,chat]){
        test(btn.offsetWidth>100&&btn.scrollWidth<=btn.clientWidth+1&&btn.querySelector('svg').getBoundingClientRect().width>0,'contact button');
@@ -50,11 +61,13 @@ function verify(servicePaths){
      find('.ab-length label:nth-child(2) input').click();
      phone.click();
      test(!find('#ab-contact').hidden&&find('.ab-channel').hidden&&calc().includes('Позвоните мне'),'phone request');
+     checkGift();
      test(calc().includes('Лоджия')&&calc().includes('утепление')&&calc().includes('3–4 м'),'preserve selections');
      fit('phone');
      find('.ab-back').click();
      chat.click();
      test(!find('.ab-channel').hidden&&find('.ab-channel input').disabled&&calc().includes('Telegram'),'messenger request');
+     checkGift();
      find('.ab-channel input[value="Напишите в MAX"]').click();
      test(calc().includes('MAX')&&!calc().includes('Позвоните мне'),'MAX');
      fit('messenger');
@@ -97,7 +110,7 @@ function verify(servicePaths){
      if(mobile)find('.mobile-menu-close').click();
      log.textContent+=' '+frame.width+'px '+lines+' lines, CTA '+cta+'px.';
     }
-    log.textContent+=' '+servicePaths.length+' services, both badges and phone, Telegram and MAX flows checked at every width.';
+    log.textContent+=' '+servicePaths.length+' services, gift placement, both badges and phone, Telegram and MAX flows checked at every width.';
     log.setAttribute('data-result','success');
    }catch(error){log.textContent+=' ERROR '+error.message;}
  });
