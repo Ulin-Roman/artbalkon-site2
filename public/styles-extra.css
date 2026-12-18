@@ -3498,12 +3498,12 @@ body{min-width:0;max-width:100%}
 
 
 /* Preserve a clear gap before the CTA on service heroes that have no price row. */
-.landing-hero .landing-copy-main > .hero-description + .hero-cta-stack {
+.landing-hero .landing-copy-main > h1 + .hero-cta-stack {
   margin-top: 28px;
 }
 
 @media (max-width: 640px) {
-  .landing-hero .landing-copy-main > .hero-description + .hero-cta-stack {
+  .landing-hero .landing-copy-main > h1 + .hero-cta-stack {
     margin-top: 18px;
   }
 }
