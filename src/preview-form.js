@@ -115,7 +115,7 @@ if(options&&contact){
   const button=e.target.closest('[data-ab-project]');
   if(button){
     project=button.dataset.abProject;
-    form.elements.namedItem('object').value='Балкон';
+    form.elements.namedItem('object').value=button.dataset.abObject||'Балкон';
     form.elements.namedItem('service').value=button.dataset.abService;
     openContact('project');
   }
@@ -139,7 +139,7 @@ if(options&&contact){
      }
      up.classList.toggle('ab-near-action',visible.size>0);
    });
-   for(const action of document.querySelectorAll('.ab-request,.ab-work .ab-btn,.ab-tasks'))observer.observe(action);
+   for(const action of document.querySelectorAll('.ab-request,.ab-work-grid .ab-btn,.ab-tasks'))observer.observe(action);
  }
  addEventListener('hashchange',expandTarget);
  addEventListener('pageshow',()=>{summarize();expandTarget()});
