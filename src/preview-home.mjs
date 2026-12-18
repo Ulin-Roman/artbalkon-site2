@@ -86,7 +86,6 @@ export function previewHero({consent,ratings}){
  return `<section class="ab-hero ab-wrap" aria-labelledby="ab-h1" id="quiz">
    <div class="ab-offer">
      <h1 id="ab-h1">Балконы и лоджии<br> под ключ в Москве<br> <span>и Московской области</span></h1>
-     <p class="ab-tagline">Остеклим, утеплим и отделаем балкон.<br> Оборудуем кабинет, зону отдыха или место для хранения вещей.</p>
      <ul>${checks.map(v=>`<li>${v}</li>`).join('')}</ul>
    </div>
    ${quickForm(consent)}
