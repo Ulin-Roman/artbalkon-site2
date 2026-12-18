@@ -430,7 +430,7 @@ export function previewHome(){
   .replace('Оставьте контакты — перезвоним и договоримся об удобном времени замера.','Оставьте номер телефона. Согласуем день и время выезда замерщика.')
   .replace('Отправить заявку','Записаться на замер');
  return [
-  previewHero({consent,ratings:heroRatingBadges()}),
+  previewHero({consent,ratings:heroRatingBadges(),uiIcon}),
   previewServices(glazingChoiceSection()),
   calculator,
   '<div class="ab-gift gift-banner">'+giftBadge()+'</div>',
@@ -452,7 +452,7 @@ const heroPriceMarkup=(value,unit='')=>{
  const amount=parts?parts[3]:text;
  return `<p class="landing-price"><span class="hero-price-line">${prefix}<span class="hero-price-amount">${esc(amount)}</span>${unit?` <small class="hero-price-unit">${esc(unit)}</small>`:''}</span></p>`;
 };
-export function servicePage(s,{home=false}={}){const heroButtonClass=s.slug==='osteklenie-balkonov'?'button-icon-placeholder':'';return `<section class="container landing-hero${home?' home-hero':''}${s.slug==='uteplenie-balkonov'?' insulation-hero':''}"><div class="landing-grid${s.slug==='osteklenie-i-otdelka-balkonov'?' repair-hero-grid':''}"><div class="landing-copy"><div class="landing-copy-main"><h1>${headingWithLocation(s.h1)}</h1><p class="hero-description explanatory-subtitle">${s.heroSubtitle||s.offer}</p>${s.heroPrice?heroPriceMarkup(s.heroPrice,s.heroPriceUnit):prices[s.price]===null?'':heroPriceMarkup(money(prices[s.price]),'/м²')}<div class="hero-cta-stack">${button('Получить консультацию','#quiz',heroButtonClass,true,true)}${heroRatingBadges()}</div></div></div>${serviceHeroSlideshow(s,{home})}</div>${landingTrust()}</section>${campaignOffer()}${quiz(s)}${contact(s)}`;}
+export function servicePage(s,{home=false}={}){const heroButtonClass=s.slug==='osteklenie-balkonov'?'button-icon-placeholder':'';return `<section class="container landing-hero${home?' home-hero':''}${s.slug==='uteplenie-balkonov'?' insulation-hero':''}"><div class="landing-grid${s.slug==='osteklenie-i-otdelka-balkonov'?' repair-hero-grid':''}"><div class="landing-copy"><div class="landing-copy-main"><h1>${headingWithLocation(s.h1)}</h1>${s.heroPrice?heroPriceMarkup(s.heroPrice,s.heroPriceUnit):prices[s.price]===null?'':heroPriceMarkup(money(prices[s.price]),'/м²')}<div class="hero-cta-stack">${button('Получить консультацию','#quiz',heroButtonClass,true,true)}${heroRatingBadges()}</div></div></div>${serviceHeroSlideshow(s,{home})}</div>${landingTrust()}</section>${campaignOffer()}${quiz(s)}${contact(s)}`;}
 const turnkeyIncludedExtrasSection=service=>{
  if(service?.slug!=='balkon-pod-klyuch')return '';
  const items=[

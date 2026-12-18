@@ -25,8 +25,14 @@ function verify(servicePaths){
        const nodes=[...d.querySelectorAll('body *:not(svg *)')].filter(el=>el.getBoundingClientRect().right>w.innerWidth+1&&w.getComputedStyle(el).visibility!=='hidden').slice(0,5).map(el=>el.tagName+'.'+el.className);
        test(overflow<=1,stage+' overflow '+overflow+'px '+nodes.join(', '));
      };
-     test(find('.ab-next').offsetWidth>100,'primary action');
-     const cta=Math.round(find('.ab-next').getBoundingClientRect().bottom);
+     const phone=find('[data-ab-route="phone"]'),chat=find('[data-ab-route="messenger"]');
+     const calc=()=>find('#ab-quick [name="calculation"]').value;
+     test(!find('.ab-tagline')&&find('#ab-h1 + ul'),'benefits directly after heading');
+     for(const btn of [phone,chat]){
+       test(btn.offsetWidth>100&&btn.scrollWidth<=btn.clientWidth+1&&btn.querySelector('svg').getBoundingClientRect().width>0,'contact button');
+     }
+     test(phone.offsetTop===chat.offsetTop&&phone.offsetHeight===chat.offsetHeight,'contact actions in one row');
+     const cta=Math.round(phone.getBoundingClientRect().bottom);
      const title=find('#ab-h1');
      const lines=Math.round(title.offsetHeight/parseFloat(w.getComputedStyle(title).lineHeight));
      const badges=[...d.querySelectorAll('.ab-hero .hero-rating-badge')];
@@ -41,11 +47,20 @@ function verify(servicePaths){
      fit('intro');
      find('.ab-object label:nth-child(2) input').click();
      find('.ab-service label:nth-child(3) input').click();
-     find('.ab-next').click();
-     test(!find('#ab-contact').hidden && find('[data-ab-summary]').textContent.includes('Лоджия'),'request');
-     find('.ab-channel label:nth-child(2) input').click();
-     test(find('#ab-quick [name="calculation"]').value.includes('MAX'),'channel');
-     fit('contact');
+     find('.ab-length label:nth-child(2) input').click();
+     phone.click();
+     test(!find('#ab-contact').hidden&&find('.ab-channel').hidden&&calc().includes('Позвоните мне'),'phone request');
+     test(calc().includes('Лоджия')&&calc().includes('утепление')&&calc().includes('3–4 м'),'preserve selections');
+     fit('phone');
+     find('.ab-back').click();
+     chat.click();
+     test(!find('.ab-channel').hidden&&find('.ab-channel input').disabled&&calc().includes('Telegram'),'messenger request');
+     find('.ab-channel input[value="Напишите в MAX"]').click();
+     test(calc().includes('MAX')&&!calc().includes('Позвоните мне'),'MAX');
+     fit('messenger');
+     find('.ab-back').click();
+     phone.click();
+     test(calc().includes('Позвоните мне')&&!calc().includes('MAX'),'back to phone');
      find('.ab-back').click();
      test(find('.ab-service input:checked').value==='Утепление','preserve options');
      find('.ab-work:nth-child(2) .ab-photo').click();
@@ -53,6 +68,7 @@ function verify(servicePaths){
      find('.ab-gallery-nav button:last-child').click();
      find('.ab-gallery .ab-btn').click();
      test(!find('.ab-gallery').open && find('[data-ab-case]').textContent.includes('шкафом'),'gallery to request');
+     test(!find('.ab-channel').hidden&&!find('.ab-channel input').disabled,'gallery channel choice');
      test(/[0-9]/.test(find('[data-calc-total]').textContent),'detailed estimate');
      fit('portfolio selection');
      const mobile=frame.width<=900;
@@ -81,7 +97,7 @@ function verify(servicePaths){
      if(mobile)find('.mobile-menu-close').click();
      log.textContent+=' '+frame.width+'px '+lines+' lines, CTA '+cta+'px.';
     }
-    log.textContent+=' '+servicePaths.length+' service destinations and both rating badges checked at every width.';
+    log.textContent+=' '+servicePaths.length+' services, both badges and phone, Telegram and MAX flows checked at every width.';
     log.setAttribute('data-result','success');
    }catch(error){log.textContent+=' ERROR '+error.message;}
  });

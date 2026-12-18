@@ -82,10 +82,26 @@ if(form){
    if(['service','object'].includes(e.target.name))project='';
    summarize();
  });
- form.querySelector('.ab-next').addEventListener('click',()=>step(true));
+ const channels=form.querySelector('.ab-channel');
+ const [call,messenger]=channels.querySelectorAll('input');
+ const contactHeading=contact.querySelector('h2');
+ const defaultHeading=contactHeading.textContent;
+ function openContact(route){
+   const phone=route==='phone',chat=route==='messenger';
+   channels.hidden=phone;
+   call.closest('label').hidden=chat;
+   call.disabled=chat;
+   if(phone)call.checked=true;
+   if(chat&&call.checked)messenger.checked=true;
+   contactHeading.textContent=phone?'Расчёт по телефону':chat?'Куда отправить расчёт?':defaultHeading;
+   step(true,route==='project');
+ }
+ for(const button of form.querySelectorAll('.ab-next')){
+   button.addEventListener('click',()=>openContact(button.dataset.abRoute));
+ }
  form.querySelector('.ab-back').addEventListener('click',()=>step(false));
  form.addEventListener('submit',e=>{
-   if(!options.hidden){ e.preventDefault();e.stopImmediatePropagation();step(true);return; }
+   if(!options.hidden){ e.preventDefault();e.stopImmediatePropagation();form.querySelector('.ab-next').focus();return; }
    summarize();
  },true);
  document.addEventListener('click',e=>{
@@ -94,7 +110,7 @@ if(form){
     project=button.dataset.abProject;
     form.elements.namedItem('object').value='Балкон';
     form.elements.namedItem('service').value=button.dataset.abService;
-    step(true,true);
+    openContact('project');
   }else if(e.target.closest('a[href="#ab-quick"]')&&options.hidden){
     step(false);
   }

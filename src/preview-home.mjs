@@ -43,14 +43,14 @@ export const previewNav=[
 const calculatorIcon=`<svg width="26" height="31" viewBox="0 0 26 31" fill="none" aria-hidden="true">
  <rect x="1" y="1" width="24" height="29" rx="5" fill="#00797e"/><rect x="5" y="5" width="16" height="6" rx="1.5" fill="white"/>
  <path d="M7 17h.1m5.9 0h.1m5.9 0h.1M7 23h.1m5.9 0h.1m5.9 0h.1" stroke="white" stroke-width="3" stroke-linecap="round"/></svg>`;
-const choices=(name,title,options,selected=0)=>`
+const choices=(name,title,options,selected=0,labels=options)=>`
  <fieldset class="ab-select ab-${name}"><legend>${title}</legend>
  <div class="ab-options">${options.map((opt,i)=>`<label>
    <input type="radio" name="${name}" value="${opt}"${i===selected?' checked':''}>
-   <span>${name==='length'&&i===0?'<span class="ab-wide">Меньше 3 м</span><span class="ab-small">&lt; 3 м</span>':opt}</span>
+   <span>${name==='length'&&i===0?'<span class="ab-wide">Меньше 3 м</span><span class="ab-small">&lt; 3 м</span>':labels[i]}</span>
  </label>`).join('')}</div></fieldset>`;
 
-function quickForm(consent){
+function quickForm(consent,uiIcon){
  return `<div class="ab-request">
  <form class="ab-sheet" data-lead-form="callback" id="ab-quick" data-inline-estimate aria-labelledby="ab-quick-heading" novalidate>
    <div id="ab-options">
@@ -58,9 +58,10 @@ function quickForm(consent){
      ${choices('object','Что у вас?',['Балкон','Лоджия','Не уверен'])}
      ${choices('service','Какие работы нужны?',['Всё под ключ','Остекление','Утепление','Отделка'])}
      ${choices('length','<span data-ab-length>Примерная длина балкона</span>',['Меньше 3 м','3–4 м','Больше 4 м','Не знаю'],3)}
-     <p class="ab-hint ab-small">Точный размер уточним на замере.</p>
-     <button class="ab-btn ab-next" type="button" aria-controls="ab-contact">Запросить расчёт <span aria-hidden="true">→</span></button>
-     <p class="ab-hint ab-wide">На следующем шаге выберите, как с вами связаться.</p>
+     <div class="ab-actions" role="group" aria-label="Как получить расчёт">
+       <button class="ab-btn ab-next" type="button" data-ab-route="phone" aria-controls="ab-contact">${uiIcon('phone')} По телефону</button>
+       <button class="ab-btn ab-next" type="button" data-ab-route="messenger" aria-controls="ab-contact">${uiIcon('chat')} В мессенджер</button>
+     </div>
    </div>
    <div id="ab-contact" hidden>
      <h2 tabindex="-1" id="ab-contact-heading">Как с вами связаться?</h2>
@@ -69,7 +70,7 @@ function quickForm(consent){
        <span data-ab-case hidden></span>
        <button class="ab-back" type="button">Изменить параметры</button>
      </div>
-     ${choices('channel','Способ связи',['Позвоните мне','Напишите в MAX'])}
+     ${choices('channel','Способ связи',['Позвоните мне','Напишите в Telegram','Напишите в MAX'],0,['Звонок','Telegram','MAX'])}
      <input type="hidden" name="calculation">
      <label class="ab-number"><span>Ваш номер телефона</span><input type="tel" inputmode="tel" name="phone" autocomplete="tel" placeholder="+7 (___) ___-__-__" required></label>
      ${consent('ab-consent')}
@@ -82,14 +83,13 @@ function quickForm(consent){
  </div>`;
 }
 const checks=['Замер и смета бесплатно','Фиксируем стоимость в договоре','Гарантия до 5 лет по договору'];
-export function previewHero({consent,ratings}){
+export function previewHero({consent,ratings,uiIcon}){
  return `<section class="ab-hero ab-wrap" aria-labelledby="ab-h1" id="quiz">
    <div class="ab-offer">
      <h1 id="ab-h1">Балконы и лоджии<br> под ключ в Москве<br> <span>и Московской области</span></h1>
-     <p class="ab-tagline">Остеклим, утеплим и отделаем балкон.<br> Оборудуем кабинет, зону отдыха или место для хранения вещей.</p>
      <ul>${checks.map(v=>`<li>${v}</li>`).join('')}</ul>
    </div>
-   ${quickForm(consent)}
+   ${quickForm(consent,uiIcon)}
    ${ratings}
  </section>${portfolio}`;
 }
