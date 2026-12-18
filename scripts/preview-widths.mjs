@@ -26,7 +26,26 @@ function verify(servicePaths){
        test(overflow<=1,stage+' overflow '+overflow+'px '+nodes.join(', '));
      };
      const phone=find('[data-ab-route="phone"]'),chat=find('[data-ab-route="messenger"]');
-     const calc=()=>find('#ab-quick [name="calculation"]').value;
+     const dialog=find('#ab-contact'),form=find('#ab-contact-form');
+     const calc=()=>form.elements.namedItem('calculation').value;
+     const submit=form.querySelector('[type="submit"]');
+     const checkDialog=stage=>{
+       test(dialog.open&&dialog.matches(':modal')&&find('#ab-options').offsetWidth>0,stage+' modal above calculator');
+       const box=dialog.getBoundingClientRect();
+       test(box.left>=0&&box.right<=w.innerWidth+1&&box.top>=0&&box.bottom<=w.innerHeight+1,stage+' modal edges');
+       test(dialog.scrollWidth<=dialog.clientWidth+1,stage+' modal width');
+       test(find('.ab-close').offsetWidth>0&&submit.offsetWidth>0&&submit.disabled,stage+' close and inactive submit');
+       fit(stage);
+     };
+     const closeDialog=()=>{
+       find('.ab-close').click();
+       test(!dialog.open,'close calculator dialog');
+     };
+     const fill=(name,value)=>{
+       const input=form.elements.namedItem(name);
+       input.value=value;
+       input.dispatchEvent(new w.Event('input',{bubbles:true}));
+     };
      const checkGift=()=>{
        const card=find('#ab-quick').getBoundingClientRect();
        const badge=find('.ab-request [data-gift-open]').getBoundingClientRect();
@@ -39,6 +58,8 @@ function verify(servicePaths){
      test(d.querySelectorAll('[data-gift-open]').length===1,'single gift trigger');
      checkGift();
      test(!find('.ab-tagline')&&find('#ab-h1 + ul'),'benefits directly after heading');
+     const waste=find('.ab-offer li:nth-child(4)');
+     test(waste.textContent==='Вывозим мусор после работ'&&waste.offsetWidth>0&&w.getComputedStyle(waste,'::before').content!=='none','waste removal benefit and checkmark');
      for(const btn of [phone,chat]){
        test(btn.offsetWidth>100&&btn.scrollWidth<=btn.clientWidth+1&&btn.querySelector('svg').getBoundingClientRect().width>0,'contact button');
      }
@@ -60,30 +81,51 @@ function verify(servicePaths){
      find('.ab-service label:nth-child(3) input').click();
      find('.ab-length label:nth-child(2) input').click();
      phone.click();
-     test(!find('#ab-contact').hidden&&find('.ab-channel').hidden&&calc().includes('Позвоните мне'),'phone request');
+     checkDialog('phone');
+     test(find('#ab-contact-heading').textContent.includes('по телефону')&&find('.ab-channel').hidden&&calc().includes('Позвоните мне'),'phone request');
      checkGift();
      test(calc().includes('Лоджия')&&calc().includes('утепление')&&calc().includes('3–4 м'),'preserve selections');
-     fit('phone');
-     find('.ab-back').click();
+     const data=new w.FormData(form);
+     test(data.get('object')==='Лоджия'&&data.get('service')==='Утепление'&&data.get('length')==='3–4 м','external radio controls in contact form');
+     const consent=form.elements.namedItem('consent');
+     fill('phone','+7 (900) 000-00-01');
+     consent.click();
+     test(submit.disabled,'require name');
+     fill('name','Тест');
+     test(!submit.disabled,'allow complete request');
+     fill('phone','+7 (900)');
+     test(submit.disabled,'require full number');
+     consent.click();
+     fill('phone','+7 (900) 000-00-01');
+     test(submit.disabled,'require explicit consent');
+     fill('phone','');
+     fill('name','');
+     closeDialog();
      chat.click();
-     test(!find('.ab-channel').hidden&&find('.ab-channel input').disabled&&calc().includes('Telegram'),'messenger request');
+     checkDialog('messenger');
+     test(find('#ab-contact-heading').textContent.includes('мессенджер')&&!find('.ab-channel').hidden&&find('.ab-channel input').disabled&&calc().includes('Telegram'),'messenger request');
      checkGift();
-     find('.ab-channel input[value="Напишите в MAX"]').click();
-     test(calc().includes('MAX')&&!calc().includes('Позвоните мне'),'MAX');
-     fit('messenger');
-     find('.ab-back').click();
+     for(const channel of ['WhatsApp','СМС','Telegram','MAX']){
+       const radio=find('.ab-channel input[value$="'+channel+'"]');
+       radio.click();
+       const chip=radio.nextElementSibling;
+       test(chip.offsetWidth>0&&chip.scrollWidth<=chip.clientWidth+1&&chip.querySelector('img,svg').getBoundingClientRect().width>0,channel+' icon and label');
+       test(radio.checked&&calc().includes(channel)&&!calc().includes('Позвоните мне'),channel+' selection');
+     }
+     closeDialog();
      phone.click();
      test(calc().includes('Позвоните мне')&&!calc().includes('MAX'),'back to phone');
-     find('.ab-back').click();
+     closeDialog();
      test(find('.ab-service input:checked').value==='Утепление','preserve options');
      find('.ab-work:nth-child(2) .ab-photo').click();
      test(find('.ab-gallery').open,'gallery');
      find('.ab-gallery-nav button:last-child').click();
      find('.ab-gallery .ab-btn').click();
+     checkDialog('portfolio selection');
      test(!find('.ab-gallery').open && find('[data-ab-case]').textContent.includes('шкафом'),'gallery to request');
      test(!find('.ab-channel').hidden&&!find('.ab-channel input').disabled,'gallery channel choice');
      test(/[0-9]/.test(find('[data-calc-total]').textContent),'detailed estimate');
-     fit('portfolio selection');
+     closeDialog();
      const mobile=frame.width<=900;
      const scope=mobile?'#mobile-menu':'.desktop-nav';
      if(mobile)find('.menu-toggle').click();
@@ -110,7 +152,7 @@ function verify(servicePaths){
      if(mobile)find('.mobile-menu-close').click();
      log.textContent+=' '+frame.width+'px '+lines+' lines, CTA '+cta+'px.';
     }
-    log.textContent+=' '+servicePaths.length+' services, gift placement, both badges and phone, Telegram and MAX flows checked at every width.';
+    log.textContent+=' '+servicePaths.length+' services, gift placement, both badges, modal validation, phone, Telegram, MAX, WhatsApp and SMS checked at every width.';
     log.setAttribute('data-result','success');
    }catch(error){log.textContent+=' ERROR '+error.message;}
  });
