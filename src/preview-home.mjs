@@ -1,5 +1,4 @@
 import {readFileSync} from 'node:fs';
-import {company} from './content.mjs';
 import {newFinishingNavigation,newGlazingNavigation} from './landing-pages.mjs';
 
 const portfolio=readFileSync(new URL('./preview-portfolio.html',import.meta.url),'utf8');
@@ -83,8 +82,7 @@ function quickForm(consent){
  </div>`;
 }
 const checks=['Замер и смета бесплатно','Фиксируем стоимость в договоре','Гарантия до 5 лет по договору'];
-export function previewHero({consent,rating,yandex,avito}){
- const scores=[[company.reviews,rating,'Яндекс Карты',yandex],[company.avito,'4,9','Авито',avito]];
+export function previewHero({consent,ratings}){
  return `<section class="ab-hero ab-wrap" aria-labelledby="ab-h1" id="quiz">
    <div class="ab-offer">
      <h1 id="ab-h1">Балконы и лоджии<br> под ключ в Москве<br> <span>и Московской области</span></h1>
@@ -92,9 +90,7 @@ export function previewHero({consent,rating,yandex,avito}){
      <ul>${checks.map(v=>`<li>${v}</li>`).join('')}</ul>
    </div>
    ${quickForm(consent)}
-   <div class="ab-scores" role="group" aria-label="Рейтинги и отзывы">
-     ${scores.map(([url,score,label,count])=>`<a href="${url}" target="_blank" rel="noopener"><strong>${score}</strong><span class="ab-star" aria-hidden="true">★</span><span class="ab-platform"><b>${label}</b><span>${count}</span></span></a>`).join('')}
-   </div>
+   ${ratings}
  </section>${portfolio}`;
 }
 const tasks=[

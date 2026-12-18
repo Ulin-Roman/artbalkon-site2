@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import {faqRoutes} from '../src/faq-content.mjs';
 
 // Only the compiled Pages copy is served on loopback. The QA document never goes to dist.
-const types={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.json':'application/json','.webp':'image/webp','.svg':'image/svg+xml','.woff2':'font/woff2'};
+const types={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.json':'application/json','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.woff2':'font/woff2'};
 const widths=[320,360,375,412,640,768,820,910,1024,1280,1440];
 function verify(servicePaths){
  const log=document.getElementById('report');
@@ -29,6 +29,15 @@ function verify(servicePaths){
      const cta=Math.round(find('.ab-next').getBoundingClientRect().bottom);
      const title=find('#ab-h1');
      const lines=Math.round(title.offsetHeight/parseFloat(w.getComputedStyle(title).lineHeight));
+     const badges=[...d.querySelectorAll('.ab-hero .hero-rating-badge')];
+     test(badges.length===2,'two rating links');
+     test(badges[0].href==='https://yandex.ru/maps/org/99931581991/reviews/','Yandex Maps profile');
+     test(badges[1].href.split('?')[0]==='https://www.avito.ru/brands/i204694333/all','Avito profile');
+     for(const badge of badges){
+       const logo=badge.querySelector('img');
+       test(logo.naturalWidth>0&&logo.offsetWidth>0,'rating icon '+logo.alt);
+       test(badge.querySelector('.hero-rating-star').offsetWidth>0&&badge.querySelector('.hero-rating-count').offsetHeight>0,'rating details '+logo.alt);
+     }
      fit('intro');
      find('.ab-object label:nth-child(2) input').click();
      find('.ab-service label:nth-child(3) input').click();
@@ -72,7 +81,7 @@ function verify(servicePaths){
      if(mobile)find('.mobile-menu-close').click();
      log.textContent+=' '+frame.width+'px '+lines+' lines, CTA '+cta+'px.';
     }
-    log.textContent+=' '+servicePaths.length+' service destinations checked at every width.';
+    log.textContent+=' '+servicePaths.length+' service destinations and both rating badges checked at every width.';
     log.setAttribute('data-result','success');
    }catch(error){log.textContent+=' ERROR '+error.message;}
  });
