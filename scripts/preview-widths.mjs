@@ -88,8 +88,10 @@ function verify(servicePaths){
      const data=new w.FormData(form);
      test(data.get('object')==='Лоджия'&&data.get('service')==='Утепление'&&data.get('length')==='3–4 м','external radio controls in contact form');
      const consent=form.elements.namedItem('consent');
+     for(const box of d.querySelectorAll('input[name="consent"]')){
+       test(box.required&&box.defaultChecked&&box.checked,box.id+' consent checked by default');
+     }
      fill('phone','+7 (900) 000-00-01');
-     consent.click();
      test(submit.disabled,'require name');
      fill('name','Тест');
      test(!submit.disabled,'allow complete request');
@@ -97,7 +99,9 @@ function verify(servicePaths){
      test(submit.disabled,'require full number');
      consent.click();
      fill('phone','+7 (900) 000-00-01');
-     test(submit.disabled,'require explicit consent');
+     test(submit.disabled&&!consent.checked,'block request without consent');
+     consent.click();
+     test(!submit.disabled,'allow request after restoring consent');
      fill('phone','');
      fill('name','');
      closeDialog();
