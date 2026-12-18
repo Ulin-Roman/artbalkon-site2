@@ -5,11 +5,12 @@ import {join,resolve,sep,extname} from 'node:path';
 import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
 import assert from 'node:assert/strict';
+import {faqRoutes} from '../src/faq-content.mjs';
 
 // Only the compiled Pages copy is served on loopback. The QA document never goes to dist.
 const types={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.json':'application/json','.webp':'image/webp','.svg':'image/svg+xml','.woff2':'font/woff2'};
 const widths=[320,360,375,412,640,768,820,910,1024,1280,1440];
-function verify(){
+function verify(servicePaths){
  const log=document.getElementById('report');
  const frames=Array.from(document.querySelectorAll('iframe'));
  window.addEventListener('load',async()=>{
@@ -45,8 +46,33 @@ function verify(){
      test(!find('.ab-gallery').open && find('[data-ab-case]').textContent.includes('шкафом'),'gallery to request');
      test(/[0-9]/.test(find('[data-calc-total]').textContent),'detailed estimate');
      fit('portfolio selection');
+     const mobile=frame.width<=900;
+     const scope=mobile?'#mobile-menu':'.desktop-nav';
+     if(mobile)find('.menu-toggle').click();
+     const menu=find(scope+' .ab-catalog');
+     const trigger=menu.querySelector('summary');
+     test(trigger.offsetWidth>32,'visible services trigger');
+     trigger.click();
+     test(menu.open,'open services menu');
+     const links=[...menu.querySelectorAll('a:not([href^="#"])')];
+     test(links.length===servicePaths.length&&servicePaths.every(path=>links.some(a=>a.pathname===path&&a.offsetWidth>0)),'service links');
+     test(links[1].pathname.endsWith('/teploe-osteklenie/')&&links[2].pathname.endsWith('/holodnoe-osteklenie/'),'warm and cold links');
+     const panel=menu.querySelector('.ab-catalog-grid');
+     const box=panel.getBoundingClientRect();
+     test(panel.scrollWidth<=panel.clientWidth+1,'services panel width');
+     if(mobile){
+       const drawer=find(scope);
+       test(drawer.scrollWidth<=drawer.clientWidth+1,'mobile navigation width');
+     }else{
+       test(box.left>=0&&box.right<=d.documentElement.clientWidth+1,'desktop navigation edges');
+       fit('open desktop menu');
+     }
+     trigger.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));
+     test(!menu.open,'escape from services');
+     if(mobile)find('.mobile-menu-close').click();
      log.textContent+=' '+frame.width+'px '+lines+' lines, CTA '+cta+'px.';
     }
+    log.textContent+=' '+servicePaths.length+' service destinations checked at every width.';
     log.setAttribute('data-result','success');
    }catch(error){log.textContent+=' ERROR '+error.message;}
  });
@@ -57,7 +83,8 @@ export async function checkPreviewWidths(directory,base){
   res.setHeader('Content-Security-Policy',"default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-src 'self'; form-action 'none'");
   if(req.url==='/preview-check'){
    res.setHeader('Content-Type','text/html; charset=utf-8');
-   return res.end(`<!doctype html><meta charset="utf-8"><pre id="report"></pre>${widths.map(width=>`<iframe src="${base}" width="${width}" height="850" style="border:0"></iframe>`).join('')}<script>(${verify.toString()})()</script>`);
+   const paths=Object.keys(faqRoutes).filter(path=>path!=='/').map(path=>base+path.slice(1));
+   return res.end(`<!doctype html><meta charset="utf-8"><pre id="report"></pre>${widths.map(width=>`<iframe src="${base}" width="${width}" height="850" style="border:0"></iframe>`).join('')}<script>(${verify.toString()})(${JSON.stringify(paths)})</script>`);
   }
   const route=new URL(req.url,'http://127.0.0.1').pathname;
   const file=resolve(root,route.slice(base.length)||'index.html');
