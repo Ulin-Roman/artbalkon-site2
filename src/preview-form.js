@@ -1,5 +1,51 @@
 import './preview-portfolio.js';
 
+function bindServiceMenu(menu,desktop){
+ if(!menu)return;
+ const trigger=menu.querySelector('summary');
+ let hoverOpened=false,leaveTimer;
+ function close(){
+   clearTimeout(leaveTimer);
+   hoverOpened=false;
+   menu.open=false;
+ }
+ if(desktop){
+   menu.addEventListener('pointerenter',e=>{
+     clearTimeout(leaveTimer);
+     if(e.pointerType==='mouse'&&!menu.open){
+       hoverOpened=true;
+       menu.open=true;
+     }
+   });
+   menu.addEventListener('pointerleave',e=>{
+     if(e.pointerType==='mouse'&&!menu.querySelector(':focus-visible')){
+       leaveTimer=setTimeout(close,180);
+     }
+   });
+   // The first click following a mouse hover should keep the links open.
+   trigger.addEventListener('click',e=>{
+     if(hoverOpened&&menu.open&&e.detail>0)e.preventDefault();
+     hoverOpened=false;
+   });
+   menu.addEventListener('focusin',()=>clearTimeout(leaveTimer));
+   menu.addEventListener('focusout',e=>{if(!menu.contains(e.relatedTarget))close()});
+ }
+ document.addEventListener('click',e=>{
+   if(menu.open&&(!menu.contains(e.target)||e.target.closest('a')))close();
+ });
+ document.addEventListener('keydown',e=>{
+   if(menu.open&&e.key==='Escape'){
+     e.preventDefault();
+     e.stopPropagation();
+     close();
+     trigger.focus({preventScroll:true});
+   }
+ },true);
+ addEventListener('pageshow',close);
+}
+bindServiceMenu(document.querySelector('.desktop-nav .ab-catalog'),true);
+bindServiceMenu(document.querySelector('.mobile-menu-links .ab-catalog'),false);
+
 const form=document.querySelector('#ab-quick');
 if(form){
  const options=form.querySelector('#ab-options');
