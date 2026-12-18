@@ -1,4 +1,5 @@
 import './preview-portfolio.js';
+import {phoneIsValid} from '../public/phone-mask.mjs';
 
 function bindServiceMenu(menu,desktop){
  if(!menu)return;
@@ -46,17 +47,22 @@ function bindServiceMenu(menu,desktop){
 bindServiceMenu(document.querySelector('.desktop-nav .ab-catalog'),true);
 bindServiceMenu(document.querySelector('.mobile-menu-links .ab-catalog'),false);
 
-const form=document.querySelector('#ab-quick');
-if(form){
- const options=form.querySelector('#ab-options');
- const contact=form.querySelector('#ab-contact');
+const options=document.querySelector('#ab-quick');
+const contact=document.querySelector('#ab-contact');
+if(options&&contact){
+ const form=contact.querySelector('form');
  const description=form.querySelector('[data-ab-case]');
  const summary=form.querySelector('[data-ab-summary]');
  const size=form.querySelector('[data-ab-size]');
- const lengthLabel=form.querySelector('[data-ab-length]');
+ const lengthLabel=options.querySelector('[data-ab-length]');
+ const nameInput=form.elements.namedItem('name');
+ const number=form.elements.namedItem('phone');
+ const consent=form.elements.namedItem('consent');
+ const submit=form.querySelector('[type="submit"]');
  const get=name=>form.elements.namedItem(name).value;
  let project='';
  function summarize(){
+  if(!submit.isConnected)return;
   const object=get('object')==='Не уверен'?'Балкон или лоджия':get('object');
   const service=get('service');
   const length=get('length');
@@ -67,43 +73,44 @@ if(form){
   description.textContent=project?'По образцу «'+project+'»':'';
   form.elements.calculation.value=[summary.textContent,size.textContent,description.textContent,get('channel')].filter(Boolean).join(' · ');
  }
- function step(second,fromGallery=false){
-  summarize();
-  contact.hidden=!second;
-  options.hidden=second;
-  const heading=(second?contact:options).querySelector('h2');
-  form.setAttribute('aria-labelledby',heading.id);
-  heading.focus({preventScroll:true});
-  if(fromGallery||form.getBoundingClientRect().top<72||matchMedia('(max-width:900px)').matches){
-    form.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
-  }
+ function updateSubmit(){
+  if(!submit.isConnected||submit.hasAttribute('aria-busy'))return;
+  submit.disabled=!nameInput.value.trim()||!phoneIsValid(number.value)||!consent.checked;
  }
- form.addEventListener('change',e=>{
+ options.addEventListener('change',e=>{
    if(['service','object'].includes(e.target.name))project='';
    summarize();
  });
+ form.addEventListener('input',updateSubmit);
+ form.addEventListener('change',updateSubmit);
+ form.addEventListener('submit',summarize,true);
  const channels=form.querySelector('.ab-channel');
+ channels.addEventListener('change',summarize);
  const [call,messenger]=channels.querySelectorAll('input');
  const contactHeading=contact.querySelector('h2');
  const defaultHeading=contactHeading.textContent;
  function openContact(route){
+   if(contact.open)return;
+   if(!submit.isConnected){contact.showModal();return}
    const phone=route==='phone',chat=route==='messenger';
    channels.hidden=phone;
+   channels.querySelector('legend').textContent=chat?'Куда отправить расчёт?':'Способ связи';
    call.closest('label').hidden=chat;
    call.disabled=chat;
    if(phone)call.checked=true;
    if(chat&&call.checked)messenger.checked=true;
-   contactHeading.textContent=phone?'Расчёт по телефону':chat?'Куда отправить расчёт?':defaultHeading;
-   step(true,route==='project');
+   contactHeading.textContent=phone?'Рассчитаем цену по вашим параметрам по телефону':chat?'Рассчитаем цену по вашим параметрам и отправим в мессенджер':defaultHeading;
+   summarize();
+   updateSubmit();
+   nameInput.autofocus=matchMedia('(pointer: fine)').matches;
+   contact.showModal();
+   contact.scrollTop=0;
  }
- for(const button of form.querySelectorAll('.ab-next')){
+ for(const button of options.querySelectorAll('.ab-next')){
    button.addEventListener('click',()=>openContact(button.dataset.abRoute));
  }
- form.querySelector('.ab-back').addEventListener('click',()=>step(false));
- form.addEventListener('submit',e=>{
-   if(!options.hidden){ e.preventDefault();e.stopImmediatePropagation();form.querySelector('.ab-next').focus();return; }
-   summarize();
- },true);
+ contact.querySelector('.ab-close').addEventListener('click',()=>contact.close());
+ contact.addEventListener('click',e=>{if(e.target===contact)contact.close()});
  document.addEventListener('click',e=>{
   const button=e.target.closest('[data-ab-project]');
   if(button){
@@ -111,8 +118,6 @@ if(form){
     form.elements.namedItem('object').value='Балкон';
     form.elements.namedItem('service').value=button.dataset.abService;
     openContact('project');
-  }else if(e.target.closest('a[href="#ab-quick"]')&&options.hidden){
-    step(false);
   }
  });
  const expandTarget=()=>{
