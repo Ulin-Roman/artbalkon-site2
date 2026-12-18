@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import {faqRoutes} from '../src/faq-content.mjs';
 
 // Only the compiled Pages copy is served on loopback. The QA document never goes to dist.
-const types={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.json':'application/json','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.woff2':'font/woff2'};
+const types={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml','.woff2':'font/woff2'};
 const widths=[320,360,375,412,640,768,820,910,1024,1280,1440];
 function verify(servicePaths){
  const log=document.getElementById('report');
@@ -117,6 +117,73 @@ function verify(servicePaths){
      test(calc().includes('Позвоните мне')&&!calc().includes('MAX'),'back to phone');
      closeDialog();
      test(find('.ab-service input:checked').value==='Утепление','preserve options');
+     const projectsTab=find('#ab-tab-projects'),comparisonsTab=find('#ab-tab-comparisons');
+     const cards=[...d.querySelectorAll('#ab-projects .ab-tg-work')],more=find('#ab-projects .ab-more');
+     const checkButton=(btn,label)=>{
+       test(btn.offsetWidth>0&&btn.scrollWidth<=btn.clientWidth+1&&btn.scrollHeight<=btn.clientHeight+1,label+' button fit');
+     };
+     const checkTabs=projects=>{
+       test(projectsTab.getAttribute('aria-selected')===String(projects)&&comparisonsTab.getAttribute('aria-selected')===String(!projects),'selected portfolio tab');
+       test(find('#ab-projects').hidden===!projects&&find('#ab-comparisons').hidden===projects,'visible portfolio panel');
+       checkButton(projectsTab,'projects tab');
+       checkButton(comparisonsTab,'comparisons tab');
+     };
+     checkTabs(true);
+     test(cards.length>=6&&new Set(cards.map(card=>card.querySelector('h3').textContent.trim())).size===cards.length,'distinct project names');
+     test(cards.every((card,i)=>card.hidden===(i>=3)),'first three completed projects');
+     const sources=new Set();
+     for(const card of cards){
+       const images=[card.querySelector('.ab-photo img'),...card.querySelector('template').content.querySelectorAll('img')];
+       test(images.length>=2&&card.querySelector('.ab-photo span').textContent===images.length+' фото','album size matches badge');
+       for(const img of images){
+         const path=img.getAttribute('src');
+         test(path&&img.alt&&img.hasAttribute('width')&&img.hasAttribute('height')&&!sources.has(path),'distinct captioned portfolio photo');
+         sources.add(path);
+       }
+     }
+     if(frame===frames[0])log.textContent+=' '+cards.length+' albums with '+sources.size+' photos.';
+     for(let shown=3;shown<cards.length;shown+=3){
+       checkButton(more,'more projects');
+       more.click();
+       test(cards.every((card,i)=>card.hidden===(i>=shown+3)),'show next projects after '+shown);
+     }
+     test(!more.offsetWidth,'no more projects');
+     for(const card of cards){
+       const btn=card.querySelector('[data-ab-project]');
+       checkButton(btn,'project quote');
+       test(btn.dataset.abProject===card.querySelector('h3').textContent.trim(),'card quote title');
+       test(card.querySelector('.ab-photo img').offsetWidth>0&&card.scrollWidth<=card.clientWidth+1,'photo and card width');
+     }
+     fit('expanded portfolio');
+     const checkQuote=card=>{
+       const {abObject,abProject,abService}=card.querySelector('[data-ab-project]').dataset;
+       const values=new w.FormData(form);
+       checkDialog('project request');
+       test(!find('.ab-gallery').open&&find('[data-ab-case]').textContent.includes(abProject)&&calc().includes(abProject),'transfer project name');
+       test(values.get('object')===abObject&&values.get('service')===abService,'transfer project type and service');
+       closeDialog();
+     };
+     const albums=cards.filter(card=>card.querySelector('template')?.content.querySelector('img'));
+     const album=albums.find(card=>card.querySelector('[data-ab-object="Лоджия"]'))||albums[0];
+     test(album,'at least one multi-photo project');
+     const direct=cards.find(card=>card!==album&&card.querySelector('[data-ab-object="Балкон"]'))||cards.find(card=>card!==album);
+     direct.querySelector('[data-ab-project]').click();
+     checkQuote(direct);
+     album.querySelector('.ab-photo').click();
+     const gallery=find('.ab-gallery'),photo=()=>gallery.querySelector('.ab-gallery-image img');
+     test(gallery.open&&gallery.scrollWidth<=gallery.clientWidth+1&&find('#ab-gallery-name').textContent===album.querySelector('h3').textContent.trim(),'project gallery layout and title');
+     const cover=photo().src;
+     test(w.getComputedStyle(photo()).objectFit==='contain','full photo in gallery');
+     find('.ab-gallery-nav button:last-child').click();
+     test(photo().src!==cover,'next project photo');
+     gallery.dispatchEvent(new w.KeyboardEvent('keydown',{key:'ArrowLeft',bubbles:true,cancelable:true}));
+     test(photo().src===cover,'return to first project photo');
+     checkButton(find('.ab-gallery .ab-btn'),'gallery quote');
+     find('.ab-gallery .ab-btn').click();
+     checkQuote(album);
+     comparisonsTab.click();
+     checkTabs(false);
+     fit('before and after panel');
      find('.ab-work:nth-child(2) .ab-photo').click();
      test(find('.ab-gallery').open,'gallery');
      find('.ab-gallery-nav button:last-child').click();
@@ -126,6 +193,8 @@ function verify(servicePaths){
      test(!find('.ab-channel').hidden&&!find('.ab-channel input').disabled,'gallery channel choice');
      test(/[0-9]/.test(find('[data-calc-total]').textContent),'detailed estimate');
      closeDialog();
+     projectsTab.click();
+     checkTabs(true);
      const mobile=frame.width<=900;
      const scope=mobile?'#mobile-menu':'.desktop-nav';
      if(mobile)find('.menu-toggle').click();
@@ -152,7 +221,7 @@ function verify(servicePaths){
      if(mobile)find('.mobile-menu-close').click();
      log.textContent+=' '+frame.width+'px '+lines+' lines, CTA '+cta+'px.';
     }
-    log.textContent+=' '+servicePaths.length+' services, gift placement, both badges, modal validation, phone, Telegram, MAX, WhatsApp and SMS checked at every width.';
+    log.textContent+=' '+servicePaths.length+' services, portfolio tabs, gallery, project quotes, gift placement, both badges, modal validation, phone, Telegram, MAX, WhatsApp and SMS checked at every width.';
     log.setAttribute('data-result','success');
    }catch(error){log.textContent+=' ERROR '+error.message;}
  });
