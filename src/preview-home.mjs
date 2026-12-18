@@ -1,11 +1,45 @@
 import {readFileSync} from 'node:fs';
 import {company} from './content.mjs';
+import {newFinishingNavigation,newGlazingNavigation} from './landing-pages.mjs';
 
 const portfolio=readFileSync(new URL('./preview-portfolio.html',import.meta.url),'utf8');
 
+const glazingTypes=[
+ ['Тёплое остекление','teploe-osteklenie'],
+ ['Холодное остекление','holodnoe-osteklenie'],
+ ['Панорамное остекление','panoramnoe-osteklenie'],
+ ['Французское остекление','frantsuzskoe-osteklenie'],
+ ...newGlazingNavigation
+];
+const serviceLinks=items=>items.map(([label,slug])=>`<a href="/${slug}/">${label}</a>`).join('');
+const sectionLink=(label,id)=>`<a class="nav-section-link" href="#${id}">${label}</a>`;
+const serviceMenu=`<details class="ab-catalog">
+ <summary>Услуги<svg viewBox="0 0 12 8" width="12" height="8" aria-hidden="true"><path d="m1 1.5 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+ <div class="ab-catalog-drop"><div class="ab-catalog-grid">
+  <div>
+   <a class="ab-category" href="/osteklenie-balkonov/">Остекление <span aria-hidden="true">→</span></a>
+   ${serviceLinks(glazingTypes)}
+  </div>
+  <div>
+   <a class="ab-category" href="/otdelka-balkonov/">Отделка <span aria-hidden="true">→</span></a>
+   ${serviceLinks(newFinishingNavigation)}
+  </div>
+  <div>
+   <strong class="ab-category">Другие услуги</strong>
+   ${serviceLinks([
+     ['Остекление и отделка под ключ','osteklenie-i-otdelka-balkonov'],
+     ['Утепление балконов','uteplenie-balkonov'],
+     ['Объединение с комнатой','obedinenie-balkona-s-komnatoj'],
+     ['Остекление коттеджей','osteklenie-kottedzhej']
+   ])}
+   ${sectionLink('Все услуги на главной ↓','services')}
+  </div>
+ </div></div>
+</details>`;
 export const previewNav=[
- ['Расчёт','ab-quick'],['Наши работы','before-after'],['Услуги','services'],['Отзывы','reviews'],['Контакты','contacts']
-].map(([label,id])=>`<a class="nav-section-link" href="#${id}">${label}</a>`).join('');
+ sectionLink('Расчёт','ab-quick'),sectionLink('Наши работы','before-after'),serviceMenu,
+ sectionLink('Отзывы','reviews'),sectionLink('Контакты','contacts')
+].join('');
 
 const calculatorIcon=`<svg width="26" height="31" viewBox="0 0 26 31" fill="none" aria-hidden="true">
  <rect x="1" y="1" width="24" height="29" rx="5" fill="#00797e"/><rect x="5" y="5" width="16" height="6" rx="1.5" fill="white"/>
@@ -75,7 +109,7 @@ export function previewServices(glazing){
    <div class="ab-tasks">${tasks.map(([label,slug,copy,path])=>`<a href="/${slug}/">
     <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>
     <h3>${label} <span aria-hidden="true">→</span></h3><p>${copy}</p></a>`).join('')}</div>
-   <div class="ab-related"><a href="/obedinenie-balkona-s-komnatoj/">Объединение с комнатой</a><a href="/osteklenie-kottedzhej/">Остекление коттеджей</a></div>
+   <div class="ab-related">${serviceLinks(glazingTypes.slice(0,2))}<a href="/obedinenie-balkona-s-komnatoj/">Объединение с комнатой</a><a href="/osteklenie-kottedzhej/">Остекление коттеджей</a></div>
   </div>
   <details class="ab-more"><summary>Сравнить тёплое и холодное остекление</summary>
    ${glazing}
