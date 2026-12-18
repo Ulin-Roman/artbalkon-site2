@@ -70,14 +70,8 @@ body.turnkey-page .ab-wrap.ab-hero{width:100%;padding-inline:calc((100% - var(--
 .ab-offer li{display:flex;align-items:center;gap:14px;position:relative;line-height:1.45}
 .ab-offer li:before{content:"";flex:none;width:24px;height:24px;border-radius:50%;background:#e0f6f4}
 .ab-offer li:after{content:"";position:absolute;left:7px;top:calc(50% - 5px);width:9px;height:5px;border:solid var(--ab-teal);border-width:0 0 2px 2px;transform:rotate(-45deg)}
-.ab-scores{display:flex;align-self:start;align-items:center;gap:clamp(14px,2.2vw,33px);margin-top:clamp(30px,3.8vw,54px);padding-bottom:44px}
-.ab-scores a{display:flex;align-items:center;gap:9px;white-space:nowrap}
-.ab-scores a+a{padding-left:clamp(14px,2.2vw,33px);border-left:1px solid var(--ab-line)}
-.ab-scores a:hover b,.ab-detail:hover,.ab-back:hover{text-decoration:underline;text-underline-offset:4px}
-.ab-scores strong{font-size:clamp(25px,2.5vw,36px);line-height:1.1;letter-spacing:-.035em;font-weight:750}
-.ab-star{color:#f6ac27;font:clamp(20px,1.75vw,26px)/1 Arial}
-.ab-platform{display:grid;gap:4px;line-height:1.3;margin-left:5px;font-size:clamp(14px,1.21vw,16px)}
-.ab-platform span{font-size:.94em;color:var(--ab-muted)}
+.ab-hero>.hero-rating-badges{align-self:start;margin:clamp(30px,3.8vw,54px) 0 0;padding-bottom:44px;width:min(100%,490px)}
+.ab-detail:hover,.ab-back:hover{text-decoration:underline;text-underline-offset:4px}
 .ab-request{grid-column:2;grid-row:1/3;align-self:center}
 .ab-sheet{position:relative;border-radius:30px;background:linear-gradient(130deg,#f3fcfb,#daf4f2 54%,#c7edeb);padding:clamp(24px,2.7vw,37px) clamp(24px,2.6vw,36px) 22px;border:1px solid #ceebe9;box-shadow:0 7px 0 #f1f8f8,0 16px 38px #00545807;margin:0}
 .turnkey-page .ab-sheet h2{display:flex;align-items:center;text-align:left;gap:13px;font-size:clamp(21px,2.05vw,28px);font-weight:750;line-height:1.26;letter-spacing:-.03em;color:var(--ab-ink);margin:0}
@@ -119,14 +113,13 @@ body.turnkey-page .ab-wrap.ab-hero{width:100%;padding-inline:calc((100% - var(--
  .ab-hero{column-gap:3%;grid-template-columns:1fr 51%}
  .ab-offer .ab-tagline br{display:none}
  .ab-sheet{padding-inline:19px}
- .ab-scores a{gap:4px}.ab-platform{margin-left:2px}
  .ab-length .ab-options{gap:4px}
  .ab-length .ab-options label>span{font-size:12px}
 }
 @media(max-width:820px){
  :root{scroll-padding-top:80px}
  .ab-hero{display:flex;flex-direction:column;align-items:center;padding:26px 0 45px}
- .ab-offer,.ab-request,.ab-scores{width:min(100%,555px);align-self:center}
+ .ab-offer,.ab-request{width:min(100%,555px);align-self:center}
  .ab-offer .ab-tagline,.ab-offer li:not(:first-child),.ab-hero .ab-wide{display:none!important}
  .ab-hero .ab-small{display:inline!important}
  .ab-hero .ab-hint.ab-small{display:block!important}
@@ -135,7 +128,7 @@ body.turnkey-page .ab-wrap.ab-hero{width:100%;padding-inline:calc((100% - var(--
  .ab-offer li{gap:8px}
  .ab-offer li:before{height:20px;width:20px}
  .ab-offer li:after{left:5px}
- .ab-scores{padding-bottom:0;justify-content:center}
+ .ab-hero>.hero-rating-badges{align-self:center;margin:24px auto 0;padding-bottom:0}
  .ab-sheet{border-radius:22px;padding:22px}
  .ab-select{margin-top:18px}
  .ab-btn{min-height:49px}
@@ -161,18 +154,12 @@ body.turnkey-page .ab-wrap.ab-hero{width:100%;padding-inline:calc((100% - var(--
  .ab-options label>span{font-size:clamp(12px,3.42vw,15px);border-radius:9px;min-height:40px}
  .ab-length .ab-options{grid-template-columns:.75fr .86fr 1.34fr 1fr;gap:5px}
  .ab-length .ab-options label>span{font-size:clamp(11px,3.12vw,14px);padding-inline:1px}
- .ab-platform{font-size:clamp(11px,3.1vw,14px);margin:0;gap:1px}
- .ab-scores{justify-content:space-evenly;gap:10px;margin-top:24px}
- .ab-scores a{gap:5px}.ab-scores a+a{padding-left:14px}
- .ab-scores strong{font-size:clamp(20px,5.3vw,26px)}
- .ab-star{font-size:16px;margin-right:2px}
  .ab-review{padding:12px;font-size:14px}
  .ab-sheet .consent{font-size:13px}
 }
 @media(max-width:360px){
  .ab-sheet{padding:16px 11px}.ab-options{gap:4px}.ab-options label>span{padding-inline:2px}
  .turnkey-page .ab-hero h1{font-size:7vw}
- .ab-platform{font-size:11px}.ab-scores a{gap:4px}.ab-scores a+a{padding-left:10px}
  .ab-length .ab-options{gap:3px}
 }
 .ab-title,.turnkey-page .ab-title{margin:0;font-size:clamp(29px,3.15vw,43px);line-height:1.2;font-weight:750;letter-spacing:-.04em;text-align:left;color:var(--ab-ink)}
