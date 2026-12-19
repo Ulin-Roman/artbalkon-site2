@@ -2575,13 +2575,16 @@ main .eyebrow{display:none!important}
  transform-origin:center;
  transition:transform .22s ease;
 }
+.header-contact .phone{transition:color .2s ease}
 .desktop-nav a:hover,
-.desktop-nav a:focus-visible{color:var(--teal)}
+.desktop-nav a:focus-visible,
+.site-header .header-inner .header-contact .phone:is(:hover,:focus-visible){color:var(--teal)}
 .desktop-nav a:hover::after,
 .desktop-nav a:focus-visible::after{transform:scaleX(1)}
 @media(prefers-reduced-motion:reduce){
  .desktop-nav a,
- .desktop-nav a::after{transition:none}
+ .desktop-nav a::after,
+ .header-contact .phone{transition:none}
 }
 
 /* Keep service-page USPs compact: icon first, copy beside it. */
