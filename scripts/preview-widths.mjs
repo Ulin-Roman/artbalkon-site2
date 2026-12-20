@@ -17,6 +17,7 @@ function verify(servicePaths){
    try{
     await Promise.all(frames.map(f=>f.contentDocument.fonts.ready));
     for(const frame of frames){
+     if(frame.hasAttribute('data-legal'))continue;
      const d=frame.contentDocument, w=frame.contentWindow;
      const find=s=>d.querySelector(s);
      const test=(ok,label)=>{if(!ok)throw Error(w.location.pathname+' '+frame.width+'px '+label)};
@@ -117,6 +118,21 @@ function verify(servicePaths){
          test(links.length===servicePaths.length&&links.every(a=>!a.hash),'only direct service links');
        }
        fit('service hero');
+       const preset={
+         'holodnoe-osteklenie':['glazing','cold'],
+         'otdelka-balkona-pvh-panelyami':['walls','pvc'],
+         'otdelka-balkona-vagonkoj':['walls','lining'],
+         'otdelka-balkona-kvarcvinilom':['floor','vinyl']
+       }[w.location.pathname.split('/').filter(Boolean).at(-1)];
+       if(preset)test(find('[data-calc-controls] [name="'+preset[0]+'"]:checked')?.value===preset[1],'initial materials');
+       const albums=[...d.querySelectorAll('#before-after .before-after-card')];
+       test(albums.every(c=>c.hidden!==c.classList.contains('ab-album')),'only visible service albums mounted');
+       const expand=find('[data-before-after-more]');
+       if(expand&&albums.length>6){
+         expand.click();
+         test(!albums[6].hidden&&albums[6].querySelector('.ab-thumb'),'next service batch');
+         fit('more service photos');
+       }
        const dimension=find('.ab-count label:nth-child(2) input,.ab-length label:nth-child(2) input');
        dimension.click();
        for(const button of [phone,chat]){
@@ -216,6 +232,13 @@ function verify(servicePaths){
        const first=cards[0].getBoundingClientRect(),second=cards[1].getBoundingClientRect();
        test(frame.width>=768?second.left>=first.right:second.top>=first.bottom,'responsive album columns');
      }
+     if(inlineAlbums)test(cards.every((card,i)=>card.classList.contains('ab-album')===(i<batch)),'only visible albums mounted');
+     for(let shown=batch;shown<cards.length;shown+=batch){
+       checkButton(more,'more projects');
+       test(!socialLinks.offsetWidth,'hide social links until all projects are visible');
+       more.click();
+       test(cards.every((card,i)=>card.hidden===(i>=shown+batch)),'show next projects after '+shown);
+     }
      const sources=new Set();
      for(const card of cards){
        const images=[card.querySelector('.ab-photo img'),...card.querySelector('template').content.querySelectorAll('img')];
@@ -229,12 +252,6 @@ function verify(servicePaths){
        }
      }
      if(frame===frames[0])log.textContent+=' '+cards.length+' albums with '+sources.size+' photos.';
-     for(let shown=batch;shown<cards.length;shown+=batch){
-       checkButton(more,'more projects');
-       test(!socialLinks.offsetWidth,'hide social links until all projects are visible');
-       more.click();
-       test(cards.every((card,i)=>card.hidden===(i>=shown+batch)),'show next projects after '+shown);
-     }
      test(!more.offsetWidth&&socialLinks.offsetWidth>0&&socialLinks.querySelectorAll('a').length===2,'social links replace show more');
      for(const card of cards){
        const btn=card.querySelector('[data-ab-project]');
@@ -343,6 +360,21 @@ function verify(servicePaths){
      log.textContent+=' '+frame.width+'px '+lines+' lines, CTA '+cta+'px.';
     }
     log.textContent+=' '+servicePaths.length+' services, portfolio tabs, gallery, project quotes, gift placement, both badges, modal validation, phone, Telegram, MAX, WhatsApp and SMS checked at every width.';
+    // Exercise every stylesheet at every breakpoint, reusing the loaded documents.
+    const screens=[...new Set(frames.map(f=>Number(f.width))),844,1920];
+    const pages=[frames[0],...frames.filter(f=>f.hasAttribute('data-service')||f.hasAttribute('data-legal'))];
+    for(const frame of pages){
+      const doc=frame.contentDocument.documentElement;
+      for(const px of screens){
+        frame.width=String(px);
+        frame.height=px===844?'390':'850';
+        void frame.offsetWidth;
+        if(frame.contentWindow.innerWidth!==px||doc.scrollWidth>doc.clientWidth+1){
+          throw Error(frame.contentWindow.location.pathname+' '+px+'px: viewport '+frame.contentWindow.innerWidth+', overflow '+(doc.scrollWidth-doc.clientWidth));
+        }
+      }
+    }
+    log.textContent+=' Checked '+pages.length+' pages at '+screens.length+' widths ('+screens.join(', ')+').';
     log.setAttribute('data-result','success');
    }catch(error){log.textContent+=' ERROR '+error.message;}
  });
@@ -356,7 +388,8 @@ export async function checkPreviewWidths(directory,base){
    const paths=Object.keys(faqRoutes).filter(path=>path!=='/').map(path=>base+path.slice(1));
    const homeFrames=widths.map(width=>`<iframe src="${base}" width="${width}" height="850" style="border:0"></iframe>`);
    const services=paths.map((path,index)=>`<iframe data-service src="${path}" width="${widths[index%widths.length]}" height="850" style="border:0"></iframe>`);
-   return res.end(`<!doctype html><meta charset="utf-8"><base href="${base}"><pre id="report"></pre>${homeFrames.join('')}${services.join('')}<script>(${verify.toString()})(${JSON.stringify(paths)})</script>`);
+   const legal=['privacy/','consent/'].map(path=>`<iframe data-legal src="${base}${path}" width="375" height="850" style="border:0"></iframe>`);
+   return res.end(`<!doctype html><meta charset="utf-8"><base href="${base}"><pre id="report"></pre>${homeFrames.join('')}${services.join('')}${legal.join('')}<script>(${verify.toString()})(${JSON.stringify(paths)})</script>`);
   }
   const route=new URL(req.url,'http://127.0.0.1').pathname;
   const file=resolve(root,route.slice(base.length)+(route.endsWith('/')?'index.html':''));

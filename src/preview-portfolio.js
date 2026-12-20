@@ -105,9 +105,13 @@
        frames.forEach((f,i)=>f.setAttribute('aria-hidden',String(i!==current)));
      }else{
        const button=pair?pair.querySelector('.ab-photo'):main;
-       const photo=images[current].cloneNode();
-       if(photo.srcset)photo.sizes='(max-width:767px) 92vw, (max-width:1513px) 46vw, 652px';
-       button.querySelector('img').replaceWith(photo);
+       const previous=button.querySelector('img');
+       // Keep the original lazy cover attached during initialisation.
+       if(previous!==images[current]){
+         const photo=images[current].cloneNode();
+         if(photo.srcset)photo.sizes='(max-width:767px) 92vw, (max-width:1513px) 46vw, 652px';
+         previous.replaceWith(photo);
+       }
        button.setAttribute('aria-label','Увеличить фото '+(current+1)+' из '+images.length+'. '+name);
      }
      badge.textContent=(current+1)+' / '+images.length;
@@ -154,7 +158,15 @@
    card.classList.add('ab-album');
    select(0);
  }
- root.querySelectorAll('.ab-tg-work,.ab-work,.before-after-card').forEach(mountAlbum);
+ // Only wire up the visible batch. The shared show-more handler unhides
+ // service cards on the button before the click reaches this section.
+ function mountVisibleServices(){
+   root.querySelectorAll('.before-after-card:not([hidden]):not(.ab-album)').forEach(mountAlbum);
+ }
+ mountVisibleServices();
+ if(root.querySelector('[data-before-after-more]'))root.addEventListener('click',event=>{
+   if(event.target.closest('[data-before-after-more]'))mountVisibleServices();
+ });
  if(root.classList.contains('ab-works')){
 
    const tabList=root.querySelector('.ab-work-tabs');
@@ -177,11 +189,18 @@
        tab.tabIndex=isCurrent?0:-1;
        document.getElementById(tab.getAttribute('aria-controls')).hidden=!isCurrent;
      }
+     if(projectPanel.hidden){
+       root.querySelectorAll('.ab-work:not(.ab-album)').forEach((card,i)=>mountAlbum(card,'pair-'+i));
+     }
      updateActions();
    }
    function showMore(){
+     const start=visible;
      visible=Math.min(projects.length,visible+batch);
-     projects.forEach((card,index)=>{card.hidden=index>=visible;});
+     projects.forEach((card,index)=>{
+       card.hidden=index>=visible;
+       if(index>=start&&index<visible)mountAlbum(card,index);
+     });
      updateActions();
    }
    if(projects.length){
