@@ -13,7 +13,7 @@ body.turnkey-page .ab-wrap,body.turnkey-page .site-header .header-inner{width:va
 .turnkey-page .site-header .header-contact{margin:0 0 0 auto;gap:0}
 .turnkey-page .site-header .header-messengers,.turnkey-page .site-header .phone-status-dot,.turnkey-page .site-header .header-cta .ui-icon{display:none}
 body.turnkey-page .site-header .header-contact .phone{font-weight:750;color:var(--ab-ink);font-size:clamp(14px,1.36vw,18px)!important;letter-spacing:-.025em;white-space:nowrap;gap:0}
-.turnkey-page .site-header .header-cta{padding:0 22px;min-height:44px;min-width:0;border-radius:14px;font-weight:700;font-size:15px;box-shadow:0 3px #c7e9e6}
+.turnkey-page .site-header .header-cta{padding:0 22px;min-height:44px;min-width:0;border-radius:14px;font-weight:700;font-size:15px}
 .turnkey-page .site-header .brand-logo{width:100%;height:auto}
 .ab-catalog summary{display:flex;align-items:center;gap:7px;min-height:44px;cursor:pointer;list-style:none}
 .ab-catalog summary::-webkit-details-marker{display:none}
@@ -114,17 +114,16 @@ body.turnkey-page .ab-wrap.ab-hero{width:100%;padding-inline:calc((100% - var(--
 .ab-options input:checked+span{background:linear-gradient(165deg,#fff,#f8fffeeb);color:#112c2e;font-weight:600;border-color:#fff;box-shadow:0 1px 2px #0f505429,0 3px 7px #124b5114,inset 0 -1px 2px #c5f3f166}
 @media(forced-colors:active){.ab-options input:checked+span{border:2px solid Highlight}}
 .ab-length .ab-options label>span{font-size:clamp(13px,1.12vw,15.5px)}
-.ab-btn{color:#fff;border:0;background:linear-gradient(180deg,#00898e,#00676c);font-weight:750;font-size:clamp(16px,1.46vw,19px);letter-spacing:-.01em;line-height:1.3;display:flex;justify-content:center;align-items:center;border-radius:14px;gap:12px;padding:12px 16px;box-shadow:0 3px 0 #00777e22;min-height:54px;width:100%;transition:filter .15s,transform .15s}
-.ab-sheet .ab-btn,.ab-contact .ab-btn{color:#fff;background:linear-gradient(180deg,#00898e,#00797e 57%,#00666b);border:1px solid #006f74;box-shadow:inset 0 1px 1px #ffffff61,0 2px 3px #00575d19,0 5px 12px -3px #00686e56;font-weight:700;border-radius:17px}
+/* The header and all quote buttons share the same surface and interaction states. */
+.ab-btn{color:#fff;border:1px solid transparent;font-weight:750;font-size:clamp(16px,1.46vw,19px);letter-spacing:-.01em;line-height:1.3;display:flex;justify-content:center;align-items:center;border-radius:14px;gap:12px;padding:12px 16px;min-height:54px;width:100%}
+.ab-sheet .ab-btn,.ab-contact .ab-btn{font-weight:700;border-radius:17px}
 .ab-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:clamp(22px,1.9vw,27px) 0 7px}
 .ab-actions .ab-next{gap:clamp(6px,.65vw,10px);padding-inline:6px;font-size:clamp(15px,1.22vw,17px)}
 .ab-next .ui-icon{width:1.22em;height:1.22em;flex:none}
-.ab-btn:active{transform:translateY(1px)}
 .ab-detail{display:block;text-align:center;margin:24px auto 0;color:var(--ab-teal);font-weight:700;width:fit-content;font-size:clamp(15px,1.25vw,17px)}
 .ab-detail span:last-child{padding-left:3px}
 @media(hover:hover){
  .ab-options label:hover input:not(:checked)+span{background-color:#ffffff92;color:var(--ab-ink)}
- .ab-btn:hover{filter:brightness(.93)}
 }
 @media(max-width:1000px) and (min-width:821px){
  .ab-hero{column-gap:3%;grid-template-columns:1fr 51%}
@@ -232,7 +231,7 @@ body.turnkey-page .ab-wrap.ab-hero{width:100%;padding-inline:calc((100% - var(--
  .turnkey-page .cookie-notice .cookie-notice-accept{width:auto;min-width:auto}
 }
 @media(max-width:365px){.ab-tasks h3 span{display:none}.ab-tasks p{font-size:13px}}
-@media(prefers-reduced-motion:reduce){.ab-btn,.ab-options label>span,.ab-tasks a{transition:none}}
+@media(prefers-reduced-motion:reduce){.ab-options label>span,.ab-tasks a{transition:none}}
 
 /* Quick estimate: the calculator remains visible behind the dialog. */
 html:has(.ab-contact[open]){overflow:hidden}
