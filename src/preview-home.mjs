@@ -96,8 +96,8 @@ function contactChannels(uiIcon){
   ['СМС','Отправьте СМС',channelIcons.СМС]
  ];
 }
-const estimateFields=`<input type="hidden" name="calculation">
-    <input class="ab-entry" type="text" name="name" aria-label="Ваше имя" autocomplete="given-name" placeholder="Ваше имя" maxlength="70" required>
+const estimateFields=(mini=false)=>`<input type="hidden" name="calculation">
+    ${mini?'<input type="hidden" name="variant" value="mini-estimate">':'<input class="ab-entry" type="text" name="name" aria-label="Ваше имя" autocomplete="given-name" placeholder="Ваше имя" maxlength="70" required>'}
     <input class="ab-entry" type="tel" name="phone" aria-label="Номер телефона" inputmode="tel" autocomplete="tel" placeholder="+7 (___) ___-__-__" maxlength="18" required>`;
 function contactDialog(consent,uiIcon){
  const channels=contactChannels(uiIcon);
@@ -109,7 +109,7 @@ function contactDialog(consent,uiIcon){
     <div class="ab-review">
      <strong data-ab-summary></strong><span data-ab-size></span><span data-ab-case hidden></span>
     </div>
-    ${estimateFields}
+    ${estimateFields()}
     <fieldset class="ab-channel">
      <legend>Куда отправить расчёт?</legend>
      <div class="ab-options">${channels.map(([label,value,icon],i)=>`<label>
@@ -224,10 +224,10 @@ function miniEstimate(consent,uiIcon,service){
      </div>
     </div>`).join('')}
     <div class="ab-mini-step" hidden>
-     <h3 tabindex="-1">Кому подготовить расчёт?</h3>
+     <h3 tabindex="-1">Укажите номер телефона</h3>
      <form id="ab-mini-form" data-lead-form="callback" novalidate>
       <div class="ab-review"></div>
-      ${estimateFields}
+      ${estimateFields(true)}
       <button type="submit" class="ab-btn" disabled>Получить расчёт</button>
       ${consent('ab-mini-consent')}
       <p class="form-error" role="status"></p>

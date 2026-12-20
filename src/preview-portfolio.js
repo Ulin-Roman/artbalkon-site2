@@ -161,9 +161,15 @@
    const tabs=[...tabList.querySelectorAll('[role="tab"]')];
    const projects=[...root.querySelectorAll('.ab-tg-work')];
    const more=root.querySelector('.ab-more');
+   const projectPanel=root.querySelector('#ab-projects');
+   const links=root.querySelector('.ab-work-links');
    const batch=4;
    let visible=0;
 
+   function updateActions(){
+     more.hidden=visible===projects.length;
+     links.hidden=!projectPanel.hidden&&!more.hidden;
+   }
    function selectTab(selected){
      for(const tab of tabs){
        const isCurrent=tab===selected;
@@ -171,12 +177,12 @@
        tab.tabIndex=isCurrent?0:-1;
        document.getElementById(tab.getAttribute('aria-controls')).hidden=!isCurrent;
      }
+     updateActions();
    }
    function showMore(){
      visible=Math.min(projects.length,visible+batch);
      projects.forEach((card,index)=>{card.hidden=index>=visible;});
-     more.hidden=visible===projects.length;
-     more.querySelector('span').textContent='Осталось '+(projects.length-visible);
+     updateActions();
    }
    if(projects.length){
      showMore();
