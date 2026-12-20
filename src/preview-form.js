@@ -270,7 +270,7 @@ function bindMiniEstimate(root,topic){
    root.hidden=false;
    root.classList.toggle('ab-mini-blocked',blocked.size>0);
   },{rootMargin:'-'+margin+'px 0px -'+gap+'px -'+left+'px'});
-  for(const section of document.querySelectorAll('.ab-request,.ab-offer,#finishing-calculator,#callback,.project-estimate-section,.ab-work-tabs,.ab-work-grid .ab-btn,button.ab-more')){
+  for(const section of document.querySelectorAll('.ab-request,.ab-offer,#finishing-calculator,#callback,.project-estimate-section,.ab-work-tabs,.ab-work-grid .ab-btn,button.ab-more,.ab-thumbs,.ab-project-info,.before-after-lead,.before-after-more')){
    observer.observe(section);
   }
  }
