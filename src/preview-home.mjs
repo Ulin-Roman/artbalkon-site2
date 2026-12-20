@@ -177,12 +177,9 @@ export function previewHero({consent,ratings,uiIcon,gift,esc,projectDisplayTitle
  </section>${miniEstimate(consent,uiIcon,service)}${service?'':renderPortfolio(esc,projectDisplayTitle)}${gallery}`;
 }
 
-// Фрагменты фото с Wikimedia Commons, CC0 1.0.
-// Retired electrician — https://commons.wikimedia.org/wiki/File:Moscow,_Zamorenova_Street_40,_May_2025_0.jpg
-// Александр Сигачёв — https://commons.wikimedia.org/wiki/File:P-44K_and_P44-T_panel_apartment_building.jpg
 function objectPhoto(label){
- if(label==='Балкон')return '<img src="/assets/quiz-balcony-glazed.webp" width="520" height="330" alt="Застеклённый балкон со светлой обшивкой выступает за фасад дома" aria-hidden="true" loading="lazy" decoding="async">';
- if(label==='Лоджия')return '<img src="/assets/quiz-loggia-glazed.webp" width="266" height="168" alt="Застеклённая лоджия между боковыми стенами дома" aria-hidden="true" loading="lazy" decoding="async">';
+ if(label==='Балкон')return '<img class="ab-mini-balcony" src="/assets/quiz-balcony-beige.webp" width="800" height="800" alt="Застеклённый балкон с бежевой обшивкой выступает за фасад дома" aria-hidden="true" loading="lazy" decoding="async">';
+ if(label==='Лоджия')return '<img src="/assets/quiz-loggia-brick.webp" width="480" height="321" alt="Застеклённая лоджия с парапетом из красного кирпича между стенами дома" aria-hidden="true" loading="lazy" decoding="async">';
  return '';
 }
 
