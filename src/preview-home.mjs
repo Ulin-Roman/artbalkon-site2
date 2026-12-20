@@ -178,11 +178,11 @@ export function previewHero({consent,ratings,uiIcon,gift,esc,projectDisplayTitle
 }
 
 // Фрагменты фото с Wikimedia Commons, CC0 1.0.
-// Retired electrician — https://commons.wikimedia.org/wiki/File:Moscow,_Novokuznetskaya_18c1,_July_2026_01.jpg
-// Мухин Павел — https://commons.wikimedia.org/wiki/File:Фасад_здания_II-49.JPG
+// Retired electrician — https://commons.wikimedia.org/wiki/File:Moscow,_Zamorenova_Street_40,_May_2025_0.jpg
+// Александр Сигачёв — https://commons.wikimedia.org/wiki/File:P-44K_and_P44-T_panel_apartment_building.jpg
 function objectPhoto(label){
- if(label==='Балкон')return '<img src="/assets/quiz-balcony-1511.webp" width="466" height="296" alt="Балкон выступает за фасад дома" aria-hidden="true" loading="lazy" decoding="async">';
- if(label==='Лоджия')return '<img src="/assets/quiz-loggia-ii49.webp" width="352" height="224" alt="Лоджия между боковыми стенами дома" aria-hidden="true" loading="lazy" decoding="async">';
+ if(label==='Балкон')return '<img src="/assets/quiz-balcony-glazed.webp" width="520" height="330" alt="Застеклённый балкон со светлой обшивкой выступает за фасад дома" aria-hidden="true" loading="lazy" decoding="async">';
+ if(label==='Лоджия')return '<img src="/assets/quiz-loggia-glazed.webp" width="266" height="168" alt="Застеклённая лоджия между боковыми стенами дома" aria-hidden="true" loading="lazy" decoding="async">';
  return '';
 }
 
