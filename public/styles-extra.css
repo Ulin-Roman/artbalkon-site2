@@ -566,7 +566,6 @@ html{scroll-padding-top:84px}
 .final-form-intro{margin:10px 0 24px;color:var(--muted);font-size:14px;line-height:1.65}
 .final-lead-form .field{color:var(--ink)}
 .final-lead-form .consent{color:var(--muted)}
-.final-lead-form .contact-note{color:var(--muted)}
 @media(max-width:900px){
  .final-section.final-visual-cta{grid-template-columns:1fr;gap:32px;padding:44px;min-height:0}
  .final-visual-cta .final-copy{max-width:620px}
@@ -4991,11 +4990,11 @@ main .landing-hero .landing-copy-main>p.hero-description.explanatory-subtitle{fo
 a.contact-email{display:block;width:fit-content;max-width:100%;margin-top:4px;line-height:1.42;font-size:15px;font-weight:500;letter-spacing:0;color:var(--teal,#00777e);overflow-wrap:anywhere;text-decoration:none}
 .mobile-menu-contact .contact-email{margin:-6px auto 0}
 .footer-grid .contact-email{margin-bottom:10px}
-.retention-direct-call .contact-email{flex-basis:100%;margin:0}
-.contact-location-detail a.contact-email{font-size:16px}
+.contact-location-detail a.contact-email{font-size:16px;margin-inline:auto;color:var(--ink)}
 .form-error .contact-email,.thank-you .contact-email{margin-inline:auto;font-size:inherit}
 .form-error .contact-email{margin-left:0}
 a.contact-email:is(:hover,:focus-visible),.footer-grid a.contact-email:is(:hover,:focus-visible){color:#00696e;text-decoration:underline;text-underline-offset:3px}
+.contact-location-detail a:is([href^="tel:"],.contact-email):is(:hover,:focus-visible){color:var(--teal);text-decoration:none}
 @media(max-width:900px){
  .quiz-phone+.contact-email{display:none}
 }
