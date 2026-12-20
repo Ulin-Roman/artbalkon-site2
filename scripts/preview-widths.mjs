@@ -61,6 +61,8 @@ function verify(servicePaths){
        const box=lead.elements.namedItem('consent');
        test(box?.required&&box.defaultChecked&&box.checked,lead.dataset.leadForm+' consent checked by default');
      }
+     const benefits=[...d.querySelectorAll('.ab-offer li')];
+     test(benefits.length===4&&benefits.every(item=>w.getComputedStyle(item).fontWeight==='500'),'medium weight for hero benefits');
      if(frame.hasAttribute('data-service')){
        const topic=find('#ab-quick').dataset.abTopic;
        test(topic&&find('#quiz')&&!find('.landing-hero'),'shared hero and separate service consultation');
@@ -70,7 +72,7 @@ function verify(servicePaths){
          const links=Array.from(menu.querySelectorAll('a'));
          test(servicePaths.every(path=>links.some(a=>a.origin===w.location.origin&&a.pathname===path)),'local service links');
          test(menu.querySelector('[aria-current="page"]').pathname===w.location.pathname,'highlight selected service');
-         test(links.some(a=>a.href===new URL('#services',log.baseURI).href),'back to home services');
+         test(links.length===servicePaths.length&&links.every(a=>!a.hash),'only direct service links');
        }
        fit('service hero');
        const dimension=find('.ab-count label:nth-child(2) input,.ab-length label:nth-child(2) input');
@@ -255,7 +257,7 @@ function verify(servicePaths){
      test(trigger.offsetWidth>32,'visible services trigger');
      trigger.click();
      test(menu.open,'open services menu');
-     const links=[...menu.querySelectorAll('a:not([href^="#"])')];
+     const links=[...menu.querySelectorAll('a')];
      test(links.length===servicePaths.length&&servicePaths.every(path=>links.some(a=>a.pathname===path&&a.offsetWidth>0)),'service links');
      test(links[1].pathname.endsWith('/teploe-osteklenie/')&&links[2].pathname.endsWith('/holodnoe-osteklenie/'),'warm and cold links');
      const panel=menu.querySelector('.ab-catalog-grid');
