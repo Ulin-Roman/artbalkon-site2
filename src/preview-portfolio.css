@@ -119,65 +119,78 @@
  .ab-more{width:100%;font-size:16px;padding-inline:8px}
 }
 
-/* Portfolio lightbox. Keep the image centered and its controls outside the frame. */
+/* Fullscreen album, adapted from the Larsson gallery and its two-column thumbnail rail. */
 html:has(.ab-gallery[open]),body:has(.ab-gallery[open]){overflow:hidden}
 dialog.ab-gallery{
- --bar:44px;--pad-top:env(safe-area-inset-top,0px);--pad-bottom:env(safe-area-inset-bottom,0px);
+ --bar:44px;
  position:fixed;inset:0;box-sizing:border-box;width:100%;height:100vh;height:100dvh;max-width:none;max-height:none;
- margin:0;padding:0;border:0;border-radius:0;background:transparent;color:#fff;overflow:hidden;overscroll-behavior:contain
+ margin:0;padding:0;border:0;border-radius:0;background:rgba(17,17,17,.92);color:#fff;overflow:hidden;overscroll-behavior:contain
 }
-.ab-gallery::backdrop{background:rgba(20,20,20,.95)}
-.ab-gallery[open]{display:flex;flex-direction:column;align-items:stretch}
+.ab-gallery::backdrop{background:rgba(0,0,0,.24)}
+.ab-gallery[open]{display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr)}
+.ab-gallery.with-tiles[open]{grid-template-columns:minmax(0,1fr) 212px}
 .ab-gallery [hidden]{display:none!important}
 .ab-gallery-image{
- display:flex;align-items:center;justify-content:center;flex:1 1 0;min-height:0;
- margin:calc(var(--bar) + var(--pad-top)) 0 calc(var(--bar) + var(--pad-bottom));overflow:hidden;
- user-select:none;touch-action:none;cursor:zoom-out
+ grid-area:2/1;isolation:isolate;min-width:0;min-height:0;box-sizing:border-box;padding:0 58px;
+ display:grid;place-items:center;grid-template:minmax(0,1fr)/minmax(0,1fr);
+ overflow:hidden;user-select:none;touch-action:none;cursor:zoom-out
 }
 .ab-gallery-image img{
- display:block;width:auto;height:auto;max-height:100%;max-width:calc(100% - 112px);object-fit:contain;flex:none;
- aspect-ratio:auto;cursor:zoom-in;-webkit-user-drag:none
+ display:block;width:auto;height:auto;min-width:0;min-height:0;max-height:100%;max-width:100%;
+ object-fit:contain;aspect-ratio:auto;cursor:zoom-in;-webkit-user-drag:none;transform-origin:50% 50%
 }
 .ab-gallery-image.ab-zoomed,.ab-gallery-image.ab-zoomed img{cursor:grab}
 .ab-gallery-image.ab-zoomed:active,.ab-gallery-image.ab-zoomed:active img{cursor:grabbing}
-.ab-counter,.ab-gallery-tools{position:absolute;top:var(--pad-top);display:flex;align-items:center;min-height:var(--bar)}
+.ab-gallery-status{grid-area:2/1;place-self:center;z-index:1;text-align:center;padding:0 58px;pointer-events:none}
+.ab-counter,.ab-gallery-tools{grid-area:1/1;display:flex;align-items:center;min-height:var(--bar);margin-top:env(safe-area-inset-top,0px)}
 .ab-counter{
- left:max(12px,env(safe-area-inset-left));max-width:calc(100% - 4 * var(--bar) - 23px);
- color:#fff;font-size:13px;font-weight:600;line-height:1.26;font-variant-numeric:tabular-nums;pointer-events:none
+ justify-self:start;margin-left:max(12px,env(safe-area-inset-left));min-width:0;
+ margin-right:calc(4 * var(--bar) + 8px + env(safe-area-inset-right,0px));
+ color:#eceff2;font-size:13px;font-weight:600;line-height:1.26;font-variant-numeric:tabular-nums;pointer-events:none
 }
-.ab-gallery-tools{right:env(safe-area-inset-right,0px);background:#0005}
+.ab-gallery-tools{justify-self:end;align-self:start;margin-right:env(safe-area-inset-right,0px);background:rgba(0,0,0,.36)}
 .ab-gallery button{
  display:grid;place-items:center;flex:none;width:var(--bar);min-height:0;height:var(--bar);border:0;
- padding:0;margin:0;color:#f5f5f5;background:none;border-radius:0;box-shadow:none;cursor:pointer;touch-action:manipulation
+ padding:0;margin:0;color:#ececec;background:none;border-radius:0;box-shadow:none;cursor:pointer;touch-action:manipulation;
+ transition:background .16s ease,color .16s ease
 }
-.ab-gallery svg{display:block;width:21px;height:21px;pointer-events:none}
-.ab-gallery svg:not([fill]){stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.ab-gallery button:focus-visible{outline:2px solid #fff;outline-offset:-3px}
-.ab-gallery-tools [aria-pressed=true]{background:#ffffff24}
+.ab-gallery svg{display:block;width:18px;height:18px;pointer-events:none}
+.ab-gallery svg:not([fill]){stroke:currentColor;fill:none;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+.ab-gallery :is(button,img):focus-visible{outline:2px solid #fff;outline-offset:-3px}
+.ab-gallery-tools button:disabled{opacity:.52;cursor:default}
 .ab-zoom[aria-pressed=true] .ab-plus,.ab-play[aria-pressed=true] .ab-start,.ab-play[aria-pressed=false] .ab-pause{display:none}
-.ab-gallery-nav{position:absolute;top:50%;left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));display:flex;justify-content:space-between;pointer-events:none}
-.ab-gallery-nav button{width:46px;height:46px;margin-top:-23px;background:#ffffff25;pointer-events:auto;border-radius:50%}
-.ab-gallery-nav button svg{stroke-width:3}
+.ab-gallery-nav{grid-area:2/1;align-self:center;z-index:2;padding:0 max(8px,env(safe-area-inset-right)) 0 max(8px,env(safe-area-inset-left));display:flex;justify-content:space-between;pointer-events:none}
+.ab-gallery-nav button{width:46px;height:46px;background:#ffffff26;pointer-events:auto;border-radius:50%}
+.ab-gallery-nav button svg{width:21px;height:21px;stroke-width:3}
 .ab-gallery button.ab-gallery-quote.ab-btn{
- position:absolute;bottom:var(--pad-bottom);right:env(safe-area-inset-right,0px);width:var(--bar);height:var(--bar);
- min-height:0;padding:0;border:0;color:#eee;background:#0005;border-radius:0;box-shadow:none;transform:none
+ grid-area:2/1;place-self:end;z-index:2;margin:0 env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) 0;
+ width:var(--bar);height:var(--bar);min-height:0;padding:0;border:0;color:#eee;background:#0005;border-radius:0;box-shadow:none;transform:none
 }
 .ab-gallery-thumbs{
- display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100px,100%),1fr));gap:7px;box-sizing:border-box;
- width:min(100%,680px);align-self:center;flex:none;max-height:32vh;max-height:32dvh;overflow-y:auto;overscroll-behavior:contain;
- margin-top:calc(-1 * var(--bar));margin-bottom:calc(var(--bar) + var(--pad-bottom));padding:6px
+ box-sizing:border-box;grid-area:1/2/3/3;min-height:0;min-width:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+ align-content:start;gap:4px;padding:4px;background:#1a1b1d;overflow-y:auto;overflow-x:hidden;
+ overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#71757b transparent
 }
-.ab-gallery-thumbs button{width:100%;max-width:110px;height:68px;justify-self:center;opacity:.62;overflow:hidden}
-.ab-gallery-thumbs img{display:block;width:100%;height:100%;object-fit:cover;min-height:0}
-.ab-gallery-thumbs button[aria-pressed=true]{outline:2px solid white;outline-offset:2px;opacity:1}
+.ab-gallery-thumbs button{
+ display:block;position:relative;overflow:hidden;border-radius:3px;min-width:0;width:100%;height:75px;background:#353637
+}
+.ab-gallery-thumbs img{display:block;width:100%;height:100%;object-fit:cover;opacity:.76}
+.ab-gallery-thumbs button:hover img,.ab-gallery-thumbs [aria-current] img{opacity:1}
+.ab-gallery-thumbs button[aria-current]::after{
+ content:"";position:absolute;inset:0;border:3px solid #3288ed;box-shadow:inset 0 0 0 1px #fff9;border-radius:inherit
+}
 @media(hover:hover){
- .ab-gallery-tools button:hover,.ab-gallery-nav button:hover,.ab-gallery button.ab-gallery-quote.ab-btn:hover{color:white;background:#ffffff38}
- .ab-gallery-thumbs button:hover{opacity:1}
+ .ab-gallery-tools button:hover,.ab-gallery-nav button:hover,.ab-gallery button.ab-gallery-quote.ab-btn:hover{color:white;background:#ffffff24}
 }
-@media(max-width:767px){
- .ab-gallery-image img{max-width:100%}
- .ab-gallery-nav button{width:44px;height:44px;margin-top:-22px;background:#0007}
- .ab-gallery-thumbs{grid-template-columns:repeat(auto-fit,minmax(clamp(64px,20vw,100px),1fr));gap:6px}
- .ab-gallery-thumbs button{height:52px}
+.ab-gallery-tools button[aria-pressed=true]{background:#145ba5;color:#fff}
+@media(max-width:760px){
+ .ab-gallery.with-tiles[open]{grid-template:minmax(var(--bar),auto) minmax(0,1fr) auto/minmax(0,1fr)}
+ .ab-gallery-image{padding:0}
+ .ab-gallery-nav button{width:40px;height:40px;background:rgba(0,0,0,.57)}
+ .ab-gallery-thumbs{
+  grid-area:3/1;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;
+  padding:5px max(5px,env(safe-area-inset-right)) max(5px,env(safe-area-inset-bottom)) max(5px,env(safe-area-inset-left))
+ }
+ .ab-gallery-thumbs button{flex:0 0 84px;width:84px;height:58px;scroll-snap-align:center}
  .ab-counter{font-size:12px}
 }

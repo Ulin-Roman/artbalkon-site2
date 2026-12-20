@@ -209,6 +209,7 @@
 
  const stage=dialog.querySelector('.ab-gallery-image');
  const counter=dialog.querySelector('.ab-counter');
+ const status=dialog.querySelector('.ab-gallery-status');
  const nav=dialog.querySelector('.ab-gallery-nav');
  const [previous,next]=nav.querySelectorAll('button');
  const zoom=dialog.querySelector('.ab-zoom');
@@ -216,7 +217,7 @@
  const grid=dialog.querySelector('.ab-grid-toggle');
  const rail=dialog.querySelector('.ab-gallery-thumbs');
  const quote=dialog.querySelector('.ab-gallery-quote');
- let album,active=0,timer=null,drag=null,zoomed=false,dx=0,dy=0;
+ let album,active=0,playing=false,timer,drag=null,zoomed=false,dx=0,dy=0;
 
  function state(button,pressed,label){
    button.setAttribute('aria-pressed',String(pressed));
@@ -225,55 +226,111 @@
  }
  function pan(x,y){
    const img=stage.firstElementChild;
+   const scale=Math.max(1.5,Math.min(3,img.naturalWidth/Math.max(1,img.offsetWidth)));
    const clamp=(n,limit)=>Math.min(limit,Math.max(-limit,n));
-   dx=clamp(x,Math.max(0,img.offsetWidth-stage.clientWidth/2));
-   dy=clamp(y,Math.max(0,img.offsetHeight-stage.clientHeight/2));
-   img.style.transform='translate('+dx+'px,'+dy+'px) scale(2)';
+   dx=clamp(x,Math.max(0,(img.offsetWidth*scale-stage.clientWidth)/2));
+   dy=clamp(y,Math.max(0,(img.offsetHeight*scale-stage.clientHeight)/2));
+   img.style.transform='translate3d('+dx+'px,'+dy+'px,0) scale('+scale+')';
  }
  function setZoom(on,x=0,y=0){
+   const img=stage.firstElementChild;
+   if(on&&!img?.naturalWidth)return;
    zoomed=on;
    drag=null;
    stage.classList.toggle('ab-zoomed',on);
    state(zoom,on,on?'Уменьшить фото':'Увеличить фото');
+   if(img){
+     img.setAttribute('aria-pressed',String(on));
+     img.setAttribute('aria-label',zoom.title+' — '+img.alt);
+   }
    if(on){
      setPlay(false);
      pan(x,y);
    }else stage.firstElementChild?.style.removeProperty('transform');
  }
- function setPlay(on){
-   clearInterval(timer);
-   timer=null;
-   if(on){
-     setZoom(false);
-     timer=setInterval(()=>show(active+1),4000);
+ // Larsson's slideshow waits for the current photo instead of skipping slow downloads.
+ function scheduleSlide(){
+   clearTimeout(timer);
+   const img=stage.firstElementChild;
+   if(playing&&dialog.open&&!document.hidden&&img?.complete&&img.naturalWidth){
+     timer=setTimeout(()=>show(active+1),4000);
    }
+ }
+ function setPlay(on){
+   playing=on;
+   if(on&&zoomed)setZoom(false);
    state(play,on,on?'Приостановить слайд-шоу':'Начать слайд-шоу');
    counter.setAttribute('aria-live',on?'off':'polite');
+   scheduleSlide();
  }
  function highlight(){
    if(rail.hidden)return;
-   [...rail.children].forEach((thumb,i)=>thumb.setAttribute('aria-pressed',String(i===active)));
-   rail.children[active]?.scrollIntoView({block:'nearest',inline:'nearest'});
+   for(const thumb of rail.children){
+     thumb.removeAttribute('aria-current');
+     thumb.setAttribute('aria-pressed','false');
+   }
+   const chosen=rail.children[active];
+   if(!chosen)return;
+   chosen.setAttribute('aria-current','true');
+   chosen.setAttribute('aria-pressed','true');
+   chosen.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+ }
+ function thumbs(on){
+   rail.hidden=!on;
+   dialog.classList.toggle('with-tiles',on);
+   grid.setAttribute('aria-expanded',String(on));
+   state(grid,on,on?'Скрыть миниатюры':'Показать миниатюры');
+   if(on&&!rail.childElementCount)album.images.forEach((img,i)=>{
+     const thumb=control('ab-gallery-thumb','Фото '+(i+1)+'. '+img.alt);
+     thumb.title=(i+1)+' / '+album.images.length+' · '+img.alt;
+     const small=img.cloneNode();
+     small.alt='';
+     small.loading='lazy';
+     small.decoding='async';
+     small.fetchPriority='low';
+     if(small.srcset)small.sizes='(max-width:760px) 84px, 100px';
+     thumb.append(small);
+     thumb.addEventListener('click',()=>manual(i));
+     rail.append(thumb);
+   });
+   if(on)highlight();
  }
  function show(index){
    if(!dialog.open||!album)return;
    const {images,labels,select}=album;
-   const delta=index-active;
+   clearTimeout(timer);
    active=(index+images.length)%images.length;
-   setZoom(false);
    select(active);
    const img=images[active].cloneNode();
    img.loading='eager';
    img.fetchPriority='high';
    img.draggable=false;
    if(img.srcset)img.sizes='100vw';
+   img.tabIndex=0;
+   img.setAttribute('role','button');
+   zoom.disabled=true;
+   status.hidden=true;
+   img.addEventListener('load',()=>{
+     if(stage.firstElementChild!==img)return;
+     status.hidden=true;
+     zoom.disabled=false;
+     scheduleSlide();
+   });
+   img.addEventListener('error',()=>{
+     if(stage.firstElementChild!==img)return;
+     setPlay(false);
+     img.hidden=true;
+     status.textContent='Не удалось загрузить фото. Перейдите к следующему кадру.';
+     status.hidden=false;
+   });
+   const refocus=document.activeElement===stage.firstElementChild;
    stage.replaceChildren(img);
+   setZoom(false);
+   if(refocus)img.focus({preventScroll:true});
+   if(img.complete&&img.naturalWidth){zoom.disabled=false;scheduleSlide()}
    const label=labels[active];
    counter.textContent=(active+1)+' / '+images.length+(label?' · '+label:'');
    highlight();
-   if(delta&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
-     img.animate([{opacity:.55,transform:'translateX('+Math.sign(delta)*28+'px)'},{opacity:1,transform:'none'}],{duration:185,easing:'ease-out'});
-   }
  }
  function manual(index){
    setPlay(false);
@@ -287,8 +344,7 @@
    quote.title=album.request.textContent.trim();
    quote.setAttribute('aria-label',quote.title);
    rail.replaceChildren();
-   rail.hidden=true;
-   grid.setAttribute('aria-pressed','false');
+   thumbs(false);
    nav.hidden=play.hidden=grid.hidden=album.images.length<2;
    dialog.showModal();
    show(active);
@@ -296,33 +352,22 @@
  previous.addEventListener('click',()=>manual(active-1));
  next.addEventListener('click',()=>manual(active+1));
  zoom.addEventListener('click',()=>setZoom(!zoomed));
- play.addEventListener('click',()=>setPlay(timer===null));
- grid.addEventListener('click',()=>{
-   setPlay(false);
-   setZoom(false);
-   if(!rail.childElementCount)album.images.forEach((img,i)=>{
-     const thumb=control('ab-gallery-thumb','Фото '+(i+1)+'. '+img.alt);
-     const small=img.cloneNode();
-     small.alt='';
-     small.loading='lazy';
-     if(small.srcset)small.sizes='104px';
-     thumb.append(small);
-     thumb.addEventListener('click',()=>manual(i));
-     rail.append(thumb);
-   });
-   rail.hidden=!rail.hidden;
-   grid.setAttribute('aria-pressed',String(!rail.hidden));
-   highlight();
- });
+ play.addEventListener('click',()=>setPlay(!playing));
+ grid.addEventListener('click',()=>thumbs(rail.hidden));
  dialog.addEventListener('keydown',e=>{
    if(e.altKey||e.ctrlKey||e.metaKey||!album)return;
+   if(e.target===stage.firstElementChild&&(e.key==='Enter'||e.key===' ')){
+     e.preventDefault();
+     setZoom(!zoomed);
+     return;
+   }
    const index={ArrowLeft:active-1,ArrowRight:active+1,Home:0,End:album.images.length-1}[e.key];
    if(index===undefined)return;
    e.preventDefault();
    manual(index);
    if(rail.contains(e.target))rail.children[active].focus({preventScroll:true});
  });
- // Use the same drag gesture for a slide at normal scale and a pan at 2x.
+ // Use the same drag gesture for a slide at normal scale and a pan when zoomed.
  stage.addEventListener('pointerdown',e=>{
    if(e.button!==0||!e.isPrimary)return;
    setPlay(false);
@@ -348,8 +393,14 @@
      }else dialog.close();
    }
  });
- window.addEventListener('resize',()=>{if(dialog.open&&zoomed)setZoom(false)});
- document.addEventListener('visibilitychange',()=>{if(document.hidden&&timer!==null)setPlay(false)});
+ function resizeGallery(){
+   if(!dialog.open)return;
+   if(zoomed)pan(dx,dy);
+   highlight();
+ }
+ if(typeof ResizeObserver==='function')new ResizeObserver(resizeGallery).observe(stage);
+ else window.addEventListener('resize',resizeGallery);
+ document.addEventListener('visibilitychange',scheduleSlide);
  dialog.querySelector('.ab-dismiss').addEventListener('click',()=>dialog.close());
  quote.addEventListener('click',()=>{
    const request=album.request;
@@ -361,6 +412,7 @@
    if(dialog.open)return;
    setPlay(false);
    setZoom(false);
+   thumbs(false);
    album=null;
    stage.replaceChildren();
    rail.replaceChildren();
