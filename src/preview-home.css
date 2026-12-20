@@ -313,7 +313,8 @@ body.turnkey-page:has(.ab-mini:not([hidden])) .scroll-top{right:24px;bottom:calc
 .ab-mini-pictures button:not(:last-child){position:relative;flex-direction:column;gap:8px;padding:0 0 10px;overflow:hidden}
 .ab-mini-pictures button:not(:last-child)::before{position:absolute;left:8px;top:8px;z-index:1;filter:drop-shadow(0 1px 3px #0004)}
 .ab-mini-pictures button:last-child{grid-column:1/-1}
-.ab-mini-pictures img{display:block;width:100%;height:clamp(86px,26vw,104px);object-fit:cover;pointer-events:none}
+.ab-mini-pictures img{display:block;width:100%;height:clamp(92px,29vw,120px);object-fit:cover;pointer-events:none}
+.ab-mini-pictures .ab-mini-balcony{object-position:center 89%}
 .ab-mini-step[data-question=channel] :is(svg,img){width:20px;height:20px;color:var(--ab-teal)}
 .ab-mini .ab-btn{min-height:46px;font-size:15px;padding:10px 14px;border-radius:13px}
 .ab-mini .ab-mini-back{margin-top:16px;width:108px;min-height:42px}
