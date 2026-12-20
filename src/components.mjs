@@ -239,7 +239,7 @@ const reviewCard=([source,name,date,text,continuation,avatar])=>{
    ${portrait}
    <div class="review-author"><strong>${esc(name)}</strong><span class="review-date">${esc(date)}</span></div>
    ${reviewStars}
-   <div class="review-origin"><img src="/assets/${icon}" width="64" height="64" loading="lazy" decoding="async" alt="${label}" aria-hidden="true">${label}</div>
+   <img class="review-origin" src="/assets/${icon}" width="64" height="64" loading="lazy" decoding="async" alt="${label}" title="${label}">
   </div>
   <p>${esc(text)}</p>
   ${continuation?`<details class="review-more">
@@ -485,6 +485,7 @@ export function previewHome(){
   processVideoSection().replace('Видео: процесс работы<br><span>До и после</span>','Как проходит монтаж и что получается в итоге'),
   // Legacy bundled-service URLs point to the existing turnkey scope question.
   serviceFaqSection(service).replace('<details>','<details id="complex-options">'),
+  certificates(),
   measurement
  ].join('\n');
 }
