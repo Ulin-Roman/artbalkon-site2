@@ -1,7 +1,8 @@
 (()=>{
  const root=document.querySelector('#before-after');
  if(!root)return;
- const albums=new WeakMap();
+ const dialog=document.querySelector('.ab-gallery');
+ if(!dialog)return;
  const make=(tag,cls,text)=>{
    const el=document.createElement(tag);
    el.className=cls;
@@ -76,7 +77,17 @@
      const compare=make('button','ab-project-info ab-compare-link','Сравнить');
      compare.type='button';
      compare.setAttribute('aria-label',service.getAttribute('aria-label'));
-     compare.addEventListener('click',()=>service.click());
+     // The existing comparison handler uses the original button and project deep link.
+     let comparing=false;
+     compare.addEventListener('click',()=>{
+       comparing=true;
+       try{service.click()}finally{comparing=false}
+     });
+     service.addEventListener('click',e=>{
+       if(comparing)return;
+       e.stopPropagation();
+       openGallery();
+     });
      row.append(compare);
    }
    function select(index){
@@ -89,6 +100,8 @@
      });
      if(service){
        if(images[current].srcset)images[current].sizes='(max-width:767px) 92vw, (max-width:1513px) 46vw, 652px';
+       service.setAttribute('aria-label','Увеличить фото «'+name+'». '+labels[current]);
+       service.setAttribute('aria-haspopup','dialog');
        frames.forEach((f,i)=>f.setAttribute('aria-hidden',String(i!==current)));
      }else{
        const button=pair?pair.querySelector('.ab-photo'):main;
@@ -133,104 +146,217 @@
      });
      meta.append(object,work,more);
      row.after(meta);
-     albums.set(card,{images,select,get current(){return current}});
+     card.querySelector('.ab-photo').addEventListener('click',openGallery);
+   }
+   function openGallery(){
+     openViewer({name,images,labels,select,current,request:request||card.querySelector('.before-after-lead')});
    }
    card.classList.add('ab-album');
    select(0);
  }
  root.querySelectorAll('.ab-tg-work,.ab-work,.before-after-card').forEach(mountAlbum);
- if(!root.classList.contains('ab-works'))return;
+ if(root.classList.contains('ab-works')){
 
- const tabList=root.querySelector('.ab-work-tabs');
- const tabs=[...tabList.querySelectorAll('[role="tab"]')];
- const projects=[...root.querySelectorAll('.ab-tg-work')];
- const more=root.querySelector('.ab-more');
- const batch=4;
- let visible=0;
+   const tabList=root.querySelector('.ab-work-tabs');
+   const tabs=[...tabList.querySelectorAll('[role="tab"]')];
+   const projects=[...root.querySelectorAll('.ab-tg-work')];
+   const more=root.querySelector('.ab-more');
+   const batch=4;
+   let visible=0;
 
- function selectTab(selected){
-   for(const tab of tabs){
-     const isCurrent=tab===selected;
-     tab.setAttribute('aria-selected',String(isCurrent));
-     tab.tabIndex=isCurrent?0:-1;
-     document.getElementById(tab.getAttribute('aria-controls')).hidden=!isCurrent;
+   function selectTab(selected){
+     for(const tab of tabs){
+       const isCurrent=tab===selected;
+       tab.setAttribute('aria-selected',String(isCurrent));
+       tab.tabIndex=isCurrent?0:-1;
+       document.getElementById(tab.getAttribute('aria-controls')).hidden=!isCurrent;
+     }
+   }
+   function showMore(){
+     visible=Math.min(projects.length,visible+batch);
+     projects.forEach((card,index)=>{card.hidden=index>=visible;});
+     more.hidden=visible===projects.length;
+     more.querySelector('span').textContent='Осталось '+(projects.length-visible);
+   }
+   if(projects.length){
+     showMore();
+     selectTab(tabs[0]);
+     tabList.hidden=false;
+     tabs.forEach((tab,i)=>{
+       tab.addEventListener('click',()=>selectTab(tab));
+       tab.addEventListener('keydown',event=>{
+         if(event.altKey||event.metaKey||event.ctrlKey)return;
+         const next={ArrowLeft:(i+tabs.length-1)%tabs.length,ArrowRight:(i+1)%tabs.length,Home:0,End:tabs.length-1}[event.key];
+         if(next===undefined)return;
+         event.preventDefault();
+         selectTab(tabs[next]);
+         tabs[next].focus({preventScroll:true});
+       });
+     });
+     more.addEventListener('click',event=>{
+       const firstNew=projects[visible];
+       showMore();
+       if(!event.detail||more.hidden)firstNew?.querySelector('.ab-photo').focus({preventScroll:true});
+     });
    }
  }
- function showMore(){
-   visible=Math.min(projects.length,visible+batch);
-   projects.forEach((card,index)=>{card.hidden=index>=visible;});
-   more.hidden=visible===projects.length;
-   more.querySelector('span').textContent='Осталось '+(projects.length-visible);
- }
- if(projects.length){
-   showMore();
-   selectTab(tabs[0]);
-   tabList.hidden=false;
-   tabs.forEach((tab,i)=>{
-     tab.addEventListener('click',()=>selectTab(tab));
-     tab.addEventListener('keydown',event=>{
-       if(event.altKey||event.metaKey||event.ctrlKey)return;
-       const next={ArrowLeft:(i+tabs.length-1)%tabs.length,ArrowRight:(i+1)%tabs.length,Home:0,End:tabs.length-1}[event.key];
-       if(next===undefined)return;
-       event.preventDefault();
-       selectTab(tabs[next]);
-       tabs[next].focus({preventScroll:true});
-     });
-   });
-   more.addEventListener('click',event=>{
-     const firstNew=projects[visible];
-     showMore();
-     if(!event.detail||more.hidden)firstNew?.querySelector('.ab-photo').focus({preventScroll:true});
-   });
- }
 
- const dialog=root.querySelector('.ab-gallery');
  const stage=dialog.querySelector('.ab-gallery-image');
+ const counter=dialog.querySelector('.ab-counter');
  const nav=dialog.querySelector('.ab-gallery-nav');
- const caption=nav.querySelector('span');
  const [previous,next]=nav.querySelectorAll('button');
- const quote=dialog.querySelector('[data-ab-project]');
- let photos=[],active=0,comparison=false,album=null;
- function show(index){
-   active=(index+photos.length)%photos.length;
-   album?.select(active);
-   const photo=photos[active].cloneNode();
-   photo.loading='eager';
-   if(photo.srcset)photo.sizes='(max-width:580px) 94vw, 540px';
-   stage.replaceChildren(photo);
-   const label=comparison?(['До','После'][active]||'Другой ракурс'):photo.dataset.stage;
-   const prefix=label?label+' · ':'Фото ';
-   caption.textContent=prefix+(active+1)+' из '+photos.length;
+ const zoom=dialog.querySelector('.ab-zoom');
+ const play=dialog.querySelector('.ab-play');
+ const grid=dialog.querySelector('.ab-grid-toggle');
+ const rail=dialog.querySelector('.ab-gallery-thumbs');
+ const quote=dialog.querySelector('.ab-gallery-quote');
+ let album,active=0,timer=null,drag=null,zoomed=false,dx=0,dy=0;
+
+ function state(button,pressed,label){
+   button.setAttribute('aria-pressed',String(pressed));
+   button.setAttribute('aria-label',label);
+   button.title=label;
  }
- root.querySelectorAll('.ab-photo').forEach(button=>button.addEventListener('click',()=>{
-   const project=button.closest('article');
-   const request=project.querySelector('[data-ab-project]');
-   comparison=project.classList.contains('ab-work');
-   album=albums.get(project);
-   photos=album?album.images:[...project.querySelectorAll('.ab-photo img')];
-   dialog.querySelector('#ab-gallery-name').textContent=request.dataset.abProject;
-   quote.dataset.abProject=request.dataset.abProject;
-   quote.dataset.abService=request.dataset.abService;
-   quote.dataset.abObject=request.dataset.abObject||'Балкон';
-   quote.textContent=request.textContent;
-   nav.hidden=photos.length<2;
-   show(album?album.current:0);
+ function pan(x,y){
+   const img=stage.firstElementChild;
+   const clamp=(n,limit)=>Math.min(limit,Math.max(-limit,n));
+   dx=clamp(x,Math.max(0,img.offsetWidth-stage.clientWidth/2));
+   dy=clamp(y,Math.max(0,img.offsetHeight-stage.clientHeight/2));
+   img.style.transform='translate('+dx+'px,'+dy+'px) scale(2)';
+ }
+ function setZoom(on,x=0,y=0){
+   zoomed=on;
+   drag=null;
+   stage.classList.toggle('ab-zoomed',on);
+   state(zoom,on,on?'Уменьшить фото':'Увеличить фото');
+   if(on){
+     setPlay(false);
+     pan(x,y);
+   }else stage.firstElementChild?.style.removeProperty('transform');
+ }
+ function setPlay(on){
+   clearInterval(timer);
+   timer=null;
+   if(on){
+     setZoom(false);
+     timer=setInterval(()=>show(active+1),4000);
+   }
+   state(play,on,on?'Приостановить слайд-шоу':'Начать слайд-шоу');
+   counter.setAttribute('aria-live',on?'off':'polite');
+ }
+ function highlight(){
+   if(rail.hidden)return;
+   [...rail.children].forEach((thumb,i)=>thumb.setAttribute('aria-pressed',String(i===active)));
+   rail.children[active]?.scrollIntoView({block:'nearest',inline:'nearest'});
+ }
+ function show(index){
+   if(!dialog.open||!album)return;
+   const {images,labels,select}=album;
+   const delta=index-active;
+   active=(index+images.length)%images.length;
+   setZoom(false);
+   select(active);
+   const img=images[active].cloneNode();
+   img.loading='eager';
+   img.fetchPriority='high';
+   img.draggable=false;
+   if(img.srcset)img.sizes='100vw';
+   stage.replaceChildren(img);
+   const label=labels[active];
+   counter.textContent=(active+1)+' / '+images.length+(label?' · '+label:'');
+   highlight();
+   if(delta&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+     img.animate([{opacity:.55,transform:'translateX('+Math.sign(delta)*28+'px)'},{opacity:1,transform:'none'}],{duration:185,easing:'ease-out'});
+   }
+ }
+ function manual(index){
+   setPlay(false);
+   show(index);
+ }
+ function openViewer(project){
+   setPlay(false);
+   album=project;
+   active=album.current;
+   dialog.querySelector('#ab-gallery-name').textContent=album.name;
+   quote.title=album.request.textContent.trim();
+   quote.setAttribute('aria-label',quote.title);
+   rail.replaceChildren();
+   rail.hidden=true;
+   grid.setAttribute('aria-pressed','false');
+   nav.hidden=play.hidden=grid.hidden=album.images.length<2;
    dialog.showModal();
-   dialog.scrollTop=0;
- }));
- previous.addEventListener('click',()=>show(active-1));
- next.addEventListener('click',()=>show(active+1));
- dialog.addEventListener('keydown',e=>{
-   if(e.altKey||e.ctrlKey||e.metaKey||nav.hidden)return;
-   if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();show(active+(e.key==='ArrowRight'?1:-1));}
+   show(active);
+ }
+ previous.addEventListener('click',()=>manual(active-1));
+ next.addEventListener('click',()=>manual(active+1));
+ zoom.addEventListener('click',()=>setZoom(!zoomed));
+ play.addEventListener('click',()=>setPlay(timer===null));
+ grid.addEventListener('click',()=>{
+   setPlay(false);
+   setZoom(false);
+   if(!rail.childElementCount)album.images.forEach((img,i)=>{
+     const thumb=control('ab-gallery-thumb','Фото '+(i+1)+'. '+img.alt);
+     const small=img.cloneNode();
+     small.alt='';
+     small.loading='lazy';
+     if(small.srcset)small.sizes='104px';
+     thumb.append(small);
+     thumb.addEventListener('click',()=>manual(i));
+     rail.append(thumb);
+   });
+   rail.hidden=!rail.hidden;
+   grid.setAttribute('aria-pressed',String(!rail.hidden));
+   highlight();
  });
- swipe(stage,delta=>{if(!nav.hidden)show(active+delta)});
+ dialog.addEventListener('keydown',e=>{
+   if(e.altKey||e.ctrlKey||e.metaKey||!album)return;
+   const index={ArrowLeft:active-1,ArrowRight:active+1,Home:0,End:album.images.length-1}[e.key];
+   if(index===undefined)return;
+   e.preventDefault();
+   manual(index);
+   if(rail.contains(e.target))rail.children[active].focus({preventScroll:true});
+ });
+ // Use the same drag gesture for a slide at normal scale and a pan at 2x.
+ stage.addEventListener('pointerdown',e=>{
+   if(e.button!==0||!e.isPrimary)return;
+   setPlay(false);
+   drag={id:e.pointerId,x:e.clientX,y:e.clientY,dx,dy,onPhoto:e.target.tagName==='IMG'};
+   stage.setPointerCapture(e.pointerId);
+ });
+ stage.addEventListener('pointermove',e=>{
+   if(zoomed&&drag?.id===e.pointerId)pan(drag.dx+e.clientX-drag.x,drag.dy+e.clientY-drag.y);
+ });
+ stage.addEventListener('pointercancel',()=>{drag=null});
+ stage.addEventListener('pointerup',e=>{
+   if(!drag||drag.id!==e.pointerId)return;
+   const x=e.clientX-drag.x,y=e.clientY-drag.y;
+   const {onPhoto}=drag;
+   drag=null;
+   if(!zoomed&&Math.abs(x)>Math.max(36,Math.abs(y)*1.3)){
+     manual(active+(x<0?1:-1));
+   }else if(Math.hypot(x,y)<8){
+     if(zoomed)setZoom(false);
+     else if(onPhoto){
+       const rect=stage.getBoundingClientRect();
+       setZoom(true,rect.left+rect.width/2-e.clientX,rect.top+rect.height/2-e.clientY);
+     }else dialog.close();
+   }
+ });
+ window.addEventListener('resize',()=>{if(dialog.open&&zoomed)setZoom(false)});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&timer!==null)setPlay(false)});
  dialog.querySelector('.ab-dismiss').addEventListener('click',()=>dialog.close());
- quote.addEventListener('click',()=>dialog.close());
- dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});
+ quote.addEventListener('click',()=>{
+   const request=album.request;
+   dialog.close();
+   request.click();
+ });
+ dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
  dialog.addEventListener('close',()=>{
    if(dialog.open)return;
+   setPlay(false);
+   setZoom(false);
    album=null;
    stage.replaceChildren();
+   rail.replaceChildren();
  });
 })();

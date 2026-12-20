@@ -4,6 +4,7 @@ import {jpegDimensions} from '../scripts/jpeg-dimensions.mjs';
 import {previewProjects} from './preview-projects.mjs';
 
 const portfolio=readFileSync(new URL('./preview-portfolio.html',import.meta.url),'utf8');
+const gallery=readFileSync(new URL('./preview-gallery.html',import.meta.url),'utf8');
 
 function renderPortfolio(esc,projectDisplayTitle){
  const cards=previewProjects.map(project=>{
@@ -173,7 +174,7 @@ export function previewHero({consent,ratings,uiIcon,gift,esc,projectDisplayTitle
    </div>
    ${quickForm({consent,uiIcon,gift,service,esc})}
    ${ratings}
- </section>${miniEstimate(consent,uiIcon,service)}${service?'':renderPortfolio(esc,projectDisplayTitle)}`;
+ </section>${miniEstimate(consent,uiIcon,service)}${service?'':renderPortfolio(esc,projectDisplayTitle)}${gallery}`;
 }
 
 // A projecting balcony and a recessed loggia, with no extra image downloads.

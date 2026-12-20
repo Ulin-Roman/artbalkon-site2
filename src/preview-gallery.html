@@ -1,0 +1,27 @@
+<dialog class="ab-gallery" aria-labelledby="ab-gallery-name">
+  <h3 id="ab-gallery-name" hidden></h3>
+  <div class="ab-gallery-image"></div>
+  <div class="ab-counter" aria-live="polite" aria-atomic="true"></div>
+  <div class="ab-gallery-tools">
+    <button type="button" class="ab-zoom" aria-label="Увеличить фото" title="Увеличить фото" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6"/><path class="ab-plus" d="M10 7v6"/></svg>
+    </button>
+    <button type="button" class="ab-play" aria-label="Начать слайд-шоу" title="Начать слайд-шоу" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" stroke="none"><path class="ab-start" d="M6 4v16l14-8z"/><path class="ab-pause" d="M5 4h5v16H5zm9 0h5v16h-5z"/></svg>
+    </button>
+    <button type="button" class="ab-grid-toggle" aria-label="Миниатюры" title="Миниатюры" aria-pressed="false" aria-controls="ab-gallery-thumbs">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" stroke="none"><path d="M3 3h5v5H3zm6.5 0h5v5h-5zM16 3h5v5h-5zM3 9.5h5v5H3zm6.5 0h5v5h-5zm6.5 0h5v5h-5zM3 16h5v5H3zm6.5 0h5v5h-5zm6.5 0h5v5h-5z"/></svg>
+    </button>
+    <button type="button" class="ab-dismiss" aria-label="Закрыть фотографии" title="Закрыть (Esc)" autofocus>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg>
+    </button>
+  </div>
+  <div class="ab-gallery-nav">
+    <button type="button" aria-label="Предыдущее фото"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
+    <button type="button" aria-label="Следующее фото"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+  </div>
+  <div class="ab-gallery-thumbs" id="ab-gallery-thumbs" role="group" aria-label="Все фотографии проекта" hidden></div>
+  <button type="button" class="ab-btn ab-gallery-quote" aria-label="Рассчитать похожий проект" title="Рассчитать похожий проект">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 11h1m3 0h.1M16 11h.1M8 15h1m3 0h.1M16 15v4M8 19h1m3 0h.1"/></svg>
+  </button>
+</dialog>

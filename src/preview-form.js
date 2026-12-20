@@ -248,33 +248,17 @@ function bindMiniEstimate(root,topic){
   }
  }).observe(form,{childList:true});
 
- // Leave the main calculators and in-page contact forms unobstructed.
+ // Keep the launcher fixed while scrolling, above the mobile cookie notice.
  const cookie=document.querySelector('.cookie-notice');
- let observer;
  function position(){
   const gap=cookie&&innerWidth<880&&getComputedStyle(cookie).position==='fixed'&&!cookie.hidden?
    Math.max(0,innerHeight-cookie.getBoundingClientRect().top):0;
-  root.style.setProperty('--mini-gap',gap+'px');
-  if(!window.IntersectionObserver){root.hidden=false;return}
-  if(observer)observer.disconnect();
-  const blocked=new Set();
-  const margin=Math.max(0,innerHeight-gap-105);
-  const left=Math.max(0,innerWidth-310);
-  observer=new IntersectionObserver(entries=>{
-   for(const {isIntersecting,target} of entries){
-    if(isIntersecting)blocked.add(target);
-    else blocked.delete(target);
-   }
-   root.hidden=false;
-   root.classList.toggle('ab-mini-blocked',blocked.size>0);
-  },{rootMargin:'-'+margin+'px 0px -'+gap+'px -'+left+'px'});
-  for(const section of document.querySelectorAll('.ab-request,.ab-offer,#finishing-calculator,#callback,.project-estimate-section,.ab-work-tabs,.ab-work-grid .ab-btn,button.ab-more,.ab-thumbs,.ab-project-info,.ab-album-forward,.ab-count-photo,.before-after-lead,.before-after-more')){
-   observer.observe(section);
-  }
+  document.documentElement.style.setProperty('--mini-gap',gap+'px');
  }
  if(cookie&&window.ResizeObserver)new ResizeObserver(position).observe(cookie);
  addEventListener('resize',position);
  position();
+ root.hidden=false;
 }
 const miniEstimate=document.querySelector('.ab-mini');
 if(miniEstimate&&options)bindMiniEstimate(miniEstimate,options.dataset.abTopic);

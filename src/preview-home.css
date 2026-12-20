@@ -251,11 +251,13 @@ dialog.ab-contact{
 }
 
 /* Compact estimate at the bottom right, above the safe area and cookie notice. */
+html:has(.ab-mini:not([hidden])){scroll-padding-bottom:calc(96px + var(--mini-gap,0px) + env(safe-area-inset-bottom,0px))}
+.turnkey-page:has(.ab-mini:not([hidden])) .footer-bottom{padding-bottom:calc(96px + var(--mini-gap,0px) + env(safe-area-inset-bottom,0px))}
 .ab-mini{--mini-side:24px;--mini-bottom:calc(20px + var(--mini-gap,0px) + env(safe-area-inset-bottom,0px))}
 .ab-mini *{box-sizing:border-box;min-width:0}
-.ab-mini[hidden],.ab-mini [hidden],.ab-mini-blocked .ab-mini-launch,.menu-open .ab-mini,.ab-mini dialog:not([open]){display:none!important}
+.ab-mini[hidden],.ab-mini [hidden],.menu-open .ab-mini,.ab-mini dialog:not([open]){display:none!important}
 body:has(dialog[open]:not(#ab-mini-panel)) .ab-mini,body:has(#ab-mini-panel[open]) .scroll-top{visibility:hidden}
-body.turnkey-page:has(.ab-mini:not([hidden]):not(.ab-mini-blocked)) .scroll-top{right:24px;bottom:calc(112px + env(safe-area-inset-bottom,0px))}
+body.turnkey-page:has(.ab-mini:not([hidden])) .scroll-top{right:24px;bottom:calc(112px + var(--mini-gap,0px) + env(safe-area-inset-bottom,0px))}
 .ab-mini button{cursor:pointer;font-family:inherit}
 .ab-mini button:focus-visible{outline:3px solid var(--ab-teal);outline-offset:2px}
 .ab-mini .ab-mini-launch,#ab-mini-panel{
@@ -317,7 +319,7 @@ body.turnkey-page:has(.ab-mini:not([hidden]):not(.ab-mini-blocked)) .scroll-top{
  .ab-mini{--mini-side:12px;--mini-bottom:calc(12px + var(--mini-gap,0px) + env(safe-area-inset-bottom,0px))}
  .ab-mini .ab-mini-launch{width:262px;padding:8px 10px;gap:10px;border-radius:17px}
  .ab-mini-avatar{width:39px;height:39px}
- body.turnkey-page:has(.ab-mini:not([hidden]):not(.ab-mini-blocked)) .scroll-top{bottom:calc(86px + env(safe-area-inset-bottom,0px));right:12px}
+ body.turnkey-page:has(.ab-mini:not([hidden])) .scroll-top{bottom:calc(86px + var(--mini-gap,0px) + env(safe-area-inset-bottom,0px));right:12px}
  .ab-mini-head{padding:10px 12px 10px 16px;font-size:17px}
  .ab-mini-body{padding:17px 15px}
  .ab-mini .ab-mini-step h3{font-size:19px;margin-bottom:14px}
