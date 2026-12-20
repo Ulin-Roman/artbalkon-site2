@@ -453,7 +453,9 @@ button.review-more:focus-visible,.review-more summary:focus-visible{outline:2px 
  .review-origin img{width:18px;height:18px}
 }
 
-html:has(.review-dialog[open]){overflow:hidden;scrollbar-gutter:stable}
+/* Keep viewport-based card padding unchanged when the dialog locks scrolling. */
+html:has(.review-dialog){scrollbar-gutter:stable}
+html:has(.review-dialog[open]){overflow:hidden}
 .review-dialog{
  --review-pad:clamp(18px,4vw,32px);
  position:fixed;inset:0;margin:auto;padding:0;width:min(620px,calc(100% - 24px));
