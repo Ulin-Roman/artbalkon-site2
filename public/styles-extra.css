@@ -31,7 +31,6 @@ body{background:#fff}
 .button{border-radius:9px;background:var(--teal);border-color:var(--teal);box-shadow:0 8px 24px rgba(0,119,126,.13);transition:background .25s,border-color .25s,transform .25s,box-shadow .25s}
 .button:hover{background:var(--teal-hover);border-color:var(--teal-hover);transform:translateY(-2px);box-shadow:0 12px 28px rgba(0,94,100,.2)}
 .button:active{transform:translateY(0) scale(.985)}
-.button span[aria-hidden]{transition:transform .25s}.button:hover span[aria-hidden]{transform:translateX(4px)}
 .text-link{color:var(--teal)}.text-link span[aria-hidden]{display:inline-block;transition:transform .2s}.text-link:hover span[aria-hidden]{transform:translate(3px,-2px)}
 .hero{padding-block:54px 42px;min-height:660px}.hero h1 em{color:var(--teal)}
 .hero-description{font-size:18px;max-width:550px}
@@ -60,8 +59,7 @@ html{scroll-padding-top:104px}
 .brand{width:190px;line-height:0;display:block;flex:0 0 auto}.brand-logo{display:block;width:100%;height:auto;object-fit:contain}.brand>span{display:none}
 .header-inner{transition:height .25s}.mobile-menu{top:100%}
 .button{min-height:58px;gap:18px;padding:10px 11px 10px 22px;border-radius:12px;font-size:14px;letter-spacing:-.01em;justify-content:space-between}
-.button span[aria-hidden]{width:36px;height:36px;display:grid;place-items:center;border-radius:9px;background:rgba(255,255,255,.16);font-size:18px;transition:transform .25s,background .25s}
-.button:hover span[aria-hidden]{transform:translate(3px,-2px);background:rgba(255,255,255,.24)}
+.button span[aria-hidden]{width:36px;height:36px;display:grid;place-items:center;border-radius:9px;background:rgba(255,255,255,.16);font-size:18px}
 .button-small{min-height:48px;padding:7px 8px 7px 17px;gap:14px}.button-small span[aria-hidden]{width:31px;height:31px;border-radius:8px;font-size:16px}.header-cta{min-width:180px}
 .footer .brand{width:175px}
 @media(max-width:1200px){.brand{width:165px}.header-cta{min-width:160px}.site-header{height:82px}.site-header.is-scrolled{height:74px}}
@@ -398,7 +396,7 @@ html{scroll-padding-top:84px}
 /* CTA labels and arrows. Surface colors are shared in the final button theme. */
 .button{overflow:visible;text-shadow:none;filter:none;animation:none}
 .button:not(.button-outline):not(.button-white)::before{display:none;content:none;animation:none}
-.button span[aria-hidden]{display:block;width:auto;height:auto;flex:0 0 auto;border-radius:0;background:transparent!important;font-size:27px;line-height:1;transition:transform .2s}
+.button span[aria-hidden]{display:block;width:auto;height:auto;flex:0 0 auto;border-radius:0;background:transparent!important;font-size:27px;line-height:1;}
 /* Arrow geometry is centered in its own box instead of following a font baseline. */
 .button-arrow{display:inline-flex;align-items:center;justify-content:center;flex:none;width:1em;height:1em;line-height:1;vertical-align:middle}
 .button-arrow>svg{display:block;width:1em;height:1em;flex:none;pointer-events:none}
@@ -407,7 +405,6 @@ html{scroll-padding-top:84px}
 .comparison-nav .control-arrow,.scroll-top .control-arrow{display:block;width:24px;height:24px;pointer-events:none}
 .scroll-top{padding:0}
 .back-button{display:inline-flex;align-items:center;justify-content:center;gap:6px}
-.button:hover span[aria-hidden]{background:transparent!important;}
 .button-small span[aria-hidden],.header-cta span[aria-hidden]{width:auto;height:auto;border-radius:0;font-size:22px}
 .thermal-copy .button{background:#fff;border-color:#fff;color:var(--teal-dark);box-shadow:none}
 .thermal-copy .button:hover{background:var(--teal-soft);border-color:var(--teal-soft);color:var(--teal-dark);box-shadow:none}
@@ -880,17 +877,13 @@ h1,h2,h3,h4,
  animation:artbalkon-cta-shine 3.6s ease-in-out infinite;
  pointer-events:none;
 }
-.button:hover span[aria-hidden]{transform:translateX(5px)}
 .before-after-more-button.button>.button-arrow{font-size:16px}
-.before-after-more-button.button:hover>.button-arrow{transform:translateY(4px)}
-.quiz-next-button span[aria-hidden]{display:inline-flex;transition:transform .2s ease}
-.quiz-next-button:hover span[aria-hidden]{transform:translateX(5px)}
+.quiz-next-button span[aria-hidden]{display:inline-flex}
 @keyframes artbalkon-cta-shine{
  0%,48%{left:-42%}
  76%,100%{left:128%}
 }
 @media(prefers-reduced-motion:reduce){
- .before-after-more-button.button:hover>.button-arrow{transform:none}
  .button::before,
  .before-after-lead::before{
   display:none;
@@ -1641,9 +1634,8 @@ h1,h2,h3,h4,
 .promotion-card-copy strong{color:var(--teal);font-size:22px;line-height:1.25}
 .promotion-card-copy small{margin-top:11px;color:var(--muted);font-size:13px;line-height:1.65}
 .promotion-card-copy>span{display:flex;min-height:48px;align-items:center;justify-content:center;gap:18px;margin-top:auto;padding:12px 18px;border-radius:999px;background:linear-gradient(135deg,#18aaa5 0%,#006a70 100%);color:#fff;font-size:13px;font-weight:750;box-shadow:0 8px 20px rgba(0,106,112,.16);transition:background .2s,box-shadow .2s}
-.promotion-card-copy>span>span{font-size:19px;transition:transform .2s}
+.promotion-card-copy>span>span{font-size:19px}
 .promotion-card:hover .promotion-card-copy>span{background:linear-gradient(135deg,#129792 0%,#00575d 100%);box-shadow:0 10px 24px rgba(0,87,93,.22)}
-.promotion-card:hover .promotion-card-copy>span>span{transform:translateX(5px)}
 .promotion-note{text-align:center;margin-top:20px;color:var(--muted);font-size:12px}
 @media(max-width:900px){
  .promotion-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -3315,24 +3307,6 @@ body{min-width:0;max-width:100%}
  gap:8px;
 }
 
-/* Make the next action unmistakable as soon as the current quiz choice is made. */
-.quiz-form .quiz-next-button.is-ready {
-  border-color:#00777e;
-  background:linear-gradient(115deg,#18aaa5 0%,#00878e 42%,#006b72 100%);
-  color:#fff;
-  box-shadow:0 8px 20px rgba(0,112,119,.24);
-}
-.quiz-form .quiz-next-button.is-ready:hover {
-  border-color:#005f65;
-  background:linear-gradient(115deg,#16a19d 0%,#007b82 42%,#005f65 100%);
-  color:#fff;
-  box-shadow:0 10px 24px rgba(0,96,103,.3);
-}
-.quiz-form .quiz-next-button.is-ready:focus-visible {
- outline:3px solid rgba(11,165,170,.28);
- outline-offset:3px;
-}
-
 /* Keep the next step visually inactive until the current answer is selected. */
 .quiz-form .quiz-next-button:disabled{
  border-color:#d9dfe0;
@@ -3606,6 +3580,10 @@ p{ text-wrap:pretty }
 .promotion-card:hover,.partner-brand-card:hover,.certificate-card a:hover{
  border-color:#b1c9bf;
  box-shadow:var(--site-card-shadow-hover);
+}
+/* Only the action itself lifts on cards with a raised button. */
+.before-after-card:hover,.promotion-card:hover{transform:none}
+.partner-brand-card:hover,.certificate-card a:hover{
  transform:translateY(-3px);
 }
 .ui-icon{stroke-linecap:round;stroke-linejoin:round}
@@ -4567,7 +4545,6 @@ main > .social-subscribe,
 .project-estimate-section--quiz .project-estimate-controls .back-button:disabled{color:#8b9691;cursor:default}
 .project-estimate-section--quiz .project-estimate-controls .quiz-next-button{display:inline-flex;flex:0 1 190px;align-items:center;justify-content:center;gap:12px;margin-left:auto;padding:12px 20px;border:1px solid var(--teal);background:var(--teal);color:#fff;font-size:15px;font-weight:600}
 .project-estimate-section--quiz .project-estimate-controls .quiz-next-button:disabled{border-color:#dbe4e0;background:#eef3f0;color:#68796f;box-shadow:none;cursor:default}
-.project-estimate-section--quiz .project-estimate-controls .quiz-next-button.is-ready:hover{border-color:var(--teal-hover);background:var(--teal-hover);color:#fff}
 .project-estimate-section--quiz .project-estimate-controls .project-estimate-submit{display:inline-flex;flex:1;width:auto;margin:0;padding:12px 15px;font-size:15px}
 .project-estimate-section--quiz :is(.project-estimate-step,.project-estimate-photo,.project-estimate-controls button)[hidden]{display:none!important}
 @media(max-width:1100px){
@@ -4734,7 +4711,7 @@ main :is(.landing-hero .landing-copy-main,.section,.case-intro,.thermal-section,
  --primary-button-hover-transform:translateY(-1px);
 }
 /* Secondary actions and style tabs share a transparent raised surface. */
-.before-after-more-button,.finishing-style-tabs button,.reviews-white-button{
+.before-after-more-button,button.ab-more,.finishing-style-tabs button,.reviews-white-button{
  --primary-button-background:transparent;
  --primary-button-hover-background:transparent;
  --primary-button-active-background:transparent;
@@ -4745,6 +4722,14 @@ main :is(.landing-hero .landing-copy-main,.section,.case-intro,.thermal-section,
  --primary-button-hover-shadow:0 9px 20px rgba(23,50,47,.14),inset 0 1px 1px rgba(255,255,255,.95),inset 0 -2px 3px rgba(23,50,47,.1);
  --primary-button-active-shadow:0 3px 8px rgba(23,50,47,.08),inset 0 2px 4px rgba(23,50,47,.12);
 }
+/* The portfolio expander keeps its pale surface. The comparison details also use .ab-more. */
+button.ab-more{
+ --primary-button-background:#ecf9f8;
+ --primary-button-hover-background:#d7efed;
+ --primary-button-active-background:#c4e7e5;
+ --primary-button-color:var(--ab-dark);
+ --primary-button-border-color:#b5dedb;
+}
 .finishing-style-tabs button[aria-selected="true"]{
  --primary-button-color:var(--teal-dark);
  --primary-button-border-color:rgba(0,119,126,.8);
@@ -4753,7 +4738,7 @@ main :is(.landing-hero .landing-copy-main,.section,.case-intro,.thermal-section,
  --primary-button-hover-shadow:0 9px 20px rgba(23,50,47,.14),inset 0 1px 1px rgba(255,255,255,.95),inset 0 0 0 1px rgba(0,119,126,.6),inset 0 -2px 3px rgba(23,50,47,.1);
  --primary-button-active-shadow:0 3px 8px rgba(23,50,47,.08),inset 0 0 0 1px rgba(0,119,126,.6),inset 0 2px 4px rgba(23,50,47,.12);
 }
-:is(.scroll-top,.button:not(.button-outline,.button-white,.reviews-white-button),.social-subscribe--cards .social-card-cta,.reviews-white-button,.before-after-lead,.quiz-form .quiz-next-button:enabled,.project-estimate-section--quiz .project-estimate-controls .quiz-next-button:enabled,.finishing-style-tabs button,.promotion-card-copy>span){
+:is(.scroll-top,.ab-btn:enabled,button.ab-more,.button:not(.button-outline):not(.button-white):not(.reviews-white-button),.social-subscribe--cards .social-card-cta,.reviews-white-button,.before-after-lead,.quiz-next-button:enabled,.finishing-style-tabs button,.promotion-card-copy>span){
  background:var(--primary-button-background);
  border-color:var(--primary-button-border-color,#00777e);
  color:var(--primary-button-color,#fff);
@@ -4763,19 +4748,19 @@ main :is(.landing-hero .landing-copy-main,.section,.case-intro,.thermal-section,
  transform:none;
  transition:var(--primary-button-transition);
 }
-:is(.scroll-top,.button:not(.button-outline,.button-white,.reviews-white-button),.social-subscribe--cards .social-card-cta,.reviews-white-button,.before-after-lead,.quiz-form .quiz-next-button:enabled,.project-estimate-section--quiz .project-estimate-controls .quiz-next-button:enabled,.finishing-style-tabs button):hover:not(:disabled),.promotion-card:hover:not(:disabled) .promotion-card-copy>span{
+:is(.scroll-top,.ab-btn:enabled,button.ab-more,.button:not(.button-outline):not(.button-white):not(.reviews-white-button),.social-subscribe--cards .social-card-cta,.reviews-white-button,.before-after-lead,.quiz-next-button:enabled,.finishing-style-tabs button):hover:not(:disabled),.promotion-card:hover:not(:disabled) .promotion-card-copy>span{
  background:var(--primary-button-hover-background);
  border-color:var(--primary-button-hover-border-color,#006a71);
  box-shadow:var(--primary-button-hover-shadow);
  filter:none;
  transform:var(--primary-button-hover-transform);
 }
-:is(.scroll-top,.button:not(.button-outline,.button-white,.reviews-white-button),.social-subscribe--cards .social-card-cta,.reviews-white-button,.before-after-lead,.quiz-form .quiz-next-button:enabled,.project-estimate-section--quiz .project-estimate-controls .quiz-next-button:enabled,.finishing-style-tabs button):active:not(:disabled),.promotion-card:active:not(:disabled) .promotion-card-copy>span{
+:is(.scroll-top,.ab-btn:enabled,button.ab-more,.button:not(.button-outline):not(.button-white):not(.reviews-white-button),.social-subscribe--cards .social-card-cta,.reviews-white-button,.before-after-lead,.quiz-next-button:enabled,.finishing-style-tabs button):active:not(:disabled),.promotion-card:active:not(:disabled) .promotion-card-copy>span{
  background:var(--primary-button-active-background);
  box-shadow:var(--primary-button-active-shadow);
  transform:translateY(0);
 }
-:is(.scroll-top,.button:not(.button-outline,.button-white,.reviews-white-button),.social-subscribe--cards .social-card-cta,.reviews-white-button,.before-after-lead,.quiz-form .quiz-next-button:enabled,.project-estimate-section--quiz .project-estimate-controls .quiz-next-button:enabled,.finishing-style-tabs button):focus-visible,.promotion-card:focus-visible:not(:disabled) .promotion-card-copy>span{
+:is(.scroll-top,.ab-btn:enabled,button.ab-more,.button:not(.button-outline):not(.button-white):not(.reviews-white-button),.social-subscribe--cards .social-card-cta,.reviews-white-button,.before-after-lead,.quiz-next-button:enabled,.finishing-style-tabs button):focus-visible,.promotion-card:focus-visible:not(:disabled) .promotion-card-copy>span{
  outline:2px solid var(--primary-button-focus-color,#00777e);
  outline-offset:3px;
 }
