@@ -19,7 +19,7 @@ function verify(servicePaths){
     for(const frame of frames){
      const d=frame.contentDocument, w=frame.contentWindow;
      const find=s=>d.querySelector(s);
-     const test=(ok,label)=>{if(!ok)throw Error(frame.width+'px '+label)};
+     const test=(ok,label)=>{if(!ok)throw Error(w.location.pathname+' '+frame.width+'px '+label)};
      const fit=stage=>{
        const overflow=d.documentElement.scrollWidth-d.documentElement.clientWidth;
        const nodes=[...d.querySelectorAll('body *:not(svg *)')].filter(el=>el.getBoundingClientRect().right>w.innerWidth+1&&w.getComputedStyle(el).visibility!=='hidden').slice(0,5).map(el=>el.tagName+'.'+el.className);
@@ -57,6 +57,29 @@ function verify(servicePaths){
      };
      test(d.querySelectorAll('[data-gift-open]').length===1,'single gift trigger');
      checkGift();
+     if(frame.hasAttribute('data-service')){
+       const topic=find('#ab-quick').dataset.abTopic;
+       test(topic&&find('#quiz')&&!find('.landing-hero'),'shared hero and separate service consultation');
+       test(find('#before-after')&&find('#reviews')&&find('#contacts'),'service navigation targets');
+       for(const scope of ['.desktop-nav','#mobile-menu']){
+         const menu=find(scope+' .ab-catalog');
+         const links=Array.from(menu.querySelectorAll('a'));
+         test(servicePaths.every(path=>links.some(a=>a.origin===w.location.origin&&a.pathname===path)),'local service links');
+         test(menu.querySelector('[aria-current="page"]').pathname===w.location.pathname,'highlight selected service');
+         test(links.some(a=>a.href===new URL('#services',log.baseURI).href),'back to home services');
+       }
+       fit('service hero');
+       const dimension=find('.ab-count label:nth-child(2) input,.ab-length label:nth-child(2) input');
+       dimension.click();
+       for(const button of [phone,chat]){
+         button.click();
+         checkDialog('service '+button.dataset.abRoute);
+         test(calc().includes(topic)&&calc().includes(dimension.value),'selected service and dimensions in estimate');
+         test(find('.ab-channel').hidden===(button===phone),'contact method');
+         closeDialog();
+       }
+       continue;
+     }
      test(!find('.ab-tagline')&&find('#ab-h1 + ul'),'benefits directly after heading');
      const waste=find('.ab-offer li:nth-child(4)');
      test(waste.textContent==='Вывозим мусор после работ'&&waste.offsetWidth>0&&w.getComputedStyle(waste,'::before').content!=='none','waste removal benefit and checkmark');
@@ -237,10 +260,12 @@ export async function checkPreviewWidths(directory,base){
   if(req.url==='/preview-check'){
    res.setHeader('Content-Type','text/html; charset=utf-8');
    const paths=Object.keys(faqRoutes).filter(path=>path!=='/').map(path=>base+path.slice(1));
-   return res.end(`<!doctype html><meta charset="utf-8"><pre id="report"></pre>${widths.map(width=>`<iframe src="${base}" width="${width}" height="850" style="border:0"></iframe>`).join('')}<script>(${verify.toString()})(${JSON.stringify(paths)})</script>`);
+   const homeFrames=widths.map(width=>`<iframe src="${base}" width="${width}" height="850" style="border:0"></iframe>`);
+   const services=paths.map((path,index)=>`<iframe data-service src="${path}" width="${widths[index%widths.length]}" height="850" style="border:0"></iframe>`);
+   return res.end(`<!doctype html><meta charset="utf-8"><base href="${base}"><pre id="report"></pre>${homeFrames.join('')}${services.join('')}<script>(${verify.toString()})(${JSON.stringify(paths)})</script>`);
   }
   const route=new URL(req.url,'http://127.0.0.1').pathname;
-  const file=resolve(root,route.slice(base.length)||'index.html');
+  const file=resolve(root,route.slice(base.length)+(route.endsWith('/')?'index.html':''));
   if(req.method!=='GET'||!route.startsWith(base)||!file.startsWith(root+sep)){res.writeHead(404);res.end();return}
   try{const data=await readFile(file);res.writeHead(200,{'Content-Type':types[extname(file)]||'application/octet-stream'});res.end(data)}
   catch{res.writeHead(404);res.end()}

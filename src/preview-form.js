@@ -65,10 +65,18 @@ if(options&&contact){
   if(!submit.isConnected)return;
   const object=get('object')==='Не уверен'?'Балкон или лоджия':get('object');
   const service=get('service');
-  const length=get('length');
-  lengthLabel.textContent='Примерная длина'+(object==='Балкон'?' балкона':object==='Лоджия'?' лоджии':'');
-  summary.textContent=service==='Всё под ключ'?object+' под ключ':object+' · '+service.toLowerCase();
-  size.textContent=length==='Не знаю'?'Длину уточним на замере':'Длина — '+length.toLowerCase();
+  const topic=options.dataset.abTopic;
+  let dimension;
+  if(lengthLabel){
+   const length=get('length');
+   lengthLabel.textContent='Примерная длина'+(object==='Балкон'?' балкона':object==='Лоджия'?' лоджии':'');
+   dimension=length==='Не знаю'?'Длину уточним на замере':'Длина — '+length.toLowerCase();
+  }else{
+   const count=get('count');
+   dimension=count==='Не знаю'?'Число проёмов уточним':'Проёмов — '+count;
+  }
+  summary.textContent=topic||(service==='Всё под ключ'?object+' под ключ':object+' · '+service.toLowerCase());
+  size.textContent=topic?[object,service,dimension].join(' · '):dimension;
   description.hidden=!project;
   description.textContent=project?'По образцу «'+project+'»':'';
   form.elements.calculation.value=[summary.textContent,size.textContent,description.textContent,get('channel')].filter(Boolean).join(' · ');
