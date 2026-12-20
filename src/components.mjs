@@ -235,13 +235,17 @@ const reviewCard=([source,name,date,text,continuation,avatar])=>{
   ? `<img class="review-avatar" src="/assets/${avatar}" width="68" height="68" loading="lazy" decoding="async" alt="Аватар автора отзыва ${esc(name)}" aria-hidden="true">`
   : `<span class="review-avatar" aria-hidden="true">${esc(name[0])}</span>`;
  return `<article class="review-card">
-  <div class="review-byline">${portrait}<strong>${esc(name)}</strong><span class="review-date">${esc(date)}</span>${reviewStars}</div>
+  <div class="review-byline">
+   ${portrait}
+   <div class="review-author"><strong>${esc(name)}</strong><span class="review-date">${esc(date)}</span></div>
+   ${reviewStars}
+   <div class="review-origin"><img src="/assets/${icon}" width="64" height="64" loading="lazy" decoding="async" alt="${label}" aria-hidden="true">${label}</div>
+  </div>
   <p>${esc(text)}</p>
   ${continuation?`<details class="review-more">
    <summary><span>Читать полностью</span><span>Свернуть</span></summary>
    <p>${esc(continuation)}</p>
   </details>`:''}
-  <div class="review-origin"><img src="/assets/${icon}" width="64" height="64" loading="lazy" decoding="async" alt="${label}" aria-hidden="true">${label}</div>
  </article>`;
 };
 const reviewsSection=()=>`<section class="soft-section" id="reviews" aria-labelledby="reviews-title">
