@@ -35,18 +35,20 @@ const glazingTypes=[
  ['Французское остекление','frantsuzskoe-osteklenie'],
  ...newGlazingNavigation
 ];
-const serviceLinks=items=>items.map(([label,slug])=>`<a href="/${slug}/">${label}</a>`).join('');
+const serviceHref=(slug,path)=>`${path==='/'+slug+'/'?'aria-current="page" ':''}href="/${slug}/"`;
+const serviceLinks=(items,path)=>items.map(([label,slug])=>`<a ${serviceHref(slug,path)}>${label}</a>`).join('');
 const sectionLink=(label,id)=>`<a class="nav-section-link" href="#${id}">${label}</a>`;
-const serviceMenu=`<details class="ab-catalog">
+export function previewNav(path='/'){
+ const serviceMenu=`<details class="ab-catalog">
  <summary>Услуги<svg viewBox="0 0 12 8" width="12" height="8" aria-hidden="true"><path d="m1 1.5 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
  <div class="ab-catalog-drop"><div class="ab-catalog-grid">
   <div>
-   <a class="ab-category" href="/osteklenie-balkonov/">Остекление <span aria-hidden="true">→</span></a>
-   ${serviceLinks(glazingTypes)}
+   <a class="ab-category" ${serviceHref('osteklenie-balkonov',path)}>Остекление <span aria-hidden="true">→</span></a>
+   ${serviceLinks(glazingTypes,path)}
   </div>
   <div>
-   <a class="ab-category" href="/otdelka-balkonov/">Отделка <span aria-hidden="true">→</span></a>
-   ${serviceLinks(newFinishingNavigation)}
+   <a class="ab-category" ${serviceHref('otdelka-balkonov',path)}>Отделка <span aria-hidden="true">→</span></a>
+   ${serviceLinks(newFinishingNavigation,path)}
   </div>
   <div>
    <strong class="ab-category">Другие услуги</strong>
@@ -55,15 +57,16 @@ const serviceMenu=`<details class="ab-catalog">
      ['Утепление балконов','uteplenie-balkonov'],
      ['Объединение с комнатой','obedinenie-balkona-s-komnatoj'],
      ['Остекление коттеджей','osteklenie-kottedzhej']
-   ])}
-   ${sectionLink('Все услуги на главной ↓','services')}
+   ],path)}
+   <a class="nav-section-link" href="${path==='/'?'':'/'}#services">Все услуги на главной ↓</a>
   </div>
  </div></div>
 </details>`;
-export const previewNav=[
- sectionLink('Расчёт','ab-quick'),sectionLink('Наши работы','before-after'),serviceMenu,
- sectionLink('Отзывы','reviews'),sectionLink('Контакты','contacts')
-].join('');
+ return [
+  sectionLink('Расчёт','ab-quick'),sectionLink('Наши работы','before-after'),serviceMenu,
+  sectionLink('Отзывы','reviews'),sectionLink('Контакты','contacts')
+ ].join('');
+}
 
 const calculatorIcon=`<svg width="28" height="32" viewBox="0 0 28 32" fill="none" aria-hidden="true">
  <defs><linearGradient id="ab-calc-teal" x2=".75" y2="1"><stop stop-color="#0aaba9"/><stop offset="1" stop-color="#00666b"/></linearGradient></defs>
@@ -74,7 +77,7 @@ const choices=(name,title,options,selected=0)=>`
  <fieldset class="ab-select ab-${name}"><legend>${title}</legend>
  <div class="ab-options">${options.map((opt,i)=>`<label>
    <input type="radio" form="ab-contact-form" name="${name}" value="${opt}"${i===selected?' checked':''}>
-   <span>${name==='length'&&i===0?'<span class="ab-wide">Меньше 3 м</span><span class="ab-small">&lt; 3 м</span>':opt}</span>
+   <span>${opt==='Меньше 3 м'?'<span class="ab-wide">Меньше 3 м</span><span class="ab-small">&lt; 3 м</span>':opt}</span>
  </label>`).join('')}</div></fieldset>`;
 
 const channelIcons={
@@ -117,15 +120,27 @@ function contactDialog(consent,uiIcon){
  </dialog>`;
 }
 
-function quickForm(consent,uiIcon,gift){
+function workQuestion(slug){
+ if(!slug)return ['Какие работы нужны?',['Всё под ключ','Остекление','Утепление','Отделка']];
+ if(slug.startsWith('otdelka-'))return ['Что включить в расчёт?',['Только отделку','С утеплением','С остеклением','Всё под ключ']];
+ if(slug==='uteplenie-balkonov')return ['Что утеплить?',['Всё целиком','Пол','Стены','Потолок']];
+ if(slug==='obedinenie-balkona-s-komnatoj')return ['С чем хотите объединить?',['С кухней','С гостиной','Со спальней','Другое']];
+ if(['osteklenie-balkonov','osteklenie-kottedzhej','osteklenie-i-otdelka-balkonov'].includes(slug))
+  return ['Какое остекление нужно?',['Тёплое','Холодное','Панорамное','Нужен совет']];
+ return ['Какие работы нужны?',['Только остекление','С демонтажем','С отделкой','Всё под ключ']];
+}
+
+function quickForm({consent,uiIcon,gift,service,esc}){
+ const cottage=service?.slug==='osteklenie-kottedzhej';
  return `<div class="ab-request">
  <div class="ab-gift gift-banner">${gift}</div>
- <div class="ab-sheet" id="ab-quick" data-inline-estimate role="group" aria-labelledby="ab-quick-heading">
+ <div class="ab-sheet" id="ab-quick" ${service?'data-ab-topic="'+esc(service.title)+'"':'data-inline-estimate'} role="group" aria-labelledby="ab-quick-heading">
    <div id="ab-options">
      <h2 tabindex="-1" id="ab-quick-heading">${calculatorIcon} <span>Бесплатный расчёт<span class="ab-wide"> стоимости</span></span></h2>
-     ${choices('object','Что у вас?',['Балкон','Лоджия','Не уверен'])}
-     ${choices('service','Какие работы нужны?',['Всё под ключ','Остекление','Утепление','Отделка'])}
-     ${choices('length','<span data-ab-length>Примерная длина балкона</span>',['Меньше 3 м','3–4 м','Больше 4 м','Не знаю'],3)}
+     ${choices('object','Что у вас?',cottage?['Дом','Терраса','Веранда']:['Балкон','Лоджия','Не уверен'])}
+     ${choices('service',...workQuestion(service?.slug))}
+     ${cottage?choices('count','Сколько проёмов?',['1–3','4–6','7 и более','Не знаю'],3)
+       :choices('length','<span data-ab-length>Примерная длина балкона</span>',['Меньше 3 м','3–4 м','Больше 4 м','Не знаю'],3)}
      <div class="ab-actions" role="group" aria-label="Как получить расчёт">
        <button class="ab-btn ab-next" type="button" data-ab-route="phone" aria-haspopup="dialog" aria-controls="ab-contact">${uiIcon('phone')} По телефону</button>
        <button class="ab-btn ab-next" type="button" data-ab-route="messenger" aria-haspopup="dialog" aria-controls="ab-contact">${uiIcon('chat')} В мессенджер</button>
@@ -133,19 +148,20 @@ function quickForm(consent,uiIcon,gift){
    </div>
  </div>
  ${contactDialog(consent,uiIcon)}
- <a class="ab-detail" href="#finishing-calculator">Рассчитать самостоятельно<span class="ab-wide"> по размерам</span> <span aria-hidden="true">↓</span></a>
+ ${cottage?'<a class="ab-detail" href="#before-after">Посмотреть наши работы <span aria-hidden="true">↓</span></a>'
+  :'<a class="ab-detail" href="#finishing-calculator">Рассчитать самостоятельно<span class="ab-wide"> по размерам</span> <span aria-hidden="true">↓</span></a>'}
  </div>`;
 }
 const checks=['Замер и смета бесплатно','Фиксируем стоимость в договоре','Гарантия до 5 лет по договору','Вывозим мусор после работ'];
-export function previewHero({consent,ratings,uiIcon,gift,esc,projectDisplayTitle}){
- return `<section class="ab-hero ab-wrap" aria-labelledby="ab-h1" id="quiz">
+export function previewHero({consent,ratings,uiIcon,gift,esc,projectDisplayTitle,service,price='',heading='Балконы и лоджии<br> под ключ в Москве<br> <span>и Московской области</span>'}){
+ return `<section class="ab-hero ab-wrap" aria-labelledby="ab-h1"${service?'':' id="quiz"'}>
    <div class="ab-offer">
-     <h1 id="ab-h1">Балконы и лоджии<br> под ключ в Москве<br> <span>и Московской области</span></h1>
+     <h1 id="ab-h1">${heading}</h1>${price}
      <ul>${checks.map(v=>`<li>${v}</li>`).join('')}</ul>
    </div>
-   ${quickForm(consent,uiIcon,gift)}
+   ${quickForm({consent,uiIcon,gift,service,esc})}
    ${ratings}
- </section>${renderPortfolio(esc,projectDisplayTitle)}`;
+ </section>${service?'':renderPortfolio(esc,projectDisplayTitle)}`;
 }
 const tasks=[
  ['Остекление','osteklenie-balkonov','Подберём профиль и окна под ваши задачи.','M4 3h16v18H4zM12 3v18M4 9h16M9 13v3M15 13v3'],
