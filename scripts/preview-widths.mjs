@@ -57,6 +57,10 @@ function verify(servicePaths){
      };
      test(d.querySelectorAll('[data-gift-open]').length===1,'single gift trigger');
      checkGift();
+     for(const lead of d.querySelectorAll('form[data-lead-form]')){
+       const box=lead.elements.namedItem('consent');
+       test(box?.required&&box.defaultChecked&&box.checked,lead.dataset.leadForm+' consent checked by default');
+     }
      if(frame.hasAttribute('data-service')){
        const topic=find('#ab-quick').dataset.abTopic;
        test(topic&&find('#quiz')&&!find('.landing-hero'),'shared hero and separate service consultation');
@@ -111,9 +115,6 @@ function verify(servicePaths){
      const data=new w.FormData(form);
      test(data.get('object')==='Лоджия'&&data.get('service')==='Утепление'&&data.get('length')==='3–4 м','external radio controls in contact form');
      const consent=form.elements.namedItem('consent');
-     for(const box of d.querySelectorAll('input[name="consent"]')){
-       test(box.required&&box.defaultChecked&&box.checked,box.id+' consent checked by default');
-     }
      fill('phone','+7 (900) 000-00-01');
      test(submit.disabled,'require name');
      fill('name','Тест');

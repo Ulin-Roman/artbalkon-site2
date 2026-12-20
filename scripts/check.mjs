@@ -469,6 +469,12 @@ for(const file of pages){
  checkMarkup(html,file);
  const leadForms=[...html.matchAll(/<form\b(?=[^>]*\bdata-lead-form=)[^>]*>[\s\S]*?<\/form>/g)];
  for(const [form] of leadForms){
+  const consents=form.match(/<input\b(?=[^>]*\bname="consent")[^>]*>/g)||[];
+  const label=file+' '+form.match(/data-lead-form="([^"]+)"/)?.[1];
+  assert.equal(consents.length,1,label+': one consent control per lead form');
+  assert.match(consents[0],/\btype="checkbox"/,label+': consent checkbox');
+  assert.match(consents[0],/\srequired(?:\s|=|>)/,label+': consent required');
+  assert.match(consents[0],/\schecked(?:\s|=|>)/,label+': consent checked by default');
   const submitButtons=[...form.matchAll(/<button\b(?=[^>]*\btype="submit")[^>]*>/g)];
   assert.ok(submitButtons.length,file+': lead form needs a submit button');
   for(const [button] of submitButtons)assert.match(button,/\sdisabled(?:\s|=|>)/,file+': submit must stay disabled until its JavaScript listener is attached');
