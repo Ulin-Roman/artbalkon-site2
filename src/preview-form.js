@@ -147,7 +147,7 @@ if(options&&contact){
      }
      up.classList.toggle('ab-near-action',visible.size>0);
    });
-   for(const action of document.querySelectorAll('.ab-request,.ab-work-grid .ab-btn,.ab-tasks'))observer.observe(action);
+   for(const action of document.querySelectorAll('.ab-request,.ab-album,.ab-tasks'))observer.observe(action);
  }
  addEventListener('hashchange',expandTarget);
  addEventListener('pageshow',()=>{summarize();expandTarget()});
@@ -270,7 +270,7 @@ function bindMiniEstimate(root,topic){
    root.hidden=false;
    root.classList.toggle('ab-mini-blocked',blocked.size>0);
   },{rootMargin:'-'+margin+'px 0px -'+gap+'px -'+left+'px'});
-  for(const section of document.querySelectorAll('.ab-request,.ab-offer,#finishing-calculator,#callback,.project-estimate-section,.ab-work-tabs,.ab-work-grid .ab-btn,button.ab-more,.ab-thumbs,.ab-project-info,.before-after-lead,.before-after-more')){
+  for(const section of document.querySelectorAll('.ab-request,.ab-offer,#finishing-calculator,#callback,.project-estimate-section,.ab-work-tabs,.ab-work-grid .ab-btn,button.ab-more,.ab-thumbs,.ab-project-info,.ab-album-forward,.ab-count-photo,.before-after-lead,.before-after-more')){
    observer.observe(section);
   }
  }

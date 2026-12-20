@@ -21,6 +21,7 @@
 }
 .ab-album-label:empty{display:none}
 .ab-count-photo{left:auto;right:12px;font-variant-numeric:tabular-nums}
+.before-after-card .ab-count-photo,.before-after-card .ab-album-label{top:clamp(8px,1vw,12px);bottom:auto}
 .ab-album-stage{position:relative;isolation:isolate;width:100%;aspect-ratio:3/2;flex:none;border-radius:14px;background:#edf3f3;touch-action:pan-y pinch-zoom}
 .ab-album-stage>.ab-pair,.ab-album-stage>.ab-photo,#before-after .ab-album-stage>.before-after-compare{
  position:absolute;inset:0;width:100%;height:100%;display:block;max-height:none;min-height:0;border-radius:inherit;overflow:hidden
