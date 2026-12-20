@@ -51,7 +51,8 @@ function verify(servicePaths){
        const badge=find('.ab-request [data-gift-open]').getBoundingClientRect();
        const icon=find('.ab-request .gift-badge-icon').getBoundingClientRect();
        const heading=d.getElementById(find('#ab-quick').getAttribute('aria-labelledby'));
-       test(badge.left<card.right&&badge.right>card.right&&badge.top<card.top&&badge.bottom>card.top,'gift across top-right corner');
+       test(badge.top<card.top&&badge.bottom>card.top,'gift across calculator top edge');
+       test(Math.min(badge.left,icon.left)>=card.left&&Math.max(badge.right,icon.right)<=card.right,'gift and badge inside calculator width');
        test(Math.max(icon.bottom,badge.bottom)<=heading.getBoundingClientRect().top+1,'gift clear of calculator title');
        test(badge.left>=0&&Math.max(badge.right,icon.right)<=d.documentElement.clientWidth+1,'gift inside viewport');
      };
