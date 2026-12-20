@@ -1,18 +1,19 @@
 import {readFileSync} from 'node:fs';
 import {newFinishingNavigation,newGlazingNavigation} from './landing-pages.mjs';
 import {jpegDimensions} from '../scripts/jpeg-dimensions.mjs';
-import {telegramProjects} from './preview-projects.mjs';
+import {previewProjects} from './preview-projects.mjs';
 
 const portfolio=readFileSync(new URL('./preview-portfolio.html',import.meta.url),'utf8');
 
 function renderPortfolio(esc,projectDisplayTitle){
- const cards=telegramProjects.map(project=>{
+ const cards=previewProjects.map(project=>{
    const title=esc(projectDisplayTitle(project));
    const photos=project.photos.map(({file,alt,stage})=>{
      const src='/assets/owner-projects/'+file;
      const {width,height}=jpegDimensions(readFileSync(new URL('../public'+src,import.meta.url)));
      const note=stage?' data-stage="'+esc(stage)+'"':'';
-     return `<img src="${esc(src)}" width="${width}" height="${height}" loading="lazy" decoding="async" alt="${esc(alt)}"${note}>`;
+     const variants=file.startsWith('pro-')?` srcset="${esc(src.replace(/\.jpg$/,'.webp'))} 320w, ${esc(src)} ${width}w" sizes="(max-width:767px) 92vw, (max-width:1513px) 46vw, 652px"`:'';
+     return `<img src="${esc(src)}"${variants} width="${width}" height="${height}" loading="lazy" decoding="async" alt="${esc(alt)}"${note}>`;
    });
    const action=project.object==='Лоджия'?'Рассчитать похожую лоджию':'Рассчитать похожий балкон';
    return `<article class="ab-tg-work">
@@ -25,7 +26,7 @@ function renderPortfolio(esc,projectDisplayTitle){
      <button type="button" class="ab-btn" aria-haspopup="dialog" data-ab-project="${title}" data-ab-service="${esc(project.service)}" data-ab-object="${esc(project.object)}">${action}</button>
    </article>`;
  });
- return portfolio.replace('<!--TELEGRAM_PROJECTS-->',()=>cards.join('\n'));
+ return portfolio.replace('<!--READY_PROJECTS-->',()=>cards.join('\n'));
 }
 
 const glazingTypes=[
