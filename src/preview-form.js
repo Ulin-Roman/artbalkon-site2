@@ -165,8 +165,8 @@ function bindMiniEstimate(root,topic){
  let index=0,advanceTimer;
  function validate(){
   if(!submit.isConnected||submit.hasAttribute('aria-busy'))return;
-  const {name,phone,consent}=form.elements;
-  submit.disabled=!name.value.trim()||!phoneIsValid(phone.value)||!consent.checked;
+  const {phone,consent}=form.elements;
+  submit.disabled=!phoneIsValid(phone.value)||!consent.checked;
  }
  function review(){
   const summary=answers.map((answer,i)=>{
