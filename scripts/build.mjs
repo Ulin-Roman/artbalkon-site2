@@ -9,8 +9,7 @@ import {heroImageSizes} from './hero-image-sizes.mjs';
 const responsiveImages=JSON.parse(await readFile('src/responsive-images.json','utf8'));
 const cottageGalleryPreviews=JSON.parse(await readFile('src/cottage-gallery-previews.json','utf8'));
 const appSource=await readFile('public/app.js','utf8');
-const sourceText=(await Promise.all((await readdir('src')).filter(n=>/\.(mjs|html)$/.test(n)).map(n=>readFile('src/'+n,'utf8')))).join('\n')+appSource+'\n'+await readFile(new URL(import.meta.url),'utf8');
-const cssResult=await optimizeCss((await readFile('public/styles.css','utf8'))+'\n'+(await readFile('public/styles-extra.css','utf8')),sourceText);
+const pendingPages=[];
 const giftVersion=createHash('sha256').update(await readFile('src/gift-3d.mjs','utf8')).update(await readFile('package-lock.json','utf8')).digest('hex').slice(0,12);
 const calculatorSceneVersion=createHash('sha256').update(await readFile('public/calculator-scene.mjs','utf8')).update(await readFile('package-lock.json','utf8')).digest('hex').slice(0,12);
 // Static imports are bundled into the existing classic deferred script.
@@ -133,7 +132,6 @@ const baseCss=css=>base==='/'?css:css.replace(/url\((['"]?)\/(?!\/)/g,`url($1${b
 await rm('dist',{recursive:true,force:true});
 await mkdir('dist',{recursive:true});
 await cp('public','dist',{recursive:true});
-await writeFile('dist/styles.css',baseCss(cssResult.code));
 await writeFile('dist/app.js',appCode);
 await bundleScript({entryPoints:['src/gift-3d.mjs'],outfile:'dist/gift-3d.js',bundle:true,minify:true,format:'esm',target:['es2020'],legalComments:'eof'});
 await bundleScript({entryPoints:['public/calculator-scene.mjs'],outfile:'dist/calculator-scene.js',bundle:true,minify:true,format:'esm',target:['chrome100','firefox100','safari15.4'],legalComments:'none'});
@@ -166,7 +164,7 @@ async function page(path,body,meta={}){
  await mkdir(dir,{recursive:true});
  let html=shell(body,{path,...meta});
  if(body.includes('id="ab-quick"'))html=html.replace('</head>',previewTags.join('')+'</head>');
- await writeFile(dir+'index.html',baseHtml(optimizeHtml(html,path)));
+ pendingPages.push({file:dir+'index.html',path,html});
  if(!meta.noindex)routes.push(path);
 }
 const permanentRedirects=[];
@@ -178,7 +176,7 @@ async function redirect(path,target,label){
  await writeFile(dir+'index.html',html);
  permanentRedirects.push({path,target});
 }
-await page('/',previewHome(),{image:imageAsset('owner-projects/balcony-office-after.webp')});
+await page('/',previewHome(),{description:serviceSeo['balkon-pod-klyuch'].metaDescription,image:imageAsset('owner-projects/balcony-office-after.webp')});
 const bundledServiceSlugs=new Set(['balkon-pod-klyuch','krysha-nad-balkonom','mebel-dlya-balkona','elektrika-na-balkone']);
 // These pages offer an individual quote while their starting prices are hidden.
 const quoteOnlySlugs=new Set(['osteklenie-balkonov','uteplenie-balkonov','holodnoe-osteklenie','teploe-osteklenie','panoramnoe-osteklenie']);
@@ -269,7 +267,19 @@ ErrorDocument 404 ${base}404.html
 const privacy=(await readFile('src/privacy.html','utf8')).replaceAll('{{SITE_URL}}',esc(company.origin.replace(/\/$/,''))).replaceAll('{{SITE_LABEL}}',esc(company.origin.replace(/^https?:\/\//,'').replace(/\/$/,'')));
 await page('/privacy/',`<article class="container legal"><p class="eyebrow">ДОКУМЕНТЫ</p><h1>Политика конфиденциальности</h1>${privacy}</article>`,{title:'Политика конфиденциальности — ArtBalkon',description:'Политика обработки персональных данных посетителей сайта ArtBalkon: цели обработки, права пользователей, защита данных и контакты оператора.',noindex:true});
 await page('/consent/',`<article class="container legal"><p class="eyebrow">ДОКУМЕНТЫ</p><h1>Согласие на обработку персональных данных</h1><p>Отправляя форму с отмеченным полем согласия, я разрешаю ${esc(company.operator)} обрабатывать предоставленные мной имя, номер телефона и сведения о заявке для связи со мной, подготовки расчёта и обсуждения заказа.</p><p>Обработка включает сбор, запись, систематизацию, накопление, хранение, уточнение, использование и удаление указанных данных. Данные об источнике перехода и рекламные метки используются для определения источника заявки.</p><p>Согласие действует до достижения целей обработки или его отзыва. Я могу отозвать согласие по электронной почте <a href="mailto:${company.privacyEmail}">${company.privacyEmail}</a>, указав в теме «Отзыв согласия на обработку персональных данных».</p><p>Подробные условия изложены в <a href="/privacy/">политике конфиденциальности</a>.</p></article>`,{title:'Согласие на обработку персональных данных — ArtBalkon',description:'Условия согласия на обработку персональных данных при отправке заявки в ArtBalkon: состав данных, цели обработки, срок действия и порядок отзыва.',noindex:true});
-await writeFile('dist/404.html',baseHtml(optimizeHtml(shell('<section class="section container legal"><p class="eyebrow">404</p><h1>Такой страницы нет</h1><p class="explanatory-subtitle">Вернитесь на главную — там услуги, цены и наши работы.</p><a class="button" href="/">На главную ↗</a></section>',{title:'Страница не найдена — ArtBalkon',description:'Запрошенная страница не найдена. Перейдите на главную страницу ArtBalkon.',path:'/404.html',noindex:true}))));
+pendingPages.push({file:'dist/404.html',path:'/404.html',html:shell('<section class="section container legal"><p class="eyebrow">404</p><h1>Такой страницы нет</h1><p class="explanatory-subtitle">Вернитесь на главную — там услуги, цены и наши работы.</p><a class="button" href="/">На главную ↗</a></section>',{title:'Страница не найдена — ArtBalkon',description:'Запрошенная страница не найдена. Перейдите на главную страницу ArtBalkon.',path:'/404.html',noindex:true})});
+// Check the markup that ships, including dialogs and templates. Keep tokens from
+// bundled scripts as well, so styles for states created after a click survive.
+const sourceText=[
+ ...pendingPages.map(page=>page.html),appSource,appCode,
+ ...previewBundles.outputFiles.filter(file=>file.path.endsWith('.js')).map(file=>file.text),
+ await readFile('dist/calculator-scene.js','utf8'),await readFile('dist/gift-3d.js','utf8')
+].join('\n');
+const cssResult=await optimizeCss((await readFile('public/styles.css','utf8'))+'\n'+(await readFile('public/styles-extra.css','utf8')),sourceText);
+await writeFile('dist/styles.css',baseCss(cssResult.code));
+for(const {file,html,path} of pendingPages){
+ await writeFile(file,baseHtml(optimizeHtml(html,path)));
+}
 if(mailForms){
  await mkdir('dist/api',{recursive:true});
  for(const file of ['leads.php','mail-lib.php'])await cp('server/'+file,'dist/api/'+file);
