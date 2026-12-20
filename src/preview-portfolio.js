@@ -81,7 +81,12 @@
    }
    function select(index){
      current=(index+images.length)%images.length;
-     thumbs.forEach((thumb,i)=>thumb.setAttribute('aria-pressed',String(i===current)));
+     // Keep a single row of four previews, including on the last page of a long album.
+     const start=Math.min(Math.floor(current/4)*4,Math.max(0,thumbs.length-4));
+     thumbs.forEach((thumb,i)=>{
+       thumb.hidden=i<start||i>=start+4;
+       thumb.setAttribute('aria-pressed',String(i===current));
+     });
      if(service){
        if(images[current].srcset)images[current].sizes='(max-width:767px) 92vw, (max-width:1513px) 46vw, 652px';
        frames.forEach((f,i)=>f.setAttribute('aria-hidden',String(i!==current)));

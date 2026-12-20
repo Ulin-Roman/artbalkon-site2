@@ -2,6 +2,16 @@
 import {newLandingDisplayTitles} from './landing-pages.mjs';
 export const portfolioDisplayTitles = Object.freeze({
   ...newLandingDisplayTitles,
+  "pro-slats": "Бирюзовая лоджия с реечной стеной",
+  "pro-kitchen": "Лоджия с барной стойкой у кухни",
+  "pro-blinds": "Балкон со шкафом-купе и рулонными шторами",
+  "pro-sunlight": "Светлая лоджия с панорамным остеклением",
+  "pro-warm": "Утеплённая лоджия с тёплым полом",
+  "pro-brickwall": "Новые окна на длинной лоджии",
+  "pro-counter": "Лоджия со столешницей вместо окна в комнату",
+  "pro-quartz": "Узкий балкон с отделкой под серый мрамор",
+  "pro-linden": "Лоджия с тёплым светом и стенами из липы",
+  "pro-skyline": "Тёплая лоджия с видом на город",
   "tg-desk": "Кабинет на лоджии с местом для отдыха",
   "tg-corner": "Угловой балкон с окнами до пола",
   "tg-green": "Солнечный балкон с рулонными шторами",

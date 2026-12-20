@@ -92,7 +92,7 @@ import {promotionMonth} from './promotion-month.mjs';
   return {href:'tel:+74951653905',text:'+7 (495) 165-39-05'};
  }
  function appendContactEmail(container){
-  const email=$('header a.contact-email[href^="mailto:"]');
+  const email=$('footer a.contact-email[href^="mailto:"]');
   if(email)container.append(email.cloneNode(true));
  }
  let config={},configRequest=null,configLoaded=false;
