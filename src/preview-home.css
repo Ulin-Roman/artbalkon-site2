@@ -236,7 +236,10 @@ dialog.ab-contact{
 .ab-review strong{font-weight:750}
 :is(.ab-contact,.ab-mini) .ab-entry{display:block;width:100%;height:50px;border-radius:14px;border:1px solid #ccdedd;box-shadow:0 2px 6px #004a5408;background:#fff;color:var(--ab-ink);font:inherit;font-size:16px;line-height:1.3;padding:10px 15px;margin:0}
 :is(.ab-contact,.ab-mini) .ab-entry::placeholder{color:#697878;opacity:1}
-:is(.ab-contact,.ab-mini) .ab-entry:focus{border-color:var(--ab-teal);outline:0;box-shadow:0 0 0 2px #00797e17}
+:is(.ab-contact,.ab-mini) .ab-entry:focus{border-color:var(--teal);outline:0;box-shadow:none}
+@media(forced-colors:active){
+ :is(.ab-contact,.ab-mini) .ab-entry:focus{outline:1px solid Highlight;outline-offset:-1px}
+}
 .ab-channel{padding:0;margin:0;border:0;min-inline-size:0}
 .ab-channel legend{padding:0;margin:0 0 8px;color:var(--ab-ink);font-size:15px;line-height:1.4;font-weight:500}
 .ab-channel .ab-options{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px;border-radius:15px}
