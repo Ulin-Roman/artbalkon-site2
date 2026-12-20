@@ -236,9 +236,24 @@ import {mountPhoneMask,phoneIsValid} from './phone-mask.mjs';
  if(reviewDialog?.showModal){
   const close=reviewDialog.querySelector('.review-dialog-close');
   const text=reviewDialog.querySelector('.review-dialog-text');
-  let opener;
-  document.querySelectorAll('#reviews details.review-more').forEach(details=>{
-   const card=details.closest('.review-card');
+  const count=reviewDialog.querySelector('.review-dialog-count');
+  // Keep the full text of every review before replacing the inline disclosures.
+  const reviews=Array.from(document.querySelectorAll('#reviews .review-card'),card=>({
+   byline:card.querySelector('.review-byline'),
+   paragraphs:[...card.querySelectorAll('p')],
+   details:card.querySelector('details.review-more')
+  }));
+  let opener,current=0;
+  function showReview(index){
+   current=(index+reviews.length)%reviews.length;
+   const {byline,paragraphs}=reviews[current];
+   reviewDialog.querySelector('.review-byline').replaceWith(byline.cloneNode(true));
+   text.replaceChildren(...paragraphs.map(p=>p.cloneNode(true)));
+   text.scrollTop=0;
+   count.textContent=`${current+1} / ${reviews.length}`;
+  }
+  reviews.forEach(({details},index)=>{
+   if(!details)return;
    const trigger=document.createElement('button');
    trigger.type='button';
    trigger.className='review-more';
@@ -246,15 +261,20 @@ import {mountPhoneMask,phoneIsValid} from './phone-mask.mjs';
    trigger.setAttribute('aria-haspopup','dialog');
    trigger.setAttribute('aria-controls',reviewDialog.id);
    trigger.addEventListener('click',()=>{
-    const byline=card.querySelector('.review-byline').cloneNode(true);
-    reviewDialog.querySelector('.review-byline').replaceWith(byline);
-    text.replaceChildren(card.querySelector('p').cloneNode(true),details.querySelector('p').cloneNode(true));
     opener=trigger;
     modalTriggerScrollY=null;
     openDialogAtCurrentScroll(reviewDialog,close);
-    text.scrollTop=0;
+    showReview(index);
    });
    details.replaceWith(trigger);
+  });
+  reviewDialog.querySelector('.review-dialog-prev').addEventListener('click',()=>showReview(current-1));
+  reviewDialog.querySelector('.review-dialog-next').addEventListener('click',()=>showReview(current+1));
+  reviewDialog.addEventListener('keydown',event=>{
+   if(event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
+   if(event.key!=='ArrowLeft'&&event.key!=='ArrowRight')return;
+   event.preventDefault();
+   showReview(current+(event.key==='ArrowRight'?1:-1));
   });
   close.addEventListener('click',()=>reviewDialog.close());
   reviewDialog.addEventListener('click',event=>{if(event.target===reviewDialog)reviewDialog.close();});
