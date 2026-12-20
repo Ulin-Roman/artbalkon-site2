@@ -81,9 +81,8 @@ body.turnkey-page .ab-wrap.ab-hero{width:100%;padding-inline:calc((100% - var(--
 .ab-detail:hover{text-decoration:underline;text-underline-offset:4px}
 .ab-request{grid-column:2;grid-row:1/3;align-self:center;position:relative;--ab-gift-size:clamp(78px,7vw,98px)}
 .ab-request .ab-gift{
- --gift-inset:clamp(8px,1.2vw,18px);
- position:absolute;z-index:3;top:0;right:var(--gift-inset);transform:translateY(-50%);
- padding:0;max-width:calc(100% - 2 * var(--gift-inset))
+ position:absolute;z-index:3;top:0;right:0;transform:translateY(-50%);
+ padding:0;max-width:100%
 }
 .ab-request .ab-gift .gift-badge{max-width:100%;min-height:46px;padding:8px var(--ab-gift-size) 8px 16px}
 .ab-request .ab-gift .gift-badge>.gift-badge-icon{width:var(--ab-gift-size);height:var(--ab-gift-size);right:0}
