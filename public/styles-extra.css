@@ -466,6 +466,7 @@ html:has(.review-dialog[open]){overflow:hidden}
  display:flex;flex-direction:column;min-height:0;margin-inline:62px;overflow:hidden;
  border-radius:20px;box-shadow:0 24px 80px #001c2033;background:#fff
 }
+.review-dialog-panel,.review-dialog-text{touch-action:pan-y pinch-zoom}
 .review-dialog-nav{
  position:absolute;inset:50% 0 auto;transform:translateY(-50%);pointer-events:none;
  display:flex;align-items:center;justify-content:space-between;color:#fff
@@ -4801,6 +4802,8 @@ main .landing-hero .landing-copy-main>p.hero-description.explanatory-subtitle{fo
 @media(hover:hover){.footer a:not(.brand,.social-icon-link):hover{color:var(--teal);text-decoration-line:underline}}
 .footer-grid .footer-title{font-size:17px;font-weight:650}
 .footer-grid a.phone{font-weight:700}
+.footer-grid a.phone,.footer-grid a.contact-email{display:flex;align-items:center;gap:7px;width:fit-content;max-width:100%}
+.footer-grid .footer-contact-icon{width:20px;height:20px;flex:none}
 .waste-removal-copy .waste-removal-note{font-size:var(--text-note);font-weight:500;line-height:1.5}
 .partner-brand-card span{font-size:12px;font-weight:500;line-height:1.4}
 .home-advantages-photo figcaption span{font-size:var(--text-detail);line-height:1.6}
