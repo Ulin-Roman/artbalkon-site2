@@ -149,7 +149,7 @@ await rm('dist/phone-mask.mjs');
 await rm('dist/promotion-month.mjs');
 await writeFile('dist/.nojekyll','');
 const routes=[];
-// Keep the new CSS and interaction code local to the preview homepage.
+// Only pages with the quick estimate need the preview styles and interactions.
 const previewBundles=await bundleScript({
  entryPoints:['src/preview-home.css','src/preview-form.js'],outdir:'dist',
  entryNames:'[name]-[hash]',write:false,bundle:true,minify:true,format:'iife',
@@ -165,7 +165,7 @@ async function page(path,body,meta={}){
  const dir='dist'+path;
  await mkdir(dir,{recursive:true});
  let html=shell(body,{path,...meta});
- if(path==='/')html=html.replace('</head>',previewTags.join('')+'</head>');
+ if(body.includes('id="ab-quick"'))html=html.replace('</head>',previewTags.join('')+'</head>');
  await writeFile(dir+'index.html',baseHtml(optimizeHtml(html,path)));
  if(!meta.noindex)routes.push(path);
 }
@@ -188,7 +188,7 @@ for(const service of services.filter(item=>!bundledServiceSlugs.has(item.slug)))
  const title=!showHeroPrices&&quoteOnlySlugs.has(service.slug)
   ?fullTitle.replace(/ — цена(?: за м²)?(?= \| ArtBalkon$)/,'')
   :fullTitle;
- await page(`/${service.slug}/`,servicePage(service),{title,description:seo?.metaDescription||service.offer,image:imageAsset(serviceHeroAsset(service))});
+ await page(`/${service.slug}/`,servicePage(service,{preview:staticOnly}),{title,description:seo?.metaDescription||service.offer,image:imageAsset(serviceHeroAsset(service))});
 }
 await redirect('/balkon-pod-klyuch/','/','Балконы и лоджии под ключ — теперь на главной странице');
 await redirect('/krysha-nad-balkonom/','/#complex-options','Крыша над балконом — только в составе проекта под ключ');
