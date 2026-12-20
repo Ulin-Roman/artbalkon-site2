@@ -153,3 +153,130 @@ if(options&&contact){
  addEventListener('pageshow',()=>{summarize();expandTarget()});
  summarize();
 }
+
+function bindMiniEstimate(root,topic){
+ const launch=root.querySelector('.ab-mini-launch');
+ const panel=root.querySelector('dialog');
+ const body=panel.querySelector('.ab-mini-body');
+ const back=panel.querySelector('.ab-mini-back');
+ const steps=[...panel.querySelectorAll('.ab-mini-step')];
+ const progress=panel.querySelector('.ab-mini-progress');
+ const form=panel.querySelector('form');
+ const submit=form.querySelector('[type=submit]');
+ const answers=[];
+ let index=0,advanceTimer;
+ function validate(){
+  if(!submit.isConnected||submit.hasAttribute('aria-busy'))return;
+  const {name,phone,consent}=form.elements;
+  submit.disabled=!name.value.trim()||!phoneIsValid(phone.value)||!consent.checked;
+ }
+ function review(){
+  const summary=answers.map((answer,i)=>{
+   const key=steps[i].dataset.question;
+   if(key==='length')return answer==='Не знаю'?'Длина неизвестна':'Длина — '+answer.toLowerCase();
+   if(key==='count')return answer==='Не знаю'?'Число проёмов неизвестно':'Проёмов — '+answer;
+   return answer;
+  });
+  form.elements.calculation.value=[topic,...summary].filter(Boolean).join(' · ');
+  form.querySelector('.ab-review').textContent=summary.join(' · ');
+  validate();
+ }
+ function display(next){
+  clearTimeout(advanceTimer);
+  steps[index].hidden=true;
+  index=next;
+  const current=steps[index];
+  if(current.dataset.question==='length'){
+   current.querySelector('h3').textContent=answers[0]==='Лоджия'?'Какая длина лоджии?':
+    answers[0]==='Балкон'?'Какая длина балкона?':'Какая примерная длина?';
+  }
+  if(index===steps.length-1&&submit.isConnected)review();
+  current.hidden=false;
+  back.hidden=!index||!submit.isConnected;
+  const percent=Math.round((index+1)*100/steps.length);
+  progress.querySelector('span').textContent='Шаг '+(index+1)+' из '+steps.length;
+  progress.querySelector('strong').textContent=percent+'%';
+  progress.querySelector('i').style.width=percent+'%';
+  body.scrollTop=0;
+  (current.querySelector('.thank-you')||current.querySelector('h3')).focus({preventScroll:true});
+ }
+ function collapse(){
+  clearTimeout(advanceTimer);
+  panel.close();
+  launch.hidden=false;
+  launch.setAttribute('aria-expanded','false');
+  launch.querySelector('small').textContent=!submit.isConnected?'Посмотреть статус':
+   index?'Продолжить · Шаг '+(index+1)+' из '+steps.length:'6 вопросов за 1 минуту';
+ }
+ launch.addEventListener('click',()=>{
+  launch.hidden=true;
+  launch.setAttribute('aria-expanded','true');
+  panel.show();
+  display(index);
+ });
+ panel.addEventListener('click',e=>{
+  const button=e.target.closest('[data-answer]');
+  if(!button||!steps[index].contains(button))return;
+  clearTimeout(advanceTimer);
+  answers[index]=button.value;
+  for(const item of steps[index].querySelectorAll('[data-answer]')){
+   item.setAttribute('aria-pressed',String(item===button));
+  }
+  advanceTimer=setTimeout(()=>display(index+1),160);
+ });
+ back.addEventListener('click',()=>{
+  if(index&&submit.isConnected&&!submit.hasAttribute('aria-busy'))display(index-1);
+ });
+ panel.querySelector('.ab-mini-close').addEventListener('click',()=>{
+  collapse();
+  launch.focus({preventScroll:true});
+ });
+ document.addEventListener('keydown',e=>{
+  if(panel.open&&e.key==='Escape'&&!e.defaultPrevented){
+   collapse();
+   launch.focus({preventScroll:true});
+  }
+ });
+ document.addEventListener('pointerdown',e=>{
+  if(panel.open&&!root.contains(e.target))collapse();
+ });
+ form.addEventListener('input',validate);
+ form.addEventListener('change',validate);
+ new MutationObserver(()=>{
+  if(!submit.isConnected){
+   back.hidden=true;
+   steps[index].querySelector('h3').hidden=true;
+   body.scrollTop=0;
+  }
+ }).observe(form,{childList:true});
+
+ // Leave the main calculators and in-page contact forms unobstructed.
+ const cookie=document.querySelector('.cookie-notice');
+ let observer;
+ function position(){
+  const gap=cookie&&innerWidth<880&&getComputedStyle(cookie).position==='fixed'&&!cookie.hidden?
+   Math.max(0,innerHeight-cookie.getBoundingClientRect().top):0;
+  root.style.setProperty('--mini-gap',gap+'px');
+  if(!window.IntersectionObserver){root.hidden=false;return}
+  if(observer)observer.disconnect();
+  const blocked=new Set();
+  const margin=Math.max(0,innerHeight-gap-105);
+  const left=Math.max(0,innerWidth-310);
+  observer=new IntersectionObserver(entries=>{
+   for(const {isIntersecting,target} of entries){
+    if(isIntersecting)blocked.add(target);
+    else blocked.delete(target);
+   }
+   root.hidden=false;
+   root.classList.toggle('ab-mini-blocked',blocked.size>0);
+  },{rootMargin:'-'+margin+'px 0px -'+gap+'px -'+left+'px'});
+  for(const section of document.querySelectorAll('.ab-request,.ab-offer,#finishing-calculator,#callback,.project-estimate-section,.ab-work-tabs,.ab-work-grid .ab-btn,button.ab-more')){
+   observer.observe(section);
+  }
+ }
+ if(cookie&&window.ResizeObserver)new ResizeObserver(position).observe(cookie);
+ addEventListener('resize',position);
+ position();
+}
+const miniEstimate=document.querySelector('.ab-mini');
+if(miniEstimate&&options)bindMiniEstimate(miniEstimate,options.dataset.abTopic);
