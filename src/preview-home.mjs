@@ -177,23 +177,10 @@ export function previewHero({consent,ratings,uiIcon,gift,esc,projectDisplayTitle
  </section>${miniEstimate(consent,uiIcon,service)}${service?'':renderPortfolio(esc,projectDisplayTitle)}${gallery}`;
 }
 
-// A projecting balcony and a recessed loggia, with no extra image downloads.
-function objectDrawing(label){
- if(label!=='Балкон'&&label!=='Лоджия')return '';
- const balcony=label==='Балкон';
- return `<svg viewBox="0 0 124 80" width="124" height="80" fill="none" stroke="#217476" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
-  <path d="M17 70V8h90v62" fill="#fff" stroke="#a5cfcd"/>
-  <path d="M32 58V17h60v41" fill="#bcebe9"/>
-  <path d="M36 40l18-18m-9 19 9-9m19 4 11-11" stroke="#f8ffff" stroke-width="3"/>
-  <path d="M55 17v38m14-38v38M32 29h60"/>
-  ${balcony?'<path d="M32 58 16 70h92L92 58" fill="#85c5c4"/><path d="M16 48l16-10v20L16 70zm92 0L92 38v20l16 12z" fill="#b4e6df"/>'
-    :'<path d="M23 10h78l-9 7H32z" fill="#cfeae5"/><path d="M23 10l9 7v41l-9 8zm78 0-9 7v41l9 8z" fill="#e1f4ef"/>'}
-  <g transform="${balcony?'translate(16 47)':'translate(23 43) scale(.848 1)'}">
-   <path d="M0 0h92v22H0z" fill="#ecf9f8"/>
-   <path d="M8 0v22m11-22v22M30 0v22M41 0v22M52 0v22M63 0v22M74 0v22M85 0v22"/>
-   <rect x="-2" y="21" width="96" height="5" rx="1" fill="#86c7c2"/>
-  </g>
- </svg>`;
+function objectPhoto(label){
+ if(label==='Балкон')return '<img src="/assets/owner-projects/tg-corner-1.jpg" width="960" height="1280" alt="Угловой балкон с панорамными окнами" aria-hidden="true" loading="lazy" decoding="async">';
+ if(label==='Лоджия')return '<img src="/assets/owner-projects/tg-desk-1.jpg" width="1035" height="1280" alt="Лоджия с рабочим столом у окна" aria-hidden="true" loading="lazy" decoding="async">';
+ return '';
 }
 
 function miniEstimate(consent,uiIcon,service){
@@ -220,7 +207,7 @@ function miniEstimate(consent,uiIcon,service){
     ${questions.map(([key,title,values],i)=>`<div class="ab-mini-step" data-question="${key}"${i?' hidden':''}>
      <h3 tabindex="-1">${title}</h3>
      <div class="ab-mini-choices${key==='object'&&values[0]==='Балкон'?' ab-mini-pictures':''}">
-      ${values.map((label,j)=>`<button type="button" data-answer value="${label}" aria-pressed="false">${key==='object'?objectDrawing(label):key==='channel'?channels[j][2]:''}<span>${label}</span></button>`).join('')}
+      ${values.map((label,j)=>`<button type="button" data-answer value="${label}" aria-pressed="false">${key==='object'?objectPhoto(label):key==='channel'?channels[j][2]:''}<span>${label}</span></button>`).join('')}
      </div>
     </div>`).join('')}
     <div class="ab-mini-step" hidden>

@@ -45,7 +45,7 @@ body.turnkey-page .site-header .header-contact .phone{font-weight:750;color:var(
 .mobile-menu-links .ab-catalog-grid :is(a,strong){padding:11px 6px;font-size:16px}
 .mobile-menu-links .ab-catalog-grid .ab-category{margin-bottom:0}
 @media(min-width:900.01px){
- .turnkey-page .site-header .desktop-nav{margin:0 auto;display:flex;justify-content:center;flex:1;align-items:center;gap:clamp(18px,2.65vw,46px);font-size:clamp(14px,1.15vw,16px);font-weight:700}
+ .turnkey-page .site-header .desktop-nav{margin:0 auto;display:flex;justify-content:flex-end;flex:1;align-items:center;padding-right:clamp(0px,5vw - 55px,16px);gap:clamp(18px,1.65vw,28px);font-size:clamp(14px,1.15vw,16px);font-weight:700}
  .turnkey-page .site-header .header-cta{display:inline-flex}
  .turnkey-page .site-header .menu-toggle{display:none}
 }
@@ -308,10 +308,10 @@ body.turnkey-page:has(.ab-mini:not([hidden])) .scroll-top{right:24px;bottom:calc
 .ab-mini-choices button[aria-pressed=true]{border-color:#6ec6c2;background:#e6f8f6}
 .ab-mini-choices button[aria-pressed=true]::before{border-color:var(--ab-teal);background:var(--ab-teal);box-shadow:inset 0 0 0 3px white}
 .ab-mini-pictures{grid-template-columns:repeat(2,minmax(0,1fr))}
-.ab-mini-pictures button:not(:last-child){position:relative;flex-direction:column;gap:8px;padding:14px 6px 12px;background:linear-gradient(#e2f6f5,#f4fbfb)}
-.ab-mini-pictures button:not(:last-child)::before{position:absolute;left:8px;top:8px}
+.ab-mini-pictures button:not(:last-child){position:relative;flex-direction:column;gap:8px;padding:0 0 10px;overflow:hidden}
+.ab-mini-pictures button:not(:last-child)::before{position:absolute;left:8px;top:8px;z-index:1;filter:drop-shadow(0 1px 3px #0004)}
 .ab-mini-pictures button:last-child{grid-column:1/-1}
-.ab-mini-pictures svg{width:85%;max-width:124px;height:auto;margin-top:3px}
+.ab-mini-pictures img{display:block;width:100%;height:clamp(86px,26vw,104px);object-fit:cover;pointer-events:none}
 .ab-mini-step[data-question=channel] :is(svg,img){width:20px;height:20px;color:var(--ab-teal)}
 .ab-mini .ab-btn{min-height:46px;font-size:15px;padding:10px 14px;border-radius:13px}
 .ab-mini .ab-mini-back{margin-top:16px;width:108px;min-height:42px}
