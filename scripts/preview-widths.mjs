@@ -158,11 +158,19 @@ function verify(servicePaths){
      };
      checkTabs(true);
      test(cards.length>=6&&new Set(cards.map(card=>card.querySelector('h3').textContent.trim())).size===cards.length,'distinct project names');
-     test(cards.every((card,i)=>card.hidden===(i>=3)),'first three completed projects');
+     const inlineAlbums=!!find('#ab-project-grid .ab-album-stage');
+     const batch=inlineAlbums?4:3;
+     test(cards.every((card,i)=>card.hidden===(i>=batch)),'initial projects');
+     if(inlineAlbums){
+       const first=cards[0].getBoundingClientRect(),second=cards[1].getBoundingClientRect();
+       test(frame.width>=768?second.left>=first.right:second.top>=first.bottom,'responsive album columns');
+     }
      const sources=new Set();
      for(const card of cards){
        const images=[card.querySelector('.ab-photo img'),...card.querySelector('template').content.querySelectorAll('img')];
-       test(images.length>=2&&card.querySelector('.ab-photo span').textContent===images.length+' фото','album size matches badge');
+       const badge=card.querySelector(inlineAlbums?'.ab-count-photo':'.ab-photo span');
+       test(images.length>=2&&badge.textContent===(inlineAlbums?'1 / '+images.length:images.length+' фото'),'album size matches badge');
+       if(inlineAlbums)test(card.querySelectorAll('.ab-thumb').length===images.length,'one thumbnail per project image');
        for(const img of images){
          const path=img.getAttribute('src');
          test(path&&img.alt&&img.hasAttribute('width')&&img.hasAttribute('height')&&!sources.has(path),'distinct captioned portfolio photo');
@@ -170,10 +178,10 @@ function verify(servicePaths){
        }
      }
      if(frame===frames[0])log.textContent+=' '+cards.length+' albums with '+sources.size+' photos.';
-     for(let shown=3;shown<cards.length;shown+=3){
+     for(let shown=batch;shown<cards.length;shown+=batch){
        checkButton(more,'more projects');
        more.click();
-       test(cards.every((card,i)=>card.hidden===(i>=shown+3)),'show next projects after '+shown);
+       test(cards.every((card,i)=>card.hidden===(i>=shown+batch)),'show next projects after '+shown);
      }
      test(!more.offsetWidth,'no more projects');
      for(const card of cards){
@@ -194,6 +202,22 @@ function verify(servicePaths){
      const albums=cards.filter(card=>card.querySelector('template')?.content.querySelector('img'));
      const album=albums.find(card=>card.querySelector('[data-ab-object="Лоджия"]'))||albums[0];
      test(album,'at least one multi-photo project');
+     if(inlineAlbums){
+       const cover=album.querySelector('.ab-photo img').src;
+       const thumbs=album.querySelectorAll('.ab-thumb');
+       album.querySelector('.ab-album-forward').click();
+       const selected=album.querySelector('.ab-photo img').src;
+       test(selected!==cover&&thumbs[1].getAttribute('aria-pressed')==='true','inline selection and active thumbnail');
+       album.querySelector('.ab-photo').click();
+       test(find('.ab-gallery-image img').src===selected,'open the selected photo');
+       find('.ab-dismiss').click();
+       thumbs[0].click();
+       test(album.querySelector('.ab-photo img').src===cover,'return to cover via thumbnail');
+       const info=album.querySelector('.ab-project-info');
+       info.click();
+       test(album.querySelector('p').offsetHeight>0,'show project details');
+       info.click();
+     }
      const direct=cards.find(card=>card!==album&&card.querySelector('[data-ab-object="Балкон"]'))||cards.find(card=>card!==album);
      direct.querySelector('[data-ab-project]').click();
      checkQuote(direct);
