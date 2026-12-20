@@ -29,7 +29,7 @@ const uiIconPaths={
  contract:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6Z"/><path d="M14 2v6h6m-12 7 3 3 5-5"/>',
  phone:'<path fill="currentColor" stroke="none" d="M6.62 10.79a15.46 15.46 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.02-.24c1.12.37 2.33.57 3.57.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1.02l-2.2 2.2Z"/>',
  calculator:'<rect x="4" y="2.5" width="16" height="19" rx="2"/><path d="M7.5 6.5h9M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 19h.01M12 19h4"/>',
- chat:'<path d="M21 15a4 4 0 0 1-4 4H8l-5 3 1.7-5.1A8 8 0 1 1 21 15Z"/><path d="M8 11h.01M12 11h.01M16 11h.01"/>',
+ chat:'<path stroke-width="2" d="M12 3C6.75 3 2.5 6.8 2.5 11.5c0 1.9.7 3.7 1.95 5.15L3 21l5.2-1.7c1.16.45 2.45.7 3.8.7 5.25 0 9.5-3.8 9.5-8.5S17.25 3 12 3Z"/><g fill="currentColor" stroke="none"><circle cx="7.5" cy="11.5" r="1.25"/><circle cx="12" cy="11.5" r="1.25"/><circle cx="16.5" cy="11.5" r="1.25"/></g>',
  trophy:'<path d="M8 4h8v4a4 4 0 0 1-8 0V4Z"/><path d="M8 6H5a2 2 0 0 0 2 4h1M16 6h3a2 2 0 0 1-2 4h-1M12 12v4M8 20h8M10 16h4v4"/>',
  home:'<path d="m3 11 9-8 9 8v10H3V11Z"/><path d="M9 21v-6h6v6"/>',
  balcony:'<path d="M7 3h10v10H7V3Z"/><path d="M12 3v10"/><path d="M4 13h16"/><path d="m5 13 1 7h12l1-7"/><path d="M9 14v6M12 14v6M15 14v6"/><path d="M4 21h16"/>',
