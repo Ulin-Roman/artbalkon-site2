@@ -71,7 +71,7 @@ import {mountPhoneMask,phoneIsValid} from './phone-mask.mjs';
   return {href:'tel:+74951653905',text:'+7 (495) 165-39-05'};
  }
  function appendContactEmail(container,form){
-  if(form.matches('#ab-contact-form,#ab-mini-form,.final-lead-form,[data-lead-form="callback-popup"]'))return;
+  if(form.matches('#ab-contact-form,#ab-mini-form,.final-lead-form,[data-calc-lead],[data-lead-form="callback-popup"]'))return;
   const email=$('footer a.contact-email[href^="mailto:"]');
   if(!email)return;
   const link=email.cloneNode(false);
