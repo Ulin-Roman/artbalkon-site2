@@ -252,6 +252,13 @@ const reviewsSection=()=>`<section class="soft-section" id="reviews" aria-labell
  <div class="section container reviews-live-section">
   <div class="section-heading"><div><h2 id="reviews-title">Что говорят наши клиенты</h2></div><p class="section-description">Избранные отзывы с Яндекс Карт и Авито</p></div>
   <div class="review-grid">${selectedReviews.map(reviewCard).join('')}</div>
+  <dialog class="review-dialog" id="review-dialog" aria-label="Полный текст отзыва">
+   <div class="review-dialog-head">
+    <div class="review-byline"></div>
+    <button class="review-dialog-close" type="button" aria-label="Закрыть отзыв">×</button>
+   </div>
+   <div class="review-dialog-text" tabindex="0"></div>
+  </dialog>
   <div class="review-links">${Object.values(reviewSources).map(({url,more})=>`<a class="reviews-white-button" href="${esc(url)}" target="_blank" rel="noopener">${more} ${buttonArrow}</a>`).join('')}</div>
  </div>
 </section>`;

@@ -71,7 +71,7 @@ import {mountPhoneMask,phoneIsValid} from './phone-mask.mjs';
   return {href:'tel:+74951653905',text:'+7 (495) 165-39-05'};
  }
  function appendContactEmail(container,form){
-  if(form.matches('#ab-mini-form,.final-lead-form,[data-lead-form="callback-popup"]'))return;
+  if(form.matches('#ab-contact-form,#ab-mini-form,.final-lead-form,[data-lead-form="callback-popup"]'))return;
   const email=$('footer a.contact-email[href^="mailto:"]');
   if(email)container.append(email.cloneNode(true));
  }
@@ -231,6 +231,39 @@ import {mountPhoneMask,phoneIsValid} from './phone-mask.mjs';
  const restoreScrollPosition=top=>{if(!Number.isFinite(top))return;const root=document.documentElement,previousBehavior=root.style.scrollBehavior;root.style.scrollBehavior='auto';scrollTo(0,top);requestAnimationFrame(()=>requestAnimationFrame(()=>{scrollTo(0,top);root.style.scrollBehavior=previousBehavior;}));};
  const openDialogAtCurrentScroll=(dialog,focusTarget)=>{if(!dialog)return;const top=modalTriggerScrollY??scrollY;modalTriggerScrollY=null;dialogScrollPositions.set(dialog,top);if(!dialog.open)dialog.showModal();focusTarget?.focus({preventScroll:true});restoreScrollPosition(top);};
  document.querySelectorAll('dialog').forEach(dialog=>dialog.addEventListener('close',()=>{const top=dialogScrollPositions.get(dialog);dialogScrollPositions.delete(dialog);restoreScrollPosition(top);}));
+ // Keep the inline disclosure usable without JavaScript or native modal support.
+ const reviewDialog=$('#review-dialog');
+ if(reviewDialog?.showModal){
+  const close=reviewDialog.querySelector('.review-dialog-close');
+  const text=reviewDialog.querySelector('.review-dialog-text');
+  let opener;
+  document.querySelectorAll('#reviews details.review-more').forEach(details=>{
+   const card=details.closest('.review-card');
+   const trigger=document.createElement('button');
+   trigger.type='button';
+   trigger.className='review-more';
+   trigger.textContent=details.querySelector('summary span').textContent;
+   trigger.setAttribute('aria-haspopup','dialog');
+   trigger.setAttribute('aria-controls',reviewDialog.id);
+   trigger.addEventListener('click',()=>{
+    const byline=card.querySelector('.review-byline').cloneNode(true);
+    reviewDialog.querySelector('.review-byline').replaceWith(byline);
+    text.replaceChildren(card.querySelector('p').cloneNode(true),details.querySelector('p').cloneNode(true));
+    opener=trigger;
+    modalTriggerScrollY=null;
+    openDialogAtCurrentScroll(reviewDialog,close);
+    text.scrollTop=0;
+   });
+   details.replaceWith(trigger);
+  });
+  close.addEventListener('click',()=>reviewDialog.close());
+  reviewDialog.addEventListener('click',event=>{if(event.target===reviewDialog)reviewDialog.close();});
+  reviewDialog.addEventListener('close',()=>{
+   if(reviewDialog.open)return;
+   opener?.focus({preventScroll:true});
+   opener=null;
+  });
+ }
  const retentionController=mountRetentionPopup({dialog:$('#retention-modal'),initialSubmitted:formGoalState.sent.size>0,track,openDialog:(dialog,focusTarget)=>{modalTriggerScrollY=null;openDialogAtCurrentScroll(dialog,focusTarget);}});
  document.querySelectorAll('[data-mobile-src]').forEach(video=>mountResponsiveVideo(video));
  const lazyVideos=[...document.querySelectorAll('[data-lazy-video]')];

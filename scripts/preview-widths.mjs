@@ -64,7 +64,7 @@ function verify(servicePaths){
      }
      const mini=find('#ab-mini-form');
      test(mini?.elements.namedItem('phone')&&mini.elements.namedItem('variant')?.value==='mini-estimate'&&!mini.elements.namedItem('name'),'mini quiz requires phone only');
-     test(!find('#ab-mini-form a[href^="mailto:"],#retention-modal a[href^="mailto:"],.final-lead-form a[href^="mailto:"],.final-lead-form .contact-note'),'no duplicate form contacts');
+     test(!find('#ab-contact-form a[href^="mailto:"],#ab-mini-form a[href^="mailto:"],#retention-modal a[href^="mailto:"],.final-lead-form a[href^="mailto:"],.final-lead-form .contact-note'),'no duplicate form contacts');
      test(find('.contact-location-detail a[href^="tel:"] + .contact-email')&&find('.final-links .final-email'),'contact links outside the forms');
      test(find('header .header-phone-icon')&&find('header .header-hours')&&!find('header a[href^="mailto:"]'),'phone hours in header');
      const mobile=frame.width<=900;
@@ -81,6 +81,19 @@ function verify(servicePaths){
      test(reviews.every(card=>card.offsetWidth>0&&card.scrollWidth<=card.clientWidth+1&&card.scrollHeight<=card.clientHeight+1),'reviews fit');
      const columns=frame.width<=640?1:frame.width<=1000?2:3;
      test(reviews.filter(card=>card.offsetTop===reviews[0].offsetTop).length===columns,'responsive review columns');
+     const reviewDialog=find('#review-dialog'),openReview=find('.review-card button.review-more');
+     const card=openReview.closest('.review-card'),height=card.offsetHeight;
+     openReview.click();
+     test(reviewDialog.matches(':modal')&&card.offsetHeight===height,'review opens without expanding the grid');
+     const reviewBox=reviewDialog.getBoundingClientRect();
+     const centerX=reviewBox.left+reviewBox.right;
+     test(Math.min(Math.abs(centerX-w.innerWidth),Math.abs(centerX-d.documentElement.clientWidth))<=2&&Math.abs(reviewBox.top+reviewBox.bottom-w.innerHeight)<=2,'centered review');
+     const paragraphs=reviewDialog.querySelectorAll('p');
+     test(reviewDialog.querySelector('.review-author').textContent===card.querySelector('.review-author').textContent,'selected review author');
+     test(paragraphs[0].textContent===card.querySelector('p').textContent&&paragraphs[1].textContent.trim(),'complete review');
+     test(reviewDialog.scrollWidth<=reviewDialog.clientWidth+1,'review dialog fits');
+     reviewDialog.querySelector('.review-dialog-close').click();
+     test(!reviewDialog.open,'close review');
      const moreReviews=[...d.querySelectorAll('#reviews .review-links a')];
      test(moreReviews.length===2&&moreReviews.every(a=>a.offsetWidth>0&&a.target==='_blank'&&a.getBoundingClientRect().top>=reviews.at(-1).getBoundingClientRect().bottom),'review links below grid');
      test(moreReviews[0].href==='https://yandex.ru/maps/org/99931581991/reviews/'&&moreReviews[1].href.startsWith('https://www.avito.ru/brands/i204694333/all'),'review destinations');
