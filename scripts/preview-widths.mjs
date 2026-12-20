@@ -242,6 +242,18 @@ function verify(servicePaths){
      test(gallery.open&&gallery.scrollWidth<=gallery.clientWidth+1&&find('#ab-gallery-name').textContent===album.querySelector('h3').textContent.trim(),'project gallery layout and title');
      const cover=photo().src;
      test(w.getComputedStyle(photo()).objectFit==='contain','full photo in gallery');
+     const toggle=find('.ab-grid-toggle'),rail=find('.ab-gallery-thumbs'),stage=find('.ab-gallery-image');
+     test(rail.hidden&&!rail.childElementCount,'thumbnail panel starts closed');
+     toggle.click();
+     const side=w.matchMedia('(min-width:761px)').matches;
+     const strip=rail.getBoundingClientRect(),area=stage.getBoundingClientRect();
+     test(toggle.getAttribute('aria-expanded')==='true'&&rail.children.length>1&&rail.firstElementChild.matches('[aria-current=true]'),'gallery thumbnails open');
+     test(side?Math.abs(strip.left-area.right)<1&&strip.width===212:Math.abs(strip.top-area.bottom)<1&&strip.height<100,'gallery panel beside or below the photo');
+     rail.children[1].click();
+     test(photo().src!==cover&&rail.children[1].matches('[aria-current=true]'),'select gallery thumbnail');
+     rail.firstElementChild.click();
+     toggle.click();
+     test(rail.hidden&&photo().src===cover&&gallery.scrollWidth<=gallery.clientWidth+1,'close thumbnails without changing photo');
      find('.ab-gallery-nav button:last-child').click();
      test(photo().src!==cover,'next project photo');
      gallery.dispatchEvent(new w.KeyboardEvent('keydown',{key:'ArrowLeft',bubbles:true,cancelable:true}));
