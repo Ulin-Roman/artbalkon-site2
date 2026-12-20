@@ -58,18 +58,12 @@ body.turnkey-page .site-header .header-contact .phone{font-weight:750;color:var(
  .turnkey-page .site-header .header-cta{display:none}
 }
 @media(max-width:900px){
- .turnkey-page .site-header .desktop-nav,.turnkey-page .site-header .header-cta{display:none}
+ .turnkey-page .site-header .desktop-nav,.turnkey-page .site-header .header-cta,.turnkey-page .site-header .header-messengers{display:none}
  .turnkey-page .site-header .menu-toggle{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;padding:0;flex:0 0 40px;width:40px;height:40px}
  .turnkey-page .site-header .header-inner{min-height:66px;padding:8px 0;gap:12px}
  .turnkey-page .site-header .brand{width:110px;flex:0 0 110px}
  .turnkey-page .header-hours{font-size:clamp(10px,2.7vw,11px)}
-}
-@media(max-width:420px){
- .turnkey-page .site-header .header-contact{--messenger-size:26px;gap:8px}
- .turnkey-page .site-header .header-messengers{gap:5px}
-}
-@media(max-width:374px){
- .turnkey-page .site-header .header-messengers{display:none}
+ .turnkey-page .contact-map iframe{position:absolute;inset:0;min-height:0;filter:none}
 }
 .ab-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.92fr);grid-template-rows:auto auto;column-gap:clamp(24px,4vw,58px);padding:clamp(52px,4vw,54px) 0 clamp(34px,4vw,54px);align-items:end}
 body.turnkey-page .ab-wrap.ab-hero{width:100%;padding-inline:calc((100% - var(--ab-width)) / 2);background:white}
@@ -99,17 +93,20 @@ body.turnkey-page .ab-wrap.ab-hero{width:100%;padding-inline:calc((100% - var(--
 .ab-request .ab-gift .gift-badge{max-width:100%;min-height:46px;padding:8px var(--ab-gift-size) 8px 16px}
 .ab-request .ab-gift .gift-badge>.gift-badge-icon{width:var(--ab-gift-size);height:var(--ab-gift-size);right:0}
 .ab-request>.ab-sheet{padding-top:calc(var(--ab-gift-size) / 2 + 2px);scroll-margin-top:calc(var(--ab-gift-size) / 2)}
-.ab-sheet{
- position:relative;isolation:isolate;border-radius:32px;border:1px solid #fff;
- padding:0 clamp(24px,2.6vw,36px) 22px;margin:0;
+.ab-sheet,.ab-mini-head{
+ position:relative;isolation:isolate;
  background:
   radial-gradient(ellipse at 98% 4%,#94e4dfb8,transparent 44%),
   radial-gradient(ellipse at 1% 73%,#9eeeed99,transparent 44%),
   radial-gradient(ellipse at 81% 98%,#aedbe98f,transparent 51%),
   linear-gradient(132deg,#f4fffeef 2%,#d1f2f0de 47%,#f6fffde0 79%);
+}
+.ab-sheet{
+ border-radius:32px;border:1px solid #fff;
+ padding:0 clamp(24px,2.6vw,36px) 22px;margin:0;
  box-shadow:inset 0 0 0 1px #ffffff94,inset 0 3px 4px #fff9,inset 0 -3px 8px #fff8,0 0 0 1px #427f8324,0 4px 12px #245e650a,0 20px 46px -14px #00666e33
 }
-.ab-sheet::before{
+.ab-sheet::before,.ab-mini-head::before{
  content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;
  background:linear-gradient(140deg,transparent 5%,#fff5 32%,#ffffff78 39%,#ffffff0d 40%,transparent 57%,#ffffff38 86%);
  -webkit-backdrop-filter:blur(16px) saturate(115%);backdrop-filter:blur(16px) saturate(115%)
@@ -202,6 +199,10 @@ body.turnkey-page .ab-wrap.ab-hero{width:100%;padding-inline:calc((100% - var(--
 .ab-intro{font-size:clamp(17px,1.53vw,21px);line-height:1.5;color:var(--ab-muted);margin:16px 0 0}
 .ab-works{padding:var(--ab-section-space) 0;border-top:1px solid var(--ab-line)}
 .turnkey-page .finishing-calculator,.turnkey-page .reviews-live-section,.turnkey-page .process-video-section>.container,.turnkey-page .service-page-faq,.turnkey-page #contacts,.turnkey-page #callback{width:var(--ab-width)}
+.turnkey-page a.contact-map-label{pointer-events:auto}
+.turnkey-page a.contact-map-label strong{display:flex;align-items:center;gap:6px}
+.turnkey-page a.contact-map-label .button-arrow{margin:0;width:14px;height:14px;color:inherit;transform:rotate(-45deg)}
+.turnkey-page a.contact-map-label:is(:hover,:focus-visible) strong{text-decoration:underline}
 .final-links .final-email{display:block;width:fit-content;max-width:100%;margin:4px 0 12px;color:#fff;font-size:clamp(16px,1.5vw,19px);font-weight:600;line-height:1.5;overflow-wrap:anywhere}
 .final-links .final-email:is(:hover,:focus-visible){color:#9df2eb;text-decoration:underline;text-underline-offset:4px}
 .turnkey-page .section-heading h2,.turnkey-page .service-page-faq h2{color:var(--ab-ink);font-size:clamp(28px,3.1vw,43px);font-weight:750}
@@ -292,10 +293,11 @@ body.turnkey-page:has(.ab-mini:not([hidden])) .scroll-top{right:24px;bottom:calc
  overflow:hidden;flex-direction:column;line-height:1.4
 }
 #ab-mini-panel[open]{display:flex;z-index:101}
-.ab-mini-head{display:flex;align-items:center;gap:10px;flex:none;padding:13px 15px 13px 20px;background:linear-gradient(112deg,#00898e,#00676c);color:white;font-size:18px}
+.ab-mini-head{display:flex;align-items:center;gap:10px;flex:none;padding:13px 15px 13px 20px;color:var(--ab-ink);font-size:18px}
+.ab-mini-head>svg{color:var(--ab-teal)}
 .ab-mini-head strong{font-weight:700;letter-spacing:-.022em}
-.ab-mini-head .ab-mini-close{display:grid;place-items:center;margin-left:auto;border:0;padding:0;width:38px;height:38px;background:#ffffff24;border-radius:12px;color:white}
-.ab-mini-head .ab-mini-close:focus-visible{outline-color:white}
+.ab-mini-head .ab-mini-close{display:grid;place-items:center;margin-left:auto;border:0;padding:0;width:38px;height:38px;background:#ffffff9c;border-radius:12px;color:var(--ab-ink)}
+.ab-mini-head .ab-mini-close:focus-visible{outline:2px solid var(--ab-dark);outline-offset:2px}
 .ab-mini-body{overflow-y:auto;overscroll-behavior:contain;padding:22px 20px 20px;min-height:0}
 .ab-mini .ab-mini-step h3{margin:0 0 16px;font-size:21px;font-weight:700;letter-spacing:-.025em;line-height:1.29;color:var(--ab-ink);text-align:left;outline:none}
 .ab-mini-choices{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
@@ -324,7 +326,7 @@ body.turnkey-page:has(.ab-mini:not([hidden])) .scroll-top{right:24px;bottom:calc
 @media(hover:hover){
  .ab-mini .ab-mini-launch:hover{transform:translateY(-2px);box-shadow:0 12px 40px #0633392b;border-color:#96d6d4}
  .ab-mini-choices button:hover{border-color:#8ed3cd;background-color:#eaf8f6}
- .ab-mini-head .ab-mini-close:hover{background:#ffffff38}
+ .ab-mini-head .ab-mini-close:hover{background:white;color:var(--ab-dark)}
 }
 .ab-mini .ab-mini-launch:active,.ab-mini-choices button:active{transform:translateY(0) scale(.985)}
 @media(max-width:840px){
