@@ -1,4 +1,4 @@
-import {previewHero,previewServices,previewSteps,previewNav} from './preview-home.mjs';
+import {previewHero,previewNav} from './preview-home.mjs';
 import {retentionPopupStyles} from './retention-popup-styles.mjs';
 import {newGlazingNavigation,newFinishingNavigation,showHeroPrices} from './landing-pages.mjs';
 import {finishingCalculator} from './finishing-calculator.mjs';
@@ -436,12 +436,11 @@ export function previewHome(){
   .replace('Отправить заявку','Записаться на замер');
  return [
   previewLeadSection(),
-  previewServices(glazingChoiceSection()),
   calculator,
   reviewsSection().replace('Что говорят наши клиенты','Что говорят заказчики о нашей работе'),
   processVideoSection().replace('Видео: процесс работы<br><span>До и после</span>','Как проходит монтаж и что получается в итоге'),
-  previewSteps(),
-  serviceFaqSection(service),
+  // Legacy bundled-service URLs point to the existing turnkey scope question.
+  serviceFaqSection(service).replace('<details>','<details id="complex-options">'),
   measurement
  ].join('\n');
 }

@@ -58,7 +58,6 @@ export function previewNav(path='/'){
      ['Объединение с комнатой','obedinenie-balkona-s-komnatoj'],
      ['Остекление коттеджей','osteklenie-kottedzhej']
    ],path)}
-   <a class="nav-section-link" href="${path==='/'?'':'/'}#services">Все услуги на главной ↓</a>
   </div>
  </div></div>
 </details>`;
@@ -174,39 +173,6 @@ export function previewHero({consent,ratings,uiIcon,gift,esc,projectDisplayTitle
    ${quickForm({consent,uiIcon,gift,service,esc})}
    ${ratings}
  </section>${miniEstimate(consent,uiIcon,service)}${service?'':renderPortfolio(esc,projectDisplayTitle)}`;
-}
-const tasks=[
- ['Остекление','osteklenie-balkonov','Подберём профиль и окна под ваши задачи.','M4 3h16v18H4zM12 3v18M4 9h16M9 13v3M15 13v3'],
- ['Утепление','uteplenie-balkonov','Утеплим стены, пол и потолок лоджии.','M3 8l9-5 9 5-9 5zM3 12l9 5 9-5M3 16l9 5 9-5'],
- ['Отделка','otdelka-balkonov','Подберём материалы, цвет и освещение.','M4 4h14v6H4zM18 7h3v6H11v3M9 16h4v6H9z'],
- ['Под ключ','osteklenie-i-otdelka-balkonov','Соберём остекление и отделку в одну смету.','M3 11l9-8 9 8M6 9v12h12V9M10 21v-7h4v7']
-];
-export function previewServices(glazing){
- return `<section class="ab-services" id="services" aria-labelledby="ab-services-heading"><div class="ab-wrap">
-   <h2 class="ab-title" id="ab-services-heading">Что вы хотите сделать на балконе?</h2>
-   <div class="ab-tasks">${tasks.map(([label,slug,copy,path])=>`<a href="/${slug}/">
-    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>
-    <h3>${label} <span aria-hidden="true">→</span></h3><p>${copy}</p></a>`).join('')}</div>
-   <div class="ab-related">${serviceLinks(glazingTypes.slice(0,2))}<a href="/obedinenie-balkona-s-komnatoj/">Объединение с комнатой</a><a href="/osteklenie-kottedzhej/">Остекление коттеджей</a></div>
-  </div>
-  <details class="ab-details"><summary>Сравнить тёплое и холодное остекление</summary>
-   ${glazing}
-   <section id="complex-options" class="ab-wrap"><h3>Что ещё можно включить в проект под ключ</h3>
-   <p>Установим крышу над балконом, спланируем шкафы и столешницы, проложим проводку под светильники и розетки. Эти работы выполняем в составе комплексного заказа.</p></section>
-  </details>
- </section>`;
-}
-const stages=[
- ['Бесплатный замер','Договоримся об удобном времени. На месте проверим размеры и состояние балкона.'],
- ['Смета и договор','Согласуем материалы и перечень работ. Зафиксируем итоговую стоимость в договоре.'],
- ['Монтаж и приёмка','Установим окна, выполним согласованные работы и вместе с вами проверим результат.']
-];
-export function previewSteps(){
- return `<section id="about" class="ab-wrap ab-steps">
-  <h2 class="ab-title">Как мы работаем</h2>
-  <ol>${stages.map(([title,text])=>`<li><h3>${title}</h3><p>${text}</p></li>`).join('')}</ol>
- </section>
- <section class="ab-wrap ab-clean" id="waste-removal"><h3>После работ вывозим мусор</h3><p>Заранее согласуем вывоз старых рам и строительного мусора.</p></section>`;
 }
 
 // A projecting balcony and a recessed loggia, with no extra image downloads.

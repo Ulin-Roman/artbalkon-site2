@@ -129,13 +129,11 @@ if(options&&contact){
   }
  });
  const expandTarget=()=>{
-  if(['#complex-options','#cold-warm-balcony'].includes(location.hash)){
-    const section=document.querySelector(location.hash);
-    const details=section?.closest('details');
-    if(!details)return;
-    details.open=true;
-    section.scrollIntoView({block:'start'});
-  }
+  if(location.hash!=='#complex-options')return;
+  const question=document.querySelector('details#complex-options');
+  if(!question)return;
+  question.open=true;
+  question.scrollIntoView({block:'start'});
  };
  const up=document.querySelector('#scroll-top');
  if(up&&typeof IntersectionObserver!=='undefined'){
@@ -147,7 +145,7 @@ if(options&&contact){
      }
      up.classList.toggle('ab-near-action',visible.size>0);
    });
-   for(const action of document.querySelectorAll('.ab-request,.ab-album,.ab-tasks'))observer.observe(action);
+   for(const action of document.querySelectorAll('.ab-request,.ab-album'))observer.observe(action);
  }
  addEventListener('hashchange',expandTarget);
  addEventListener('pageshow',()=>{summarize();expandTarget()});

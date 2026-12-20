@@ -512,9 +512,11 @@ for(const file of pages){
  if(isContentPage)contentFiles.add(file);
  const expectedRobots=staticOnly||isRedirect||isUtilityPage?'noindex,follow':'index,follow,max-image-preview:large';
  assert.ok(html.includes('<meta name="robots" content="'+expectedRobots+'">'),file+': wrong robots directive for this build and page type');
- assert.equal((html.match(/\bid="about"/g)||[]).length,isContentPage?1:0,file+': every content page must contain About once');
- assert.equal((html.match(/\bid="waste-removal"/g)||[]).length,isContentPage?1:0,file+': every content page must contain waste removal once');
- if(isContentPage)assert.match(html,/<section\b[^>]*id="about"[^>]*>[\s\S]*?<\/section>\s*<section\b[^>]*id="waste-removal"/,file+': waste removal must immediately follow About');
+ const isServicePage=isContentPage&&localPath!=='index.html';
+ assert.equal((html.match(/\bid="about"/g)||[]).length,isServicePage?1:0,file+': About belongs on service pages only');
+ assert.equal((html.match(/\bid="waste-removal"/g)||[]).length,isServicePage?1:0,file+': waste removal belongs on service pages only');
+ if(isServicePage)assert.match(html,/<section\b[^>]*id="about"[^>]*>[\s\S]*?<\/section>\s*<section\b[^>]*id="waste-removal"/,file+': waste removal must immediately follow About');
+ assert.doesNotMatch(html,/href="[^"]*#services"|id="cold-warm-balcony"/,file+': no removed comparison or service section links');
  assert.ok(!/визуализац/i.test(html),file+' must use neutral customer-facing copy, including metadata and image descriptions');
  const canonical=html.match(/<link rel="canonical" href="([^"]+)"/)?.[1],title=html.match(/<title>([^<]+)<\/title>/)?.[1];
  assert.match(html,/<html lang="ru"/,'Page language must be Russian: '+file);
@@ -787,7 +789,7 @@ for(const source of ['calculator-scene.mjs','calculator-scene-loader.mjs'])await
 const builtApp=await readFile(join(root,'app.js'),'utf8');
 assert.match(builtApp,/calculator-scene\.js\?v=[a-f0-9]{12}/,'Lazy calculator module must have a cache version');
 const home=await readFile(join(root,'index.html'),'utf8');
-const orderedAnchors=['ab-quick','before-after','services','finishing-calculator','reviews','video-process','about','callback','contacts'];
+const orderedAnchors=['ab-quick','before-after','finishing-calculator','reviews','video-process','complex-options','callback','contacts'];
 let lastAnchor=-1;
 for(const anchor of orderedAnchors){
  const start=home.indexOf('id="'+anchor+'"');
@@ -817,12 +819,8 @@ for(const video of builtProcessVideos){assert.doesNotMatch(video,/\sposter=/,'Pr
 const processFallbacks=[...home.matchAll(/<noscript><picture><source\b[^>]*><img\b[^>]*\bclass="process-video-fallback"[^>]*><\/picture><\/noscript>/g)].map(match=>match[0]);
 assert.equal(processFallbacks.length,2,'Both process videos must retain a static preview without JavaScript');
 for(const fallback of processFallbacks){assert.match(fallback,/media="\(max-width:640px\)"/);assert.match(fallback,/srcset="[^"]+-portrait-v1\.webp"/);assert.match(fallback,/loading="lazy"/);assert.match(fallback,/\salt="[^"]+"/);}
-const builtGlazingChoice=assertGlazingChoice(home,'Built home');
-assert.equal([...builtGlazingChoice.matchAll(/sizes="\(max-width:760px\) calc\(100vw - 58px\)/g)].length,2,'Both balcony photos follow the single-column breakpoint');
-const balconyStyles=await readFile(join(root,'styles.css'),'utf8');
-for(const selector of ['.glazing-choice-card--warm .glazing-choice-body','.glazing-choice-card--warm h3','.glazing-choice-card--warm .glazing-choice-icon'])assert.ok(balconyStyles.includes(selector),'Warm balcony accents must survive CSS optimization: '+selector);
-for(const photo of builtGlazingChoice.matchAll(/<img\b[^>]*>/g))assert.ok(/\bsrcset="[^"]+"/.test(photo[0])&&/\bsizes="[^"]+"/.test(photo[0]),'Built comparison photos must use responsive sources');
-for(const page of pages.filter(page=>page!==join(root,'index.html')))assert.ok(!(await readFile(page,'utf8')).includes('id="cold-warm-balcony"'),'Published comparison belongs only on the home page: '+page);
+assert.doesNotMatch(home,/id="services"|ab-(?:services|tasks|steps|clean)\b|Что вы хотите сделать на балконе|Как мы работаем|После работ вывозим мусор/,'Removed homepage sections must stay absent');
+assert.match(home,/<details id="complex-options"><summary>Что входит в обустройство балкона под ключ[?]/,'Legacy bundled-service redirects must land on the turnkey FAQ');
 if(base!=='/'){assert.ok(home.includes(`href="${base}styles.css`));assert.ok(home.includes(`src="${base}app.js`));assert.ok(home.includes(`srcset="${base}assets/`));assert.ok(home.includes(`data-src="${base}assets/`));assert.ok(home.includes(`data-poster="${base}assets/video/process-poster.webp"`));assert.ok(home.includes(`data-poster="${base}assets/video/result-poster.webp"`));assert.ok(home.includes(`href="${base}osteklenie-balkonov/"`));assert.ok(home.includes(`<link rel="canonical" href="https://ulin-roman.github.io${base}"`));const css=await readFile(join(root,'styles.css'),'utf8');assert.ok(css.includes(`${base}assets/fonts/manrope-variable-cyrillic.woff2`));assert.ok(!css.includes("url('/assets/"));assert.ok(!home.includes('srcset="/assets/'));assert.ok(!home.includes('data-src="/assets/'));assert.ok(!home.includes('poster="/assets/'));}
 const total=await Promise.all(files.filter(f=>f.endsWith('.webp')).map(f=>stat(f).then(s=>s.size)));
 console.log(`PASS: ${pages.length} pages, ${refs} local references, unique metadata, JSON-LD, image alt, no orphan assets, JS syntax. WebP total: ${Math.round(total.reduce((a,b)=>a+b,0)/1024)} KB.`);
