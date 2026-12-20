@@ -73,7 +73,10 @@ import {mountPhoneMask,phoneIsValid} from './phone-mask.mjs';
  function appendContactEmail(container,form){
   if(form.matches('#ab-contact-form,#ab-mini-form,.final-lead-form,[data-lead-form="callback-popup"]'))return;
   const email=$('footer a.contact-email[href^="mailto:"]');
-  if(email)container.append(email.cloneNode(true));
+  if(!email)return;
+  const link=email.cloneNode(false);
+  link.textContent=email.textContent;
+  container.append(link);
  }
  let config={},configRequest=null,configLoaded=false;
  function loadConfig(){
@@ -270,6 +273,31 @@ import {mountPhoneMask,phoneIsValid} from './phone-mask.mjs';
   });
   reviewDialog.querySelector('.review-dialog-prev').addEventListener('click',()=>showReview(current-1));
   reviewDialog.querySelector('.review-dialog-next').addEventListener('click',()=>showReview(current+1));
+  // Leave vertical scrolling, text selection and pinch zoom to the browser.
+  let swipeStart=null;
+  const cancelSwipe=()=>{swipeStart=null;};
+  reviewDialog.addEventListener('touchstart',event=>{
+   swipeStart=event.touches.length===1&&event.target.closest('.review-dialog-panel')&&!event.target.closest('button')
+    ? event.touches[0] : null;
+  },{passive:true});
+  reviewDialog.addEventListener('touchmove',event=>{
+   if(!swipeStart)return;
+   if(event.touches.length!==1)return cancelSwipe();
+   const dx=event.touches[0].clientX-swipeStart.clientX;
+   const dy=event.touches[0].clientY-swipeStart.clientY;
+   if(Math.abs(dy)>Math.max(10,Math.abs(dx)))cancelSwipe();
+  },{passive:true});
+  reviewDialog.addEventListener('touchcancel',cancelSwipe,{passive:true});
+  reviewDialog.addEventListener('touchend',event=>{
+   const start=swipeStart,end=event.changedTouches[0];
+   cancelSwipe();
+   if(!start||event.touches.length||end.identifier!==start.identifier||!reviewDialog.open)return;
+   const dx=end.clientX-start.clientX,dy=end.clientY-start.clientY;
+   if(Math.abs(dx)<=Math.max(40,1.5*Math.abs(dy)))return;
+   const selection=window.getSelection();
+   if(selection&&!selection.isCollapsed&&reviewDialog.contains(selection.anchorNode))return;
+   showReview(current+(dx<0?1:-1));
+  },{passive:true});
   reviewDialog.addEventListener('keydown',event=>{
    if(event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
    if(event.key!=='ArrowLeft'&&event.key!=='ArrowRight')return;
@@ -280,6 +308,7 @@ import {mountPhoneMask,phoneIsValid} from './phone-mask.mjs';
   reviewDialog.addEventListener('click',event=>{if(event.target===reviewDialog)reviewDialog.close();});
   reviewDialog.addEventListener('close',()=>{
    if(reviewDialog.open)return;
+   cancelSwipe();
    opener?.focus({preventScroll:true});
    opener=null;
   });
