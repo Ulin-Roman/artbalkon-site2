@@ -85,9 +85,15 @@ function verify(servicePaths){
      const card=openReview.closest('.review-card'),height=card.offsetHeight;
      openReview.click();
      test(reviewDialog.matches(':modal')&&card.offsetHeight===height,'review opens without expanding the grid');
-     const reviewBox=reviewDialog.getBoundingClientRect();
-     const centerX=reviewBox.left+reviewBox.right;
-     test(Math.min(Math.abs(centerX-w.innerWidth),Math.abs(centerX-d.documentElement.clientWidth))<=2&&Math.abs(reviewBox.top+reviewBox.bottom-w.innerHeight)<=2,'centered review');
+     // Measure the actual fixed-position viewport, excluding reserved scrollbar space.
+     const probe=d.createElement('div');
+     probe.style.cssText='position:fixed;inset:0;visibility:hidden;pointer-events:none';
+     d.body.append(probe);
+     const viewport=probe.getBoundingClientRect(),reviewBox=reviewDialog.getBoundingClientRect();
+     probe.remove();
+     const dx=reviewBox.left+reviewBox.width/2-(viewport.left+viewport.width/2);
+     const dy=reviewBox.top+reviewBox.height/2-(viewport.top+viewport.height/2);
+     test(Math.abs(dx)<=1&&Math.abs(dy)<=1,'centered review '+JSON.stringify({dx,dy,viewport,reviewBox,innerWidth:w.innerWidth,innerHeight:w.innerHeight}));
      const paragraphs=reviewDialog.querySelectorAll('p');
      test(reviewDialog.querySelector('.review-author').textContent===card.querySelector('.review-author').textContent,'selected review author');
      test(paragraphs[0].textContent===card.querySelector('p').textContent&&paragraphs[1].textContent.trim(),'complete review');
