@@ -466,8 +466,7 @@ export function previewHome(){
  const service=serviceForPath('/');
  const calculator=finishingCalculator(emailLink)
   .replace('CALCULATOR_CONTACT_FIELDS',contactFields('finishing-calc-consent'))
-  .replace('<span>Калькулятор:</span> рассчитайте стоимость балкона онлайн','Сколько будет стоить ваш вариант?')
-  .replace('Сделайте расчёт и получите подарок <span aria-hidden="true">🎁</span>','Размеры балкона');
+  .replace('<span>Калькулятор:</span> рассчитайте стоимость балкона онлайн','Сколько будет стоить ваш вариант?');
  const measurement=contact(service)
   .replace('Оставьте заявку<br> на замер','Запишитесь на бесплатный замер')
   .replace('Оставьте контакты — перезвоним и договоримся об удобном времени замера.','Оставьте номер телефона. Согласуем день и время выезда замерщика.')
