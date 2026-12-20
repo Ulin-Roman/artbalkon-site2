@@ -2,6 +2,7 @@ import {build as bundleScript} from 'esbuild';
 import {mkdir,readFile,writeFile,cp,rm,readdir} from 'node:fs/promises';
 import {resolve,relative,join,sep} from 'node:path';
 import {createHash} from 'node:crypto';
+import {execFileSync,spawnSync} from 'node:child_process';
 import {optimizeCss,imageSource} from './optimize.mjs';
 import {renderDirectFeed} from './direct-feed.mjs';
 import {deduplicatePublishedAssets} from './deduplicate-assets.mjs';
@@ -20,11 +21,38 @@ const fingerprint=text=>createHash('sha256').update(text).digest('hex').slice(0,
 // Use the prepared full-size WebP in comparisons as well as thumbnails.
 const comparisonAsset=src=>responsiveImages[src.startsWith('/')?src:'/'+src]?.src.slice(1)||src;
 const preciselySizedDesktopHeroPaths=new Set(['/','/uteplenie-balkonov/','/otdelka-balkonov/','/holodnoe-osteklenie/']);
+// Create only the missing preview size for owner JPEGs. Full-size files stay
+// untouched for the gallery. A local build without an encoder still uses JPEG.
+const projectThumbs=new Map();
+function prepareProjectThumbs(html){
+ const inputs=new Set(Array.from(html.matchAll(/<img src="(\/assets\/owner-projects\/tg-[a-z0-9-]+\.jpg)"/g),m=>m[1]));
+ const encoder=['magick','convert','cwebp'].find(cmd=>{
+   const result=spawnSync(cmd,['-version'],{encoding:'utf8'});
+   return result.status===0&&(cmd==='cwebp'||result.stdout.includes('ImageMagick'));
+ });
+ if(!encoder){console.warn('No WebP encoder available, keeping original project photos.');return;}
+ for(const source of inputs){
+   const thumb=source.replace(/\.jpg$/,'-320.webp');
+   const input='dist'+source,output='dist'+thumb;
+   const args=encoder==='cwebp'
+     ?['-quiet','-q','82','-resize','320','0',input,'-o',output]
+     :[input,'-auto-orient','-strip','-resize','320x','-quality','82',output];
+   execFileSync(encoder,args,{timeout:15000});
+   projectThumbs.set(source,thumb);
+ }
+ console.log('Portfolio previews: '+projectThumbs.size+' WebP thumbnails built with '+encoder);
+}
 const optimizeHtml=(html,pagePath)=>html.replace(/https:\/\/[^"\s<>]+\/assets\/[^"\s<>]+/g,url=>{
  const asset='/assets/'+url.split('/assets/')[1],entry=responsiveImages[asset];
  return entry?url.replace(asset,entry.src):url;
 }).replace(/href="(\/assets\/certificates\/[^"<>]+)"/g,(_,src)=>'href="'+(responsiveImages[src]?.src||src)+'"').replace(/(data-(?:before|after)=")([^"]+)(")/g,(_,prefix,src,suffix)=>prefix+comparisonAsset(src)+suffix).replace(/<img\b[^>]*>/g,tag=>{
- const src=imageSource(tag),entry=responsiveImages[src];if(!entry)return tag;
+ const src=imageSource(tag),entry=responsiveImages[src];
+ const thumb=projectThumbs.get(src);
+ if(thumb&&!tag.includes('srcset=')){
+   const width=Number(tag.match(/\bwidth="(\d+)"/)?.[1]);
+   if(width>320)return tag.replace('>',' srcset="'+thumb+' 320w, '+src+' '+width+'w" sizes="(max-width:767px) 92vw, (max-width:1513px) 46vw, 652px">');
+ }
+ if(!entry)return tag;
  // Account for cover cropping in the quiz photo as well as the width of its column.
  if(tag.includes('data-estimate-image')){
   const largest=entry.variants?.reduce((a,v)=>v.width>(a?.width||0)?v:a,null);
@@ -176,7 +204,9 @@ async function redirect(path,target,label){
  await writeFile(dir+'index.html',html);
  permanentRedirects.push({path,target});
 }
-await page('/',previewHome(),{description:serviceSeo['balkon-pod-klyuch'].metaDescription,image:imageAsset('owner-projects/balcony-office-after.webp')});
+const home=previewHome();
+prepareProjectThumbs(home);
+await page('/',home,{description:serviceSeo['balkon-pod-klyuch'].metaDescription,image:imageAsset('owner-projects/balcony-office-after.webp')});
 const bundledServiceSlugs=new Set(['balkon-pod-klyuch','krysha-nad-balkonom','mebel-dlya-balkona','elektrika-na-balkone']);
 // These pages offer an individual quote while their starting prices are hidden.
 const quoteOnlySlugs=new Set(['osteklenie-balkonov','uteplenie-balkonov','holodnoe-osteklenie','teploe-osteklenie','panoramnoe-osteklenie']);
