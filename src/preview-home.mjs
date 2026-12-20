@@ -177,9 +177,12 @@ export function previewHero({consent,ratings,uiIcon,gift,esc,projectDisplayTitle
  </section>${miniEstimate(consent,uiIcon,service)}${service?'':renderPortfolio(esc,projectDisplayTitle)}${gallery}`;
 }
 
+// Фрагменты фото с Wikimedia Commons, CC0 1.0.
+// Retired electrician — https://commons.wikimedia.org/wiki/File:Moscow,_Novokuznetskaya_18c1,_July_2026_01.jpg
+// Мухин Павел — https://commons.wikimedia.org/wiki/File:Фасад_здания_II-49.JPG
 function objectPhoto(label){
- if(label==='Балкон')return '<img src="/assets/owner-projects/tg-corner-1.jpg" width="960" height="1280" alt="Угловой балкон с панорамными окнами" aria-hidden="true" loading="lazy" decoding="async">';
- if(label==='Лоджия')return '<img src="/assets/owner-projects/tg-desk-1.jpg" width="1035" height="1280" alt="Лоджия с рабочим столом у окна" aria-hidden="true" loading="lazy" decoding="async">';
+ if(label==='Балкон')return '<img src="/assets/quiz-balcony-1511.webp" width="466" height="296" alt="Балкон выступает за фасад дома" aria-hidden="true" loading="lazy" decoding="async">';
+ if(label==='Лоджия')return '<img src="/assets/quiz-loggia-ii49.webp" width="352" height="224" alt="Лоджия между боковыми стенами дома" aria-hidden="true" loading="lazy" decoding="async">';
  return '';
 }
 

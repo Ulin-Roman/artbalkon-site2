@@ -411,41 +411,33 @@ html{scroll-padding-top:84px}
 
 /* Glazing cards: photographic examples */
 
-/* Yandex and Avito reviews */
-.reviews-widget-layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:stretch}
-@media(min-width:641px){.reviews-live-section .section-heading h2{white-space:nowrap}}
-.yandex-reviews-widget{min-width:0;overflow:hidden;border:1px solid var(--line);border-radius:18px;background:#fff;box-shadow:var(--shadow-panel)}
-.yandex-reviews-widget iframe{display:block;width:100%;height:620px;border:0;background:#fff}
-.avito-reviews-widget{display:flex;min-width:0;height:620px;flex-direction:column;padding:30px;border:1px solid var(--line);border-radius:18px;background:#fff;box-shadow:var(--shadow-panel)}
-@media(min-width:1001px){.avito-reviews-widget{padding-top:19px}}
-.avito-reviews-head{display:flex;justify-content:space-between;gap:24px;padding-bottom:22px;border-bottom:1px solid var(--line)}
-.avito-label{display:inline-flex;flex:0 0 auto;align-self:flex-start;color:var(--muted);font-size:14px;font-weight:700;border-bottom:1px solid transparent;transition:color .2s ease,border-color .2s ease}
-.avito-label:hover,.avito-label:focus-visible{color:var(--teal);border-bottom-color:currentColor}
-.avito-reviews-head h3{font-size:21px;letter-spacing:-.03em}
-.avito-rating{display:flex;align-items:center;gap:12px;margin-top:14px}
-.avito-rating>div{display:flex;flex-direction:column;align-items:flex-start}
-.avito-rating strong{font-size:45px;font-weight:600;line-height:1}
-.avito-rating span,.avito-review-stars{color:#ff9f0a;letter-spacing:1px}
-.avito-rating small{display:block;margin-top:2px;color:var(--muted);font-size:12px}
-.avito-review-tags{display:flex;flex-wrap:wrap;gap:8px;padding:18px 0 6px}
-.avito-review-tags span{padding:7px 10px;border-radius:8px;background:#f3f4f3;color:#4f5655;font-size:11px}
-.avito-review-list{flex:1;min-height:0;overflow:hidden}
-.avito-review{padding:15px 0;border-bottom:1px solid var(--line)}
-.avito-review-author{display:flex;align-items:center;gap:10px}
-.avito-review-author>span{display:grid;width:34px;height:34px;flex:0 0 auto;place-items:center;border-radius:50%;background:linear-gradient(135deg,#00aaff,#00cdbd);color:#fff;font-size:15px;font-weight:700}
-.avito-review-author strong,.avito-review-author small{display:block}
-.avito-review-author strong{font-size:14px}
-.avito-review-author small{color:var(--muted);font-size:11px}
-.avito-review-stars{margin:7px 0 3px;font-size:13px}
-.avito-review p{color:#303635;font-size:13px;line-height:1.5}
-.avito-reviews-widget>.reviews-avito-button{
- align-self:center;
- width:min(100%,290px);
- margin-top:18px;
- text-align:center;
+/* Selected reviews stay in the document flow, including on narrow screens. */
+.review-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,1.5vw,24px)}
+.review-card{
+ display:flex;flex-direction:column;min-width:0;padding:clamp(20px,1.9vw,28px);
+ border:1px solid var(--line);border-radius:18px;background:#fff;color:var(--ink);text-align:left;
+ box-shadow:var(--site-card-shadow)
 }
-@media(max-width:1000px){.reviews-widget-layout{grid-template-columns:1fr}.yandex-reviews-widget,.avito-reviews-widget{width:100%;max-width:760px;margin-inline:auto}}
-@media(max-width:640px){.reviews-live-section .section-heading{margin-bottom:28px}.yandex-reviews-widget,.avito-reviews-widget{border-radius:14px}.yandex-reviews-widget iframe{height:560px}.avito-reviews-widget{height:auto;min-height:590px;padding:23px 19px}.avito-reviews-head{gap:14px}.avito-rating strong{font-size:38px}.avito-review-list{overflow:visible}.avito-review p{font-size:12px}}
+.review-byline,.review-origin{display:flex;align-items:center;gap:8px}
+.review-byline strong{font-size:18px;font-weight:700;letter-spacing:-.02em;overflow-wrap:anywhere}
+.review-stars{margin-left:auto;flex:none;width:92px;height:auto;color:#ffae14}
+.review-card p{margin:14px 0 20px;font-size:16px;line-height:1.55;color:#304449;overflow-wrap:anywhere}
+.review-origin{margin-top:auto;color:var(--muted);font-size:14px;font-weight:600}
+.review-origin img{width:21px;height:21px;object-fit:contain}
+.review-origin span{margin-left:auto;font-size:13px;font-weight:500}
+.review-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;width:min(100%,680px);margin:32px auto 0}
+.review-links .reviews-white-button{font-size:15px;min-height:50px;padding:12px 14px;text-align:center;border-radius:15px;gap:9px}
+.review-links .reviews-white-button:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+@media(max-width:1000px){.review-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:740px){.review-links{grid-template-columns:minmax(0,1fr);max-width:380px;margin-top:22px;gap:12px}}
+@media(max-width:640px){
+ .review-grid{grid-template-columns:minmax(0,1fr);gap:14px}
+ .review-card{padding:18px;border-radius:15px}
+ .review-card p{font-size:15px;margin:10px 0 15px}
+ .review-byline strong{font-size:17px}
+ .review-stars{width:84px}
+ .review-links .reviews-white-button{padding:11px 8px;font-size:clamp(13px,3.8vw,15px)}
+}
 
 /* Static hero image */
 .hero-image{animation:none;transform:none}
@@ -3058,8 +3050,6 @@ body{min-width:0;max-width:100%}
 
 .before-after-card,
 .partner-brand-card,
-.yandex-reviews-widget,
-.avito-reviews-widget,
 .source-service-details-grid article,
 .promotion-card,
 .certificate-card a,
@@ -3121,77 +3111,6 @@ body{min-width:0;max-width:100%}
  line-height:1.2;
 }
 .reviews-white-button span[aria-hidden]{color:currentColor}
-.yandex-reviews-widget{position:relative}
-.yandex-reviews-widget::before{
- content:"Поставьте нам оценку";
- position:absolute;
- z-index:2;
- top:132px;
- right:22px;
- left:22px;
- height:68px;
- display:flex;
- align-items:center;
- justify-content:center;
- padding-right:166px;
- border-radius:8px;
- background:#f7f7f7;
- color:#111;
- font-size:16px;
- font-weight:700;
- line-height:1.2;
- pointer-events:none;
-}
-/* Cover the iframe's native footer beneath our transparent review link. */
-.yandex-reviews-widget::after{
- content:"";
- position:absolute;
- z-index:2;
- right:1px;
- bottom:1px;
- left:1px;
- height:96px;
- background:linear-gradient(180deg,rgba(255,255,255,0),#fff 18px);
- pointer-events:none;
-}
-.yandex-review-button{
- position:absolute;
- z-index:3;
- white-space:nowrap;
-}
-.yandex-review-button-rate{
- top:145px;
- left:64%;
- width:150px;
- min-height:42px;
- padding:8px 12px;
- translate:-50% 0;
-}
-.yandex-review-button-more{bottom:34px;left:50%;translate:-50% 0}
-
-@media(max-width:640px){
- .yandex-reviews-widget::before{
-  top:133px;
-  right:20px;
-  left:20px;
-  height:98px;
-  align-items:flex-start;
-  justify-content:center;
-  padding:13px 0 0;
-  font-size:16px;
- }
- .yandex-review-button-rate{
-  top:177px;
-  right:auto;
-  left:50%;
-  width:150px;
-  min-height:42px;
-  padding:8px 12px;
-  translate:-50% 0;
- }
- .yandex-review-button-more{right:18px;bottom:28px;left:18px;translate:none;white-space:normal;text-align:center}
- .avito-reviews-widget>.reviews-avito-button{width:100%}
-}
 
 /* Keep the price promise directly beneath and centred to its CTA. */
 .hero-cta-stack{
@@ -4804,12 +4723,9 @@ main .landing-hero .landing-copy-main>p.hero-description.explanatory-subtitle{fo
 @media(hover:hover){.footer a:not(.brand,.social-icon-link):hover{color:var(--teal);text-decoration-line:underline}}
 .footer-grid .footer-title{font-size:17px;font-weight:650}
 .footer-grid a.phone{font-weight:700}
-.avito-review-author small,.avito-review-tags span,
 .waste-removal-copy .waste-removal-note{font-size:var(--text-note);font-weight:500;line-height:1.5}
 .partner-brand-card span{font-size:12px;font-weight:500;line-height:1.4}
-.avito-review p,.avito-review-author strong,.home-advantages-photo figcaption span{font-size:var(--text-detail);line-height:1.6}
-.avito-review p{overflow-wrap:break-word}
-@media(min-width:641px){.avito-review-list{overflow-y:auto;overscroll-behavior:contain}}
+.home-advantages-photo figcaption span{font-size:var(--text-detail);line-height:1.6}
 .promotion-card-copy>span{font-size:var(--text-detail);font-weight:650}
 .footer-bottom,.promotion-note,.contact-note,.project-estimate-note,
 .project-estimate-form .consent,.consent,
