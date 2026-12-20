@@ -62,6 +62,11 @@ function verify(servicePaths){
        const box=lead.elements.namedItem('consent');
        test(box?.required&&box.defaultChecked&&box.checked,lead.dataset.leadForm+' consent checked by default');
      }
+     const mini=find('#ab-mini-form');
+     test(mini?.elements.namedItem('phone')&&mini.elements.namedItem('variant')?.value==='mini-estimate'&&!mini.elements.namedItem('name'),'mini quiz requires phone only');
+     test(!find('#ab-mini-form a[href^="mailto:"],#retention-modal a[href^="mailto:"],.final-lead-form a[href^="mailto:"],.final-lead-form .contact-note'),'no duplicate form contacts');
+     test(find('.contact-location-detail a[href^="tel:"] + .contact-email')&&find('.final-links .final-email'),'contact links outside the forms');
+     test(find('header .header-phone-icon')&&find('header .header-hours')&&!find('header a[href^="mailto:"]'),'phone hours in header');
      const benefits=[...d.querySelectorAll('.ab-offer li')];
      test(benefits.length===4&&benefits.every(item=>w.getComputedStyle(item).fontWeight==='500'),'medium weight for hero benefits');
      if(frame.hasAttribute('data-service')){
@@ -150,15 +155,22 @@ function verify(servicePaths){
      test(find('.ab-service input:checked').value==='Утепление','preserve options');
      const projectsTab=find('#ab-tab-projects'),comparisonsTab=find('#ab-tab-comparisons');
      const cards=[...d.querySelectorAll('#ab-projects .ab-tg-work')],more=find('#ab-projects .ab-more');
+     const socialLinks=find('#before-after .ab-work-links');
      const checkButton=(btn,label)=>{
        test(btn.offsetWidth>0&&btn.scrollWidth<=btn.clientWidth+1&&btn.scrollHeight<=btn.clientHeight+1,label+' button fit');
      };
      const checkTabs=projects=>{
        test(projectsTab.getAttribute('aria-selected')===String(projects)&&comparisonsTab.getAttribute('aria-selected')===String(!projects),'selected portfolio tab');
        test(find('#ab-projects').hidden===!projects&&find('#ab-comparisons').hidden===projects,'visible portfolio panel');
+       test(!!socialLinks.offsetWidth===(!projects||more.hidden),'social links at end of active tab');
        checkButton(projectsTab,'projects tab');
        checkButton(comparisonsTab,'comparisons tab');
      };
+     checkTabs(true);
+     test(more.textContent.trim()==='Показать ещё'&&!more.childElementCount,'show more label without counter');
+     comparisonsTab.click();
+     checkTabs(false);
+     projectsTab.click();
      checkTabs(true);
      test(cards.length>=6&&new Set(cards.map(card=>card.querySelector('h3').textContent.trim())).size===cards.length,'distinct project names');
      const inlineAlbums=!!find('#ab-project-grid .ab-album-stage');
@@ -183,10 +195,11 @@ function verify(servicePaths){
      if(frame===frames[0])log.textContent+=' '+cards.length+' albums with '+sources.size+' photos.';
      for(let shown=batch;shown<cards.length;shown+=batch){
        checkButton(more,'more projects');
+       test(!socialLinks.offsetWidth,'hide social links until all projects are visible');
        more.click();
        test(cards.every((card,i)=>card.hidden===(i>=shown+batch)),'show next projects after '+shown);
      }
-     test(!more.offsetWidth,'no more projects');
+     test(!more.offsetWidth&&socialLinks.offsetWidth>0&&socialLinks.querySelectorAll('a').length===2,'social links replace show more');
      for(const card of cards){
        const btn=card.querySelector('[data-ab-project]');
        checkButton(btn,'project quote');

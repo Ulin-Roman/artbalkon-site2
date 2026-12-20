@@ -86,7 +86,15 @@ test('callback and portfolio requests are accepted with bounded project context'
 });
 
 
-test('only automatic callback popup accepts a phone without a name',()=>{
+test('mini estimate accepts phone and calculation without a name only for its variant',()=>{
+ const input={...valid(),form:'callback',variant:'mini-estimate',calculation:'Лоджия · Всё под ключ · Telegram'};
+ delete input.name;
+ const lead=validateLead(input);
+ assert.equal(Object.hasOwn(lead,'name'),false);
+ assert.equal(lead.calculation,input.calculation);
+ for(const bad of [{calculation:undefined},{calculation:''},{variant:undefined},{form:'contact'},{trigger:'exit-intent'},{phone:'123'},{consent:false}])assert.throws(()=>validateLead({...input,...bad}));
+});
+test('automatic callback popup accepts a phone without a name and validates its trigger',()=>{
  const input={...valid(),form:'callback-popup',trigger:'exit-intent'};delete input.name;
  const lead=validateLead(input);
  assert.equal(lead.form,'callback-popup');assert.equal(lead.phone,'+79990000000');assert.equal(Object.hasOwn(lead,'name'),false);assert.equal(lead.trigger,'exit-intent');
