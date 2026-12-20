@@ -9,7 +9,7 @@ import {faqRoutes} from '../src/faq-content.mjs';
 
 // Only the compiled Pages copy is served on loopback. The QA document never goes to dist.
 const types={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml','.woff2':'font/woff2'};
-const widths=[320,360,375,412,640,768,820,910,1024,1280,1440];
+const widths=[320,360,375,412,440,640,768,820,910,1024,1280,1440];
 function verify(servicePaths){
  const log=document.getElementById('report');
  const frames=Array.from(document.querySelectorAll('iframe'));
@@ -67,6 +67,23 @@ function verify(servicePaths){
      test(!find('#ab-mini-form a[href^="mailto:"],#retention-modal a[href^="mailto:"],.final-lead-form a[href^="mailto:"],.final-lead-form .contact-note'),'no duplicate form contacts');
      test(find('.contact-location-detail a[href^="tel:"] + .contact-email')&&find('.final-links .final-email'),'contact links outside the forms');
      test(find('header .header-phone-icon')&&find('header .header-hours')&&!find('header a[href^="mailto:"]'),'phone hours in header');
+     const mobile=frame.width<=900;
+     test((find('header .header-messengers').offsetWidth>0)===!mobile,'header messengers only on desktop');
+     test(find('header a[href^="tel:"]').offsetWidth>0,'phone stays visible');
+     const background=selector=>w.getComputedStyle(find(selector)).backgroundImage;
+     test(background('.ab-sheet')!=='none'&&background('.ab-mini-head')===background('.ab-sheet'),'quiz header matches calculator');
+     const mapPanel=find('.contact-map'),mapFrame=mapPanel.querySelector('iframe');
+     test(mapFrame.offsetWidth>0&&Math.abs(mapFrame.offsetWidth-mapPanel.clientWidth)<=1,'full width map');
+     test(mapFrame.offsetHeight>=360&&Math.abs(mapFrame.offsetHeight-mapPanel.clientHeight)<=1,'full height map');
+     test(w.getComputedStyle(find('a.contact-map-label')).pointerEvents==='auto','office link usable without the map');
+     const reviews=[...d.querySelectorAll('#reviews .review-card')];
+     test(reviews.length===6&&!find('#reviews iframe'),'six static reviews');
+     test(reviews.every(card=>card.offsetWidth>0&&card.scrollWidth<=card.clientWidth+1&&card.scrollHeight<=card.clientHeight+1),'reviews fit');
+     const columns=frame.width<=640?1:frame.width<=1000?2:3;
+     test(reviews.filter(card=>card.offsetTop===reviews[0].offsetTop).length===columns,'responsive review columns');
+     const moreReviews=[...d.querySelectorAll('#reviews .review-links a')];
+     test(moreReviews.length===2&&moreReviews.every(a=>a.offsetWidth>0&&a.target==='_blank'&&a.getBoundingClientRect().top>=reviews.at(-1).getBoundingClientRect().bottom),'review links below grid');
+     test(moreReviews[0].href==='https://yandex.ru/maps/org/99931581991/reviews/'&&moreReviews[1].href.startsWith('https://www.avito.ru/brands/i204694333/all'),'review destinations');
      const benefits=[...d.querySelectorAll('.ab-offer li')];
      test(benefits.length===4&&benefits.every(item=>w.getComputedStyle(item).fontWeight==='500'),'medium weight for hero benefits');
      if(frame.hasAttribute('data-service')){
@@ -275,9 +292,14 @@ function verify(servicePaths){
      closeDialog();
      projectsTab.click();
      checkTabs(true);
-     const mobile=frame.width<=900;
      const scope=mobile?'#mobile-menu':'.desktop-nav';
-     if(mobile)find('.menu-toggle').click();
+     if(mobile){
+       find('.menu-toggle').click();
+       for(const icon of ['.telegram-messenger','.max-messenger']){
+         const link=find('#mobile-menu '+icon);
+         test(link.offsetWidth>0&&link.href===find('header '+icon).href,'messenger in mobile menu '+icon);
+       }
+     }
      const menu=find(scope+' .ab-catalog');
      const trigger=menu.querySelector('summary');
      test(trigger.offsetWidth>32,'visible services trigger');
