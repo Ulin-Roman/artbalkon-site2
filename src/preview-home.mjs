@@ -186,11 +186,12 @@ function quickForm({consent,uiIcon,gift,service,esc}){
   :'<a class="ab-detail" href="#finishing-calculator">Рассчитать самостоятельно<span class="ab-wide"> по размерам</span> <span aria-hidden="true">↓</span></a>'}
  </div>`;
 }
-const checks=['Замер и смета бесплатно','Фиксируем стоимость в договоре','Гарантия до 5 лет по договору','Вывозим мусор после работ'];
+const checks=['Составим смету за 0 ₽','Фиксируем стоимость в договоре','Гарантия до 5 лет по договору','Вывозим мусор после работ'];
 export function previewHero({consent,ratings,uiIcon,gift,esc,projectDisplayTitle,service,price='',heading='Балконы и лоджии<br> под ключ в Москве<br> <span>и Московской области</span>'}){
  return `<section class="ab-hero ab-wrap" aria-labelledby="ab-h1"${service?'':' id="quiz"'}>
    <div class="ab-offer">
      <h1 id="ab-h1">${heading}</h1>${price}
+     <div class="ab-measure">Замер — бесплатно!</div>
      <ul>${checks.map(v=>`<li>${v}</li>`).join('')}</ul>
    </div>
    ${quickForm({consent,uiIcon,gift,service,esc})}

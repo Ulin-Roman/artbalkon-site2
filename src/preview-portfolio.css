@@ -15,9 +15,11 @@
 .ab-pair{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .ab-photo{position:relative;display:block;padding:0;border:0;border-radius:14px;overflow:hidden;background:#e6f4f3;cursor:zoom-in;color:white;aspect-ratio:3/2;width:100%}
 .ab-photo img{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover}
-.ab-photo img[data-ab-focus="floor"]{object-position:center bottom}
-.ab-photo img[data-ab-focus="ceiling"]{object-position:center top}
-.ab-photo img[data-ab-focus="lower"]{object-position:50% 75%}
+/* Keep the same composition in the large preview and its thumbnail. */
+:is(.ab-photo,.ab-thumb) img[data-ab-focus="floor"]{object-position:50% 70%}
+:is(.ab-photo,.ab-thumb) img[data-ab-focus="ceiling"]{object-position:center top}
+:is(.ab-photo,.ab-thumb) img[data-ab-focus="upper"]{object-position:50% 34%}
+:is(.ab-photo,.ab-thumb) img[data-ab-focus="lower"]{object-position:50% 75%}
 .ab-photo span,.ab-album-label,.ab-count-photo{
  position:absolute;bottom:12px;left:12px;padding:5px 10px;border-radius:8px;
  color:white;background:#0b262dcc;font-size:13px;font-weight:600;line-height:1.3;pointer-events:none

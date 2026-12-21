@@ -220,57 +220,36 @@ const partnerBrands=[
  ['siegenia.png','SIEGENIA','Оконная фурнитура']
 ];
 const partnerBrandsSection=()=>`<section class="section container partner-brands" aria-labelledby="partner-brands-title"><div class="section-heading partner-brands-heading"><div><h2 id="partner-brands-title">Брендовые окна<br>по <span>заводским ценам!</span></h2></div><p class="section-description explanatory-subtitle">Заказывая окна у нас, вы покупаете окна напрямую с завода.</p></div><div class="partner-brand-grid">${partnerBrands.map(([image,name,category,width=768,height=280])=>`<article class="partner-brand-card"><img src="/assets/brands/${image}" width="${width}" height="${height}" loading="lazy" decoding="async" alt="${name}"><span>${category}</span></article>`).join('')}</div></section>`;
-// Excerpts from the Yandex Maps widget and the site's Avito review list.
+// Complete short reviews from Yandex Maps (99931581991) and the existing Avito selection.
 const reviewSources={
  yandex:{label:'Яндекс Карты',more:'Читать больше на Яндекс Картах',url:company.reviews,icon:'yandex-maps-rating-icon.png'},
  avito:{label:'Авито',more:'Читать больше на Авито',url:company.avito,icon:'avito-rating-icon.svg'}
 };
 const selectedReviews=[
- ['yandex','Света','27 ноября','Очень давно хотела сделать маме балкон, спрашивала друзей и знакомых, т.к. удовольствие не из дешёвых. Подруга посоветовала АртБалкон.','По итогу нам не только заменили остекление, но и отделали балкон изнутри ламинатом! Больше всего переживала, что сделают некачественно, но в итоге мама уже на следующий день вынесла туда свои цветы. Говорит, что давно мечтала об этом! Спасибо большое!!!','review-author-sveta.webp'],
+ ['yandex','Надежда Н','28 мая','Мне работа очень понравилась. Сейчас балкон выглядит как дополнительная комната. Ребята не только застеклили балкон, но и провели электрику, сделали теплый пол и обшили стены. Сейчас это мой любимый рабочий кабинет.'],
  ['avito','Максим','12 мая','Сделали остекление и отделку балкона в компании АртБалкон. Работой остались довольны: всё сделано быстро, качественно и аккуратно.'],
- ['yandex','Ксения','22 сентября','Хочу поблагодарить всех сотрудников за проделанную работу! Павел оперативно выехал на замеры, проконсультировал возможные варианты отделки, посоветовал возможные варианты окон для нашего случая.','Ощущается, что давно работает в этой сфере. Зафиксировали общую стоимость с учётом материалов и работы. Отдельная благодарность Олегу который выполнял всю работу ,монтаж окон и полностью отделка балкона и всех конфигураций ..добрый,ответственный человек ,выполнил работу на все 100 ..советовал сделать как лучше ,балкон стал зоной отдыха и комфорта …большая просьба для руководства берегите его и поощряйте таких работников на вес золота ..выполнял работу как для самого себя ..Олег спасибо вам за тяжелую проделанную работу и за такую красоту …ребята успехов вам и всей вашей компании !!!','review-author-ksenia.webp'],
- ['yandex','Алина','30 ноября','Заказывали отделку балкона в этой компании — остались довольны. Панели ПВХ качественные, без запаха, что для нас было важно: балкон примыкает к жилой комнате, и посторонних ароматов не хотелось.','Отдельно отмечу замерщика Дмитрия: очень опытный, приехал вовремя, на месте подсказал, как лучше развести панели и где оставить доступ к электрике. Сроки выдержали, по цене вышло как в менеджер по телефону посчитала, без доплат. Если нужна аккуратная отделка балкона или лоджии без сюрпризов — обращаться можно смело!!!!','review-author-alina.webp'],
+ ['yandex','Евгений','3 августа','Спасибо большое компании Арт Балкон! Сделали уютный балкон, все аккуратно, стильно! Команда - настоящие профессионалы! Быстро выполнили свою работу и убрали мусор, спасибо.'],
+ ['yandex','Сергей Я','18 августа','Заказывал отделку ламинатом, стены, пол, потолок, плюс теплый пол, сделали за два дня как договаривались. Работой доволен, ребятам монтажникам спасибо.'],
  ['avito','Наталья','24 апреля','Обратилась в компанию по рекомендации друзей. Всё объяснили, рассчитали стоимость, работу выполнили в срок. Рекомендую!'],
- ['yandex','irinaK','25 ноября','Спасибо большое компании Арт Балкон. В ноябре они занимались остекленением нашего балкона, еще им пришлось делалать крышу к балкону, т.к у нас "странная" конфигурация расположения лоджий и балконов в доме, а без крыши - никак.','И была сделана внутренняя отделка- потолок, пол, стены балкона. Хочу отметить работу менеджера Евгении, очень грамотно, вежливо, терпеливо отвечала на все вопросы и решала разные спорные моменты. Особенно понравилась работа монтажников Олега Михайловича и его помощника. Ребята мастера своего дела. Спокойно, уверенно, четко, аккуратно и красиво выполнили свою работу. Ребята Молодцы! Балкон превратился в уютное место! Спасибо большое!','review-author-irina.webp']
+ ['yandex','Валерия Н','7 августа','В комнате стало гораздо теплее и светлее за счёт современных материалов, которыми застеклили наш старенький балкон. Я каждый раз открывая окно вас благодарю:)']
 ];
 const reviewStars=`<svg class="review-stars" role="img" aria-label="Оценка 5 из 5" viewBox="0 0 98 18" width="98" height="18" fill="currentColor">${[0,20,40,60,80].map(x=>`<path transform="translate(${x})" d="M9 0.6l2.63 5.34 5.9.86-4.27 4.16 1.01 5.87L9 14.06l-5.27 2.77 1.01-5.87L.47 6.8l5.9-.86z"/>`).join('')}</svg>`;
-const reviewCard=([source,name,date,text,continuation,avatar])=>{
+const reviewCard=([source,name,date,text])=>{
  const {icon,label}=reviewSources[source];
- const portrait=avatar
-  ? `<img class="review-avatar" src="/assets/${avatar}" width="68" height="68" loading="lazy" decoding="async" alt="Аватар автора отзыва ${esc(name)}" aria-hidden="true">`
-  : `<span class="review-avatar" aria-hidden="true">${esc(name[0])}</span>`;
  return `<article class="review-card">
   <div class="review-byline">
-   ${portrait}
+   <span class="review-avatar" aria-hidden="true">${esc(name[0])}</span>
    <div class="review-author"><strong>${esc(name)}</strong><span class="review-date">${esc(date)}</span></div>
    ${reviewStars}
    <img class="review-origin" src="/assets/${icon}" width="64" height="64" loading="lazy" decoding="async" alt="${label}" title="${label}">
   </div>
   <p>${esc(text)}</p>
-  ${continuation?`<details class="review-more">
-   <summary><span>Читать полностью</span><span>Свернуть</span></summary>
-   <p>${esc(continuation)}</p>
-  </details>`:''}
  </article>`;
 };
 const reviewsSection=()=>`<section class="soft-section" id="reviews" aria-labelledby="reviews-title">
  <div class="section container reviews-live-section">
   <div class="section-heading"><div><h2 id="reviews-title">Что говорят наши клиенты</h2></div><p class="section-description">Избранные отзывы с Яндекс Карт и Авито</p></div>
   <div class="review-grid">${selectedReviews.map(reviewCard).join('')}</div>
-  <dialog class="review-dialog" id="review-dialog" aria-label="Полный текст отзыва">
-   <div class="review-dialog-panel">
-    <div class="review-dialog-head">
-     <div aria-live="polite" aria-atomic="true"><div class="review-byline"></div></div>
-     <button class="review-dialog-close" type="button" aria-label="Закрыть отзыв">×</button>
-    </div>
-    <div class="review-dialog-text" tabindex="0"></div>
-   </div>
-   <div class="review-dialog-nav">
-    <button type="button" class="review-dialog-prev" aria-label="Предыдущий отзыв">${uiIcon('chevronLeft')}</button>
-    <span class="review-dialog-count"></span>
-    <button type="button" class="review-dialog-next" aria-label="Следующий отзыв">${uiIcon('chevronRight')}</button>
-   </div>
-  </dialog>
   <div class="review-links">${Object.values(reviewSources).map(({url,more})=>`<a class="reviews-white-button" href="${esc(url)}" target="_blank" rel="noopener">${more} ${buttonArrow}</a>`).join('')}</div>
  </div>
 </section>`;
@@ -495,6 +474,7 @@ export function previewHome(){
   previewLeadSection(),
   calculator,
   reviewsSection().replace('Что говорят наши клиенты','Что говорят заказчики о нашей работе'),
+  partnerBrandsSection(),
   processVideoSection().replace('Видео: процесс работы<br><span>До и после</span>','Как проходит монтаж и что получается в итоге'),
   // Legacy bundled-service URLs point to the existing turnkey scope question.
   serviceFaqSection(service).replace('<details>','<details id="complex-options">'),
@@ -595,7 +575,7 @@ export function servicePageWithSeo(s,{home=false,preview=false}={}){
  const gallery=isTurnkey?'':beforeAfterSection(serviceProjects,{serviceTitle:s.title,previewSlug:preview?s.slug:'',photoCards:s.slug==='osteklenie-balkonov'});
  const openingSections=isTurnkey
   ?completeProjectSections(s,{home})
-  :`${scopedQuiz}${finishingMaterials}${insulationMaterialsSection(s)}${thermalAfterMaterials?thermalSection:''}${partnerBrandsSection()}${promotionSection(s)}${reviewsSection()}${thermalAfterMaterials?'':thermalSection}${aboutAndWasteSection(s)}${finishingOptions}`;
+  :`${scopedQuiz}${finishingMaterials}${insulationMaterialsSection(s)}${thermalAfterMaterials?thermalSection:''}${promotionSection(s)}${reviewsSection()}${partnerBrandsSection()}${thermalAfterMaterials?'':thermalSection}${aboutAndWasteSection(s)}${finishingOptions}`;
  const details=`${serviceFaqSection(s)}${glazingBenefitsShowcase(s)}${certificates()}`;
  if(preview&&!isTurnkey)return [previewLeadSection(s),gallery,calculator,openingSections,details,contact(s)].join('\n');
 
