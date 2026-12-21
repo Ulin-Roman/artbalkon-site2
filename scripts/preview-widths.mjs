@@ -73,9 +73,20 @@ function verify(servicePaths){
      test(find('header a[href^="tel:"]').offsetWidth>0,'phone stays visible');
      const background=selector=>w.getComputedStyle(find(selector)).backgroundImage;
      test(background('.ab-sheet')!=='none'&&background('.ab-mini-head')===background('.ab-sheet'),'quiz header matches calculator');
-     const mapPanel=find('.contact-map'),mapFrame=mapPanel.querySelector('iframe');
+     // Test the deferred state, then measure the real template in this offline QA frame.
+     // Navigation and remote frames are intentionally blocked by the test server CSP.
+     const mapPanel=find('.contact-map');
+     const mapTemplate=mapPanel.querySelector('template[data-office-map]');
+     test(mapTemplate&&!mapPanel.querySelector('iframe'),'map deferred away from contacts');
+     const mapFrame=mapTemplate.content.querySelector('iframe').cloneNode(false);
+     test(mapFrame.src.startsWith('https://yandex.ru/map-widget/')&&mapFrame.title,'map URL and accessible title');
+     const reservedHeight=mapPanel.clientHeight;
+     mapFrame.removeAttribute('src');
+     mapTemplate.after(mapFrame);
+     test(reservedHeight>=360&&mapPanel.clientHeight===reservedHeight,'map reserves space before loading');
      test(mapFrame.offsetWidth>0&&Math.abs(mapFrame.offsetWidth-mapPanel.clientWidth)<=1,'full width map');
      test(mapFrame.offsetHeight>=360&&Math.abs(mapFrame.offsetHeight-mapPanel.clientHeight)<=1,'full height map');
+     mapFrame.remove();
      test(w.getComputedStyle(find('a.contact-map-label')).pointerEvents==='auto','office link usable without the map');
      const reviews=[...d.querySelectorAll('#reviews .review-card')];
      test(reviews.length===6&&!find('#reviews iframe'),'six static reviews');
