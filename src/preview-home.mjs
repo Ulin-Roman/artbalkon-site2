@@ -11,9 +11,10 @@ function renderProjectTabs(esc,projectDisplayTitle,projects){
  // Match the first batch before the deferred gallery script runs.
  const cards=projects.map((project,index)=>{
    const title=esc(projectDisplayTitle(project));
-   const photos=project.photos.map(({file,alt,stage,focus})=>{
+   const photos=project.photos.map(photo=>{
+     const {file,alt,stage,focus}=photo;
      const src='/assets/owner-projects/'+file;
-     const {width,height}=jpegDimensions(readFileSync(new URL('../public'+src,import.meta.url)));
+     const {width,height}=photo.width&&photo.height?photo:jpegDimensions(readFileSync(new URL('../public'+src,import.meta.url)));
      const note=stage?' data-stage="'+esc(stage)+'"':'';
      const framing=focus?' data-ab-focus="'+esc(focus)+'"':'';
      const variants=file.startsWith('pro-')?` srcset="${esc(src.replace(/\.jpg$/,'.webp'))} 320w, ${esc(src)} ${width}w" sizes="(max-width:767px) 92vw, (max-width:1513px) 46vw, 652px"`:'';
