@@ -187,7 +187,7 @@ function quickForm({consent,uiIcon,gift,service,esc}){
   :'<a class="ab-detail" href="#finishing-calculator">Рассчитать самостоятельно<span class="ab-wide"> по размерам</span> <span aria-hidden="true">↓</span></a>'}
  </div>`;
 }
-const checks=['Фиксируем стоимость в договоре','Гарантия до 5 лет по договору','Мастера — РФ и РБ, с опытом от 7 до 25 лет','Вывозим мусор после работ'];
+const checks=['Без доплат — фиксируем стоимость в договоре','Гарантия до 5 лет по договору','Мастера — РФ и РБ, с опытом от 7 до 25 лет','Вывозим мусор после работ'];
 export function previewHero({consent,ratings,uiIcon,gift,esc,projectDisplayTitle,service,price='',heading='Балконы и лоджии<br> под ключ в Москве<br> <span>и Московской области</span>'}){
  return `<section class="ab-hero ab-wrap" aria-labelledby="ab-h1"${service?'':' id="quiz"'}>
    <div class="ab-offer">
