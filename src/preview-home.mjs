@@ -49,8 +49,7 @@ function renderPortfolio(esc,projectDisplayTitle){
 export function servicePortfolio(slug,comparisons,esc,projectDisplayTitle){
  const projects=serviceProjectsFor(slug);
  if(!projects.length)return '';
- const choices=workQuestion(slug)[1];
- if(projects.some(p=>!choices.includes(p.service)))throw Error('Missing estimate choice for '+slug);
+ if(projects.some(p=>!workTypes.includes(p.service)))throw Error('Missing estimate choice for '+slug);
  return `<div class="ab-wrap">
    ${renderProjectTabs(esc,projectDisplayTitle,projects)}
    <noscript><style>.ab-works #ab-comparisons[hidden]{display:block!important}</style></noscript>
@@ -154,34 +153,21 @@ function contactDialog(consent,uiIcon){
  </dialog>`;
 }
 
-function workQuestion(slug){
- if(!slug)return ['Какие работы нужны?',['Всё под ключ','Остекление','Утепление','Отделка']];
- if(slug.startsWith('otdelka-'))return ['Что включить в расчёт?',['Только отделку','С утеплением','С остеклением','Всё под ключ']];
- if(slug==='uteplenie-balkonov')return ['Что утеплить?',['Всё целиком','Пол','Стены','Потолок']];
- if(slug==='obedinenie-balkona-s-komnatoj')return ['С чем хотите объединить?',['С кухней','С гостиной','Со спальней','Другое']];
- if(['osteklenie-balkonov','osteklenie-kottedzhej','osteklenie-i-otdelka-balkonov'].includes(slug))
-  return ['Какое остекление нужно?',['Тёплое','Холодное','Панорамное','Нужен совет']];
- return ['Какие работы нужны?',['Только остекление','С демонтажем','С отделкой','Всё под ключ']];
-}
-
-function estimateQuestions(service){
- const cottage=service?.slug==='osteklenie-kottedzhej';
- return [
-  ['object','Что у вас?',cottage?['Дом','Терраса','Веранда']:['Балкон','Лоджия','Не уверен']],
-  ['service',...workQuestion(service?.slug)],
-  cottage?['count','Сколько проёмов?',['1–3','4–6','7 и более','Не знаю'],3]
-   :['length','Примерная длина балкона',['Меньше 3 м','3–4 м','Больше 4 м','Не знаю'],3]
- ];
-}
+const workTypes=['Всё под ключ','Остекление','Утепление','Отделка'];
+const estimateQuestions=[
+ ['object','Что у вас?',['Балкон','Лоджия','Не уверен']],
+ ['service','Какие работы нужны?',workTypes],
+ ['length','Примерная длина балкона',['Меньше 3 м','3–4 м','Больше 4 м','Не знаю'],3]
+];
 
 function quickForm({consent,uiIcon,gift,service,esc}){
  const cottage=service?.slug==='osteklenie-kottedzhej';
  return `<div class="ab-request">
  <div class="ab-gift gift-banner">${gift}</div>
- <div class="ab-sheet" id="ab-quick" ${service?'data-ab-topic="'+esc(service.title)+'"':'data-inline-estimate'} role="group" aria-labelledby="ab-quick-heading">
+ <div class="ab-sheet" id="ab-quick"${cottage?' data-ab-cottage':''} ${service?'data-ab-topic="'+esc(service.title)+'"':'data-inline-estimate'} role="group" aria-labelledby="ab-quick-heading">
    <div id="ab-options">
      <h2 tabindex="-1" id="ab-quick-heading">${calculatorIcon} <span>Бесплатный расчёт<span class="ab-wide"> стоимости</span></span></h2>
-     ${estimateQuestions(service).map(([name,label,values,selected])=>
+     ${estimateQuestions.map(([name,label,values,selected])=>
        choices(name,name==='length'?'<span data-ab-length>'+label+'</span>':label,values,selected)).join('')}
      <div class="ab-actions" role="group" aria-label="Как получить расчёт">
        <button class="ab-btn ab-next" type="button" data-ab-route="phone" aria-haspopup="dialog" aria-controls="ab-contact">${uiIcon('phone')} По телефону</button>
@@ -204,7 +190,7 @@ export function previewHero({consent,ratings,uiIcon,gift,esc,projectDisplayTitle
    </div>
    ${quickForm({consent,uiIcon,gift,service,esc})}
    ${ratings}
- </section>${miniEstimate(consent,uiIcon,service)}${service?'':renderPortfolio(esc,projectDisplayTitle)}${gallery}`;
+ </section>${miniEstimate(consent,uiIcon)}${service?'':renderPortfolio(esc,projectDisplayTitle)}${gallery}`;
 }
 
 function objectPhoto(label){
@@ -213,10 +199,10 @@ function objectPhoto(label){
  return '';
 }
 
-function miniEstimate(consent,uiIcon,service){
+function miniEstimate(consent,uiIcon){
  const channels=contactChannels(uiIcon);
  const questions=[
-  ...estimateQuestions(service),
+  ...estimateQuestions,
   ['location','Где находится объект?',['Москва','Московская область']],
   ['timing','Когда планируете?',['Как можно скорее','В течение месяца','Через 2–3 месяца','Пока прицениваюсь']],
   ['channel','Как удобнее получить расчёт?',channels.map(([label])=>label)]
@@ -236,7 +222,7 @@ function miniEstimate(consent,uiIcon,service){
    <div class="ab-mini-body">
     ${questions.map(([key,title,values],i)=>`<div class="ab-mini-step" data-question="${key}"${i?' hidden':''}>
      <h3 tabindex="-1">${title}</h3>
-     <div class="ab-mini-choices${key==='object'&&values[0]==='Балкон'?' ab-mini-pictures':''}">
+     <div class="ab-mini-choices${key==='object'?' ab-mini-pictures':''}">
       ${values.map((label,j)=>`<button type="button" data-answer value="${label}" aria-pressed="false">${key==='object'?objectPhoto(label):key==='channel'?channels[j][2]:''}<span>${label}</span></button>`).join('')}
      </div>
     </div>`).join('')}
