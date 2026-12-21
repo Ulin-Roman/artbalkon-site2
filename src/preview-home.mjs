@@ -92,7 +92,8 @@ export function previewNav(path='/'){
  </div></div>
 </details>`;
  return [
-  sectionLink('Расчёт','ab-quick'),sectionLink('Наши работы','before-after'),serviceMenu,
+  path==='/osteklenie-kottedzhej/'?sectionLink('Расчёт','ab-quick'):sectionLink('Калькулятор','finishing-calculator'),
+  sectionLink('Наши работы','before-after'),serviceMenu,
   sectionLink('Отзывы','reviews'),sectionLink('Контакты','contacts')
  ].join('');
 }
