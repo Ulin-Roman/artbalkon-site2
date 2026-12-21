@@ -71,7 +71,7 @@ import {mountPhoneMask,phoneIsValid} from './phone-mask.mjs';
   return {href:'tel:+74951653905',text:'+7 (495) 165-39-05'};
  }
  function appendContactEmail(container,form){
-  if(form.matches('#ab-contact-form,#ab-mini-form,.final-lead-form,[data-calc-lead],[data-lead-form="callback-popup"]'))return;
+  if(form.matches('#gift-lead-modal form,#ab-contact-form,#ab-mini-form,.final-lead-form,[data-calc-lead],[data-lead-form="callback-popup"]'))return;
   const email=$('footer a.contact-email[href^="mailto:"]');
   if(!email)return;
   const link=email.cloneNode(false);
@@ -252,7 +252,7 @@ import {mountPhoneMask,phoneIsValid} from './phone-mask.mjs';
  const quizControllers=new Map();
  document.querySelectorAll('[data-lead-form="quiz"]').forEach(form=>{
   let step=0,started=false;
-  const steps=[...form.querySelectorAll('[data-step]')],lastStep=Math.max(0,steps.length-1),stepCount=form.querySelector('[id^="step-count"]'),progress=form.querySelector('[id^="quiz-progress"]'),back=form.querySelector('.back-button'),next=form.querySelector('.quiz-next-button'),submit=form.querySelector('[type="submit"]');
+  const steps=[...form.querySelectorAll('[data-step]')],lastStep=Math.max(0,steps.length-1),stepCount=form.querySelector('[id^="step-count"]'),progress=form.querySelector('[id^="quiz-progress"]'),back=form.querySelector('.back-button'),submit=form.querySelector('[type="submit"]');
   const inline=form.hasAttribute('data-inline-estimate'),section=inline?form.closest('.project-estimate-section'):null,gallery=section?.querySelector('[data-estimate-gallery]'),previews=[...(section?.querySelectorAll('[data-estimate-preview]')||[])];
   const begin=()=>{if(!started){track('quiz_start',inline?{source:'inline_estimate'}:{});started=true;}};
   const syncPreview=()=>{
@@ -265,15 +265,47 @@ import {mountPhoneMask,phoneIsValid} from './phone-mask.mjs';
    if(!key||!previews.some(preview=>preview.dataset.estimatePreview===key))return;
    previews.forEach(preview=>preview.hidden=preview.dataset.estimatePreview!==key);
   };
-  const syncNextState=()=>{const current=steps[step];if(!current||!next)return;const radios=[...current.querySelectorAll('input[type="radio"][required]')],radioNames=[...new Set(radios.map(input=>input.name))],otherRequired=[...current.querySelectorAll('input[required]:not([type="radio"]),select[required],textarea[required]')].filter(input=>!input.closest('.honeypot')),ready=radioNames.every(name=>radios.some(input=>input.name===name&&input.checked))&&otherRequired.every(input=>input.checkValidity());next.classList.toggle('is-ready',ready);next.disabled=!ready;next.setAttribute('aria-disabled',String(!ready));};
-  const showStep=(index,focus=true)=>{step=Math.max(0,Math.min(lastStep,index));steps.forEach((el,i)=>el.hidden=i!==step);stepCount.textContent=`Шаг ${step+1} из ${steps.length}`;progress.max=steps.length;progress.value=step+1;back.disabled=step===0;next.hidden=step===lastStep;submit.hidden=step!==lastStep;form.querySelector('.form-error').textContent='';syncPreview();syncNextState();if(focus)steps[step]?.querySelector('legend,input[name="name"]')?.focus({preventScroll:true});};
+  let pendingStep;
+  const showStep=(index,focus=true)=>{
+   clearTimeout(pendingStep);
+   step=Math.max(0,Math.min(lastStep,index));
+   steps.forEach((el,i)=>el.hidden=i!==step);
+   stepCount.textContent='Шаг '+(step+1)+' из '+steps.length;
+   progress.max=steps.length;progress.value=step+1;
+   back.hidden=back.disabled=step===0;
+   submit.hidden=step!==lastStep;
+   form.querySelector('.form-error')?.replaceChildren();
+   syncPreview();
+   if(focus)steps[step]?.querySelector('legend,input[name="name"],input[name="phone"]')?.focus({preventScroll:true});
+  };
   const advance=()=>{begin();if(validate(form,steps[step]))showStep(Math.min(lastStep,step+1));};
   const controller={form,steps,lastStep,begin,showStep,advance,currentStep:()=>step,atLastStep:()=>step===lastStep};quizControllers.set(form,controller);
-  form.addEventListener('change',()=>{begin();syncPreview();syncNextState();form.querySelector('.form-error')?.replaceChildren();});
-  form.addEventListener('input',()=>{begin();syncNextState();});
-  next?.addEventListener('click',advance);back?.addEventListener('click',()=>showStep(Math.max(0,step-1)));
-  form.addEventListener('keydown',e=>{if(e.key==='Enter'&&step<lastStep&&e.target.tagName==='INPUT'){e.preventDefault();if(next&&!next.disabled)advance();}});
-  if(inline)form.addEventListener('reset',()=>requestAnimationFrame(()=>showStep(0,false)));
+  form.addEventListener('change',()=>{begin();syncPreview();form.querySelector('.form-error')?.replaceChildren();});
+  form.addEventListener('input',begin);
+  back.addEventListener('click',()=>showStep(step-1));
+  form.addEventListener('keydown',e=>{
+   const radio=e.target;
+   if(step===lastStep||radio.type!=='radio'||!steps[step].contains(radio))return;
+   if(e.key!=='Enter'&&!(e.key===' '&&radio.checked))return;
+   e.preventDefault();
+   if(!e.repeat)radio.click();
+  });
+  // Click also fires when the same answer is selected again after Back.
+  form.addEventListener('click',event=>{
+   const radio=event.target;
+   if(step===lastStep||!radio.matches('input[type="radio"]:checked')||!steps[step].contains(radio))return;
+   begin();
+   syncPreview();
+   clearTimeout(pendingStep);
+   pendingStep=setTimeout(()=>{
+    if(radio.checked&&steps[step].contains(radio))advance();
+   },280);
+  });
+  form.closest('dialog')?.addEventListener('close',()=>clearTimeout(pendingStep));
+  form.addEventListener('reset',()=>{
+   clearTimeout(pendingStep);
+   requestAnimationFrame(()=>showStep(0,false));
+  });
   showStep(0,false);
  });
  const modalQuiz=quizDialog?.querySelector('[data-lead-form="quiz"]');
@@ -326,7 +358,7 @@ import {mountPhoneMask,phoneIsValid} from './phone-mask.mjs';
  });
  const context=document.modelContext;
  const serviceOptions=quiz?[...quiz.querySelectorAll('input[type="radio"][name="service"]')]:[];
- if(context?.registerTool&&serviceOptions.length&&primaryQuizController){const lifecycle=new AbortController();const serviceValues=serviceOptions.map(el=>el.value);try{Promise.resolve(context.registerTool({name:'start_balcony_calculation',description:'Открывает расчёт и выбирает необходимую работу. Не отправляет заявку.',inputSchema:{type:'object',properties:{service:{type:'string',enum:serviceValues}},required:['service'],additionalProperties:false},annotations:{readOnlyHint:false},execute(input){const option=serviceOptions.find(el=>el.value===input?.service);if(!option)throw Error('Неизвестная услуга');option.checked=true;primaryQuizController.begin();openQuiz(false);const optionStep=primaryQuizController.steps.findIndex(item=>item.contains(option));primaryQuizController.showStep(Math.min(primaryQuizController.lastStep,optionStep+1));return {service:option.value,step:primaryQuizController.currentStep()+1,totalSteps:primaryQuizController.steps.length,submitted:false};}},{signal:lifecycle.signal})).catch(()=>{});}catch{}window.addEventListener('pagehide',()=>lifecycle.abort(),{once:true});}
+ if(context?.registerTool&&serviceOptions.length&&primaryQuizController){const lifecycle=new AbortController();const serviceValues=serviceOptions.map(el=>el.value);try{Promise.resolve(context.registerTool({name:'start_balcony_calculation',description:'Открывает расчёт и выбирает необходимую работу. Не отправляет заявку.',inputSchema:{type:'object',properties:{service:{type:'string',enum:serviceValues}},required:['service'],additionalProperties:false},annotations:{readOnlyHint:false},execute(input){const option=serviceOptions.find(el=>el.value===input?.service);if(!option)throw Error('Неизвестная услуга');option.checked=true;primaryQuizController.begin();openQuiz(false);const unanswered=primaryQuizController.steps.findIndex(step=>step.querySelector('input[type="radio"][required]:invalid'));primaryQuizController.showStep(unanswered<0?primaryQuizController.lastStep:unanswered);return {service:option.value,step:primaryQuizController.currentStep()+1,totalSteps:primaryQuizController.steps.length,submitted:false};}},{signal:lifecycle.signal})).catch(()=>{});}catch{}window.addEventListener('pagehide',()=>lifecycle.abort(),{once:true});}
 
  const giftDialog=$('#gift-modal'),giftLead=$('#gift-lead-modal');
  if(document.querySelector('.gift-badge-icon'))import(new URL('gift-3d.js',siteBase).href).then(module=>module.mountGifts()).catch(()=>{});
