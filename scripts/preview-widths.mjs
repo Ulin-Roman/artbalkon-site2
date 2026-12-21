@@ -139,6 +139,11 @@ function verify(servicePaths){
      mapFrame.remove();
      test(w.getComputedStyle(find('a.contact-map-label')).pointerEvents==='auto','office link usable without the map');
      const benefits=[...d.querySelectorAll('.ab-offer li')];
+     const measure=find('.ab-offer .ab-measure');
+     test(measure?.textContent==='Замер — бесплатно!'&&measure.offsetWidth>0&&measure.nextElementSibling?.matches('ul')&&
+       measure.scrollWidth<=measure.clientWidth+1&&measure.getBoundingClientRect().bottom<=benefits[0].getBoundingClientRect().top,
+       'free measurement badge above the benefits');
+     test(benefits.every(item=>!/замер/i.test(item.textContent))&&benefits[0].textContent.includes('смету'),'estimate without duplicate measurement');
      test(benefits.length===4&&benefits.every(item=>w.getComputedStyle(item).fontWeight==='600'),'semibold hero benefits');
      if(!mobile){
        const nav=[...d.querySelectorAll('.desktop-nav > .nav-section-link,.desktop-nav > .ab-catalog > summary')];
@@ -263,7 +268,7 @@ function verify(servicePaths){
        }
        continue;
      }
-     test(!find('.ab-tagline')&&find('#ab-h1 + ul'),'benefits directly after heading');
+     test(!find('.ab-tagline')&&find('#ab-h1 + .ab-measure + ul'),'measurement and benefits directly after heading');
      const waste=find('.ab-offer li:nth-child(4)');
      test(waste.textContent==='Вывозим мусор после работ'&&waste.offsetWidth>0&&w.getComputedStyle(waste,'::before').content!=='none','waste removal benefit and checkmark');
      for(const btn of [phone,chat]){
