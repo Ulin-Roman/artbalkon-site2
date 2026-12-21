@@ -63,7 +63,7 @@ export function makePreviews(encoder){
   function update(tag,album=false){
     const src=tag.match(/\ssrc="(\/assets\/[\w./-]+)"/)?.[1];
     if(!src||tag.includes('data-src=')||src.includes('..'))return tag;
-    const owner=/^\/assets\/owner-projects\/(?:tg|pro|drive)-.+\.jpg$/.test(src);
+    const owner=/^\/assets\/owner-projects\/(?:tg|pro|drive)-.+\.(?:jpg|webp)$/.test(src);
     const consultant=src==='/assets/callback-consultant-v9-320.webp';
     const scene=tag.includes('data-calc-fallback');
     if(!owner&&!album&&!consultant&&!scene)return tag;
@@ -74,6 +74,14 @@ export function makePreviews(encoder){
       if(match)set.set(Number(match[2]),match[1]);
     }
     let sizes=tag.match(/\ssizes="([^"]+)"/)?.[1];
+    // Service-only images and original WebPs may not have a homepage thumbnail.
+    if(owner&&!set.size){
+      const width=Number(tag.match(/\bwidth="(\d+)"/)?.[1]);
+      if(!(width>320))return tag;
+      set.set(320,variant(src,320));
+      set.set(width,src);
+      sizes='(max-width:767px) 92vw, (max-width:1513px) 46vw, 652px';
+    }
     if(consultant){
       sizes='48px';
       set.set(112,variant(src,112));
@@ -90,7 +98,7 @@ export function makePreviews(encoder){
       for(const width of [192,448,688]){
         if(width<max&&!set.has(width))set.set(width,variant(src,width));
       }
-      if(owner)set.set(max,variant(src,max));
+      if(owner&&src.endsWith('.jpg'))set.set(max,variant(src,max));
       if(album)sizes='auto, '+sizes;
     }
     const candidates=[...set].sort(([a],[b])=>a-b).map(([w,url])=>url+' '+w+'w');
