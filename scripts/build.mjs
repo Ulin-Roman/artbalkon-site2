@@ -4,6 +4,7 @@ import {resolve,relative,join,sep} from 'node:path';
 import {createHash} from 'node:crypto';
 import {execFileSync,spawnSync} from 'node:child_process';
 import {optimizeCss,imageSource} from './optimize.mjs';
+import {makePreviews,splitSections} from './delivery.mjs';
 import {renderDirectFeed} from './direct-feed.mjs';
 import {deduplicatePublishedAssets} from './deduplicate-assets.mjs';
 import {heroImageSizes} from './hero-image-sizes.mjs';
@@ -30,7 +31,7 @@ function prepareProjectThumbs(html){
    const result=spawnSync(cmd,['-version'],{encoding:'utf8'});
    return result.status===0&&(cmd==='cwebp'||result.stdout.includes('ImageMagick'));
  });
- if(!encoder){console.warn('No WebP encoder available, keeping original project photos.');return;}
+ if(!encoder){console.warn('No WebP encoder available, keeping original project photos.');return null;}
  for(const source of inputs){
    const thumb=source.replace(/\.jpg$/,'-320.webp');
    const input='dist'+source,output='dist'+thumb;
@@ -41,6 +42,7 @@ function prepareProjectThumbs(html){
    projectThumbs.set(source,thumb);
  }
  console.log('Portfolio previews: '+projectThumbs.size+' WebP thumbnails built with '+encoder);
+ return encoder;
 }
 const optimizeHtml=(html,pagePath)=>html.replace(/https:\/\/[^"\s<>]+\/assets\/[^"\s<>]+/g,url=>{
  const asset='/assets/'+url.split('/assets/')[1],entry=responsiveImages[asset];
@@ -205,7 +207,7 @@ async function redirect(path,target,label){
  permanentRedirects.push({path,target});
 }
 const home=previewHome();
-prepareProjectThumbs(home);
+const responsivePreviews=makePreviews(prepareProjectThumbs(home));
 await page('/',home,{description:serviceSeo['balkon-pod-klyuch'].metaDescription,image:imageAsset('owner-projects/balcony-office-after.webp')});
 const bundledServiceSlugs=new Set(['balkon-pod-klyuch','krysha-nad-balkonom','mebel-dlya-balkona','elektrika-na-balkone']);
 // These pages offer an individual quote while their starting prices are hidden.
@@ -290,6 +292,10 @@ ErrorDocument 404 ${base}404.html
  <FilesMatch "\\.(?:webp|jpg|jpeg|png|svg|ico|woff2|mp4)$">
   Header set Cache-Control "public, max-age=604800"
  </FilesMatch>
+ # Only filenames versioned by their content can be immutable across releases.
+ <FilesMatch "^(?:ab-[a-f0-9]{16}-[0-9]+\\.webp|sections-[a-f0-9]{12}\\.css|preview-(?:home|form)-[A-Z0-9]+\\.(?:css|js))$">
+  Header set Cache-Control "public, max-age=31536000, immutable"
+ </FilesMatch>
 </IfModule>
 `;
  await writeFile('dist/.htaccess',normalizationRules+'\n'+performanceRules+'\n# Fallback for hosts without mod_rewrite.\n<IfModule !mod_rewrite.c>\n'+rules.join('\n')+'\n</IfModule>\n');
@@ -306,9 +312,23 @@ const sourceText=[
  await readFile('dist/calculator-scene.js','utf8'),await readFile('dist/gift-3d.js','utf8')
 ].join('\n');
 const cssResult=await optimizeCss((await readFile('public/styles.css','utf8'))+'\n'+(await readFile('public/styles-extra.css','utf8')),sourceText);
-await writeFile('dist/styles.css',baseCss(cssResult.code));
+const {core,sections}=splitSections(cssResult.code);
+const sectionCss=baseCss(sections);
+const sectionPath='/sections-'+fingerprint(sectionCss)+'.css';
+cssResult.code=core;
+await writeFile('dist/styles.css',baseCss(core));
+await writeFile('dist'+sectionPath,sectionCss);
+console.log('First screen CSS: '+Buffer.byteLength(core)+' bytes; sections: '+Buffer.byteLength(sections)+' bytes');
+// Keep the original stylesheet order before the page-specific overrides.
+// Legal and error pages have no separate hero, so load their styles normally.
+const lowerLink='<link rel="stylesheet" href="'+sectionPath+'">';
+const lowerAsync='<link rel="preload" as="style" href="'+sectionPath+'" onload="this.onload=null;this.rel=\'stylesheet\'"><noscript>'+lowerLink+'</noscript>';
 for(const {file,html,path} of pendingPages){
- await writeFile(file,baseHtml(optimizeHtml(html,path)));
+ const extra=html.includes('id="ab-quick"')?lowerAsync:lowerLink;
+ const withStyles=html.replace(/<link\b[^>]*href="\/styles\.css\?v=[^"]+"[^>]*>/,tag=>tag+extra);
+ if(!withStyles.includes(sectionPath))throw Error('Missing styles for '+path);
+ const optimized=responsivePreviews(optimizeHtml(withStyles,path));
+ await writeFile(file,baseHtml(optimized));
 }
 if(mailForms){
  await mkdir('dist/api',{recursive:true});
