@@ -4,9 +4,11 @@ import {mkdirSync,readFileSync,renameSync} from 'node:fs';
 import postcss from 'postcss';
 import selectorParser from 'postcss-selector-parser';
 
-// Only move rules which require a component below the portfolio. Leave shared
-// selectors, :not() / :has() arguments, keyframes and global styles in place.
-const lowerSection=/^(?:finish-calc|finishing|cost-calculator|quiz|reviews?|process-video|certificates?|final|contact-map|contact-location|retention|application|promotion|partner|service-page-faq|source-service|waste|home-advantages|trust|footer|comparison)(?:-|$)/;
+// Header-only rules never apply to the lower page. Shared selectors such as
+// .section and mixed selector lists must keep their original order in both
+// contexts, otherwise a component's early padding can override a later reset.
+const topOnly=/^(?:site-header|header|desktop-nav|nav-section|mobile-menu|menu-toggle|cookie-notice|hero-rating|ab-hero|ab-mini|skip-link)(?:-|$)/;
+const shared=/^(?:ab|card|container|turnkey-page|section|soft-section|before-after|button|brand|ui-icon|consent|form-error|honeypot|legal|eyebrow|scroll-top|gift-badge|gift-banner|gift-3d|landing-price|location-accent|messenger|telegram-messenger|max-messenger|phone|contact-email|reveal|is|menu-open|modal-open|no-js)(?:-|$)/;
 export function splitSections(css){
   const core=postcss.parse(css),sections=postcss.root();
   function split(parent,late){
@@ -17,8 +19,14 @@ export function splitSections(css){
         if(wrapper.nodes.length)late.append(wrapper);
         if(!node.nodes.length)node.remove();
       }else if(node.type==='rule'){
-        const selectors=selectorParser().astSync(node.selector).nodes;
-        if(selectors.every(s=>s.nodes.some(n=>n.type==='class'&&lowerSection.test(n.value)))){
+        // Ignore negated and relational pseudo-class arguments. Only a direct
+        // class in the selector is a necessary condition for it to match.
+        const groups=selectorParser().astSync(node.selector).nodes.map(selector=>
+          selector.nodes.filter(n=>n.type==='class').map(n=>n.value));
+        if(groups.every(classes=>classes.some(c=>topOnly.test(c))))continue;
+        if(groups.some(classes=>classes.every(c=>shared.test(c)||topOnly.test(c)))){
+          late.append(node.clone());
+        }else{
           node.remove();
           late.append(node);
         }
