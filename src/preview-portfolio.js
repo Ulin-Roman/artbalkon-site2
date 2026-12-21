@@ -60,7 +60,7 @@
    }else if(!pair){
      main.querySelector('span').remove();
    }
-   const labels=images.map((img,i)=>service?['После','До'][i]:pair?['До','После','Другой ракурс'][i]:img.dataset.stage);
+   const labels=images.map((img,i)=>service?['После','До'][i]:pair?(['До','После'][i]||'Другой ракурс'):img.dataset.stage);
    let current=0;
    // Give thumbnail clones a predictable size even before the grid is laid out.
    const thumbSizes='(max-width:767px) 22vw, 155px';
