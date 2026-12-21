@@ -80,6 +80,12 @@ function verify(servicePaths){
      };
      const phone=find('[data-ab-route="phone"]'),chat=find('[data-ab-route="messenger"]');
      const dialog=find('#ab-contact'),form=find('#ab-contact-form');
+     const checkCardHeading=card=>{
+       const title=card.querySelector('h3'),info=card.querySelector('.ab-project-info');
+       test(!card.querySelector('.ab-album-meta,.ab-kind,.ab-scope')&&title.nextElementSibling===info,'details beside title without metadata');
+       const a=title.getBoundingClientRect(),b=info.getBoundingClientRect();
+       test(a.right<b.left&&Math.abs((a.top+a.bottom)-(b.top+b.bottom))<3&&b.right<=card.getBoundingClientRect().right,'title and details fit side by side');
+     };
      const calc=()=>form.elements.namedItem('calculation').value;
      const submit=form.querySelector('[type="submit"]');
      const checkDialog=stage=>{
@@ -258,6 +264,7 @@ function verify(servicePaths){
          checkServiceTab(true);
          test(albums.length&&albums.every(c=>comparisons.contains(c)&&!c.classList.contains('ab-album')),'defer comparison albums until selected');
          const album=projects.querySelector('.ab-tg-work:not([hidden])');
+         checkCardHeading(album);
          const thumbs=album?.querySelectorAll('.ab-thumb');
          const title=album.querySelector('h3').textContent.trim();
          const quoteButton=album.querySelector('[data-ab-project]');
@@ -446,6 +453,7 @@ function verify(servicePaths){
      test(!more.offsetWidth&&socialLinks.offsetWidth>0&&socialLinks.querySelectorAll('a').length===2,'social links replace show more');
      for(const card of cards){
        const btn=card.querySelector('[data-ab-project]');
+       checkCardHeading(card);
        checkButton(btn,'project quote');
        test(btn.dataset.abProject===card.querySelector('h3').textContent.trim(),'card quote title');
        test(card.querySelector('.ab-photo img').offsetWidth>0&&card.scrollWidth<=card.clientWidth+1,'photo and card width');
@@ -508,6 +516,7 @@ function verify(servicePaths){
      comparisonsTab.click();
      checkTabs(false);
      fit('before and after panel');
+     d.querySelectorAll('#ab-comparisons .ab-work').forEach(checkCardHeading);
      const covers=[...d.querySelectorAll('#ab-comparisons .ab-pair .ab-photo img')];
      test(covers.length===3&&covers.every(img=>img.sizes.includes('92vw')&&img.sizes.endsWith('652px')),'comparison covers use card widths on first display');
      find('.ab-work:nth-child(2) .ab-photo').click();
