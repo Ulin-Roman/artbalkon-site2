@@ -179,7 +179,7 @@
    const more=root.querySelector('.ab-more');
    const projectPanel=root.querySelector('#ab-projects');
    const links=root.querySelector('.ab-work-links');
-   const filters=projectPanel.querySelector('.ab-work-filters');
+   const filters=root.querySelector('.ab-work-filters');
    const batch=4;
    let matching=projects;
    let visible=0;
@@ -195,6 +195,7 @@
        tab.tabIndex=isCurrent?0:-1;
        document.getElementById(tab.getAttribute('aria-controls')).hidden=!isCurrent;
      }
+     if(filters)filters.hidden=projectPanel.hidden;
      if(projectPanel.hidden){
        mountVisibleServices();
        root.querySelectorAll('.ab-work:not(.ab-album)').forEach((card,i)=>mountAlbum(card,'pair-'+i));
@@ -224,7 +225,6 @@
          visible=0;
          showMore();
        });
-       filters.hidden=false;
      }
      // Keep shared comparison links and browser history on the matching panel.
      function restoreComparison(){
