@@ -212,6 +212,8 @@ body.turnkey-page .ab-wrap.ab-hero{width:100%;padding-inline:calc((100% - var(--
 .turnkey-page a.contact-map-label strong{display:flex;align-items:center;gap:6px}
 .turnkey-page a.contact-map-label .button-arrow{margin:0;width:14px;height:14px;color:inherit;transform:rotate(-45deg)}
 .turnkey-page a.contact-map-label:is(:hover,:focus-visible) strong{text-decoration:underline}
+.quiz-intro .quiz-phone strong,.quiz-intro a.contact-email{color:#000}
+.quiz-intro .quiz-phone:is(:hover,:focus-visible) strong,.quiz-intro a.contact-email:is(:hover,:focus-visible){color:var(--ab-teal)}
 .final-links .big-phone:is(:hover,:focus-visible){color:#9df2eb}
 .final-social-icons,.contact-socials,.footer-social-icons{--messenger-size:40px;gap:12px}
 .final-links .final-email{display:block;width:fit-content;max-width:100%;margin:4px 0 12px;color:#fff;font-size:clamp(16px,1.5vw,19px);font-weight:600;line-height:1.5;overflow-wrap:anywhere}
