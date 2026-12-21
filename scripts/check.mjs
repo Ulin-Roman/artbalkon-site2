@@ -1,3 +1,4 @@
+import {serviceGalleries} from '../src/service-galleries.mjs';
 import {checkFaq} from './faq-check.mjs';
 import {checkMarkup} from './markup-check.mjs';
 import {newLandingDefinitions,newLandingSlugs,showHeroPrices} from '../src/landing-pages.mjs';
@@ -610,14 +611,25 @@ for(const file of pages){
   assert.ok(!responsiveImages['/'+asset]||responsiveImages['/'+asset].src==='/'+asset,file+' comparison still loads an unoptimized source');
  }
  const comparisonPairs=[...galleryHtml.matchAll(/data-before="([^"]+)" data-after="([^"]+)"/g)].map(match=>match[1]+'|'+match[2]);
- if(staticOnly&&localPath==='otdelka-balkona-pvh-panelyami/index.html'){
-  const pvc=html.match(/<section class="pvc-works"[\s\S]*?<\/section>/)?.[0]||'';
-  const photos=Array.from(pvc.matchAll(/<img src="([^"]+\/owner-projects\/drive-pvc-[\w-]+\.(?:webp|jpg))"/g),m=>m[1]);
-  assert.equal(new Set(photos).size,18,'PVC gallery needs 18 distinct owner photos');
-  assert.equal((pvc.match(/<img\b/g)||[]).length,photos.length,'Only PVC photos in this gallery');
-  assert.equal(comparisonPairs.length,0,'PVC gallery must not mix in comparisons');
-  assert.doesNotMatch(html,/id="ab-projects"/,'No mixed project cards on the PVC page');
-  assert.ok(pvc.includes('href="#finishing-calculator"')&&pvc.includes('data-quiz-open'),'PVC estimate and consultation');
+ const serviceGallery=staticOnly&&serviceGalleries[localPath.replace(/\/index\.html$/,'')];
+ if(serviceGallery){
+  const grid=html.match(/<section class="pvc-works"[\s\S]*?<\/section>/)?.[0]||'';
+  const links=Array.from(grid.matchAll(/<a class="pvc-photo" href="([^"]+)"/g),m=>m[1]);
+  assert.ok(links.length&&new Set(links).size===links.length,file+' distinct gallery photos');
+  assert.deepEqual(links,serviceGallery.photos.map(([src])=>base+'assets/'+src),file+' only the selected service images');
+  assert.equal((grid.match(/<img\b/g)||[]).length,links.length,file+' no extra photos');
+  assert.equal((grid.match(/<li>/g)||[]).length,3,file+' three service benefits');
+  assert.equal(comparisonPairs.length,0,file+' no mixed comparisons');
+  assert.doesNotMatch(html,/id="ab-projects"/,file+' no unrelated projects');
+  assert.ok(grid.includes(serviceGallery.individual?'data-service-estimate':'href="#finishing-calculator"')&&grid.includes('data-quiz-open'),file+' estimate and consultation');
+  if(serviceGallery.examples){
+   assert.ok(grid.includes('иллюстраций')&&!grid.includes('Наши работы'),file+' label design examples');
+   assert.ok(links.every(link=>link.includes('/landing-gallery-v1/')),file+' service design examples');
+  }else assert.ok(links.every(link=>/\/(?:owner-projects\/|service-gallery-v2\/real-after-)/.test(link)),file+' verified photos only');
+  if(localPath==='otdelka-balkona-pvh-panelyami/index.html'){
+   assert.equal(links.length,18,'Keep all 18 PVC photos');
+   assert.ok(links.every(src=>src.includes('/owner-projects/drive-pvc-')),'Only PVC photos in this gallery');
+  }
  }else if(html.includes('service-page-faq'))assert.ok(comparisonPairs.length>=1,file+' must have relevant before/after examples');
  if(comparisonPairs.length)assert.equal(new Set(comparisonPairs).size,comparisonPairs.length,file+' repeats before/after images');
  for(const m of html.matchAll(/\s(?:href|src|poster|data-(?:src|poster|mobile-src|mobile-poster))="([^"<>]+)"/g)){

@@ -154,7 +154,7 @@ function verify(servicePaths){
      }
      const slug=frame.hasAttribute('data-service')?w.location.pathname.split('/').filter(Boolean).at(-1):'';
      const coldSection=['holodnoe-osteklenie','razdvizhnoe-osteklenie'].includes(slug);
-     if(coldSection||slug==='osteklenie-balkonov'||!slug){
+     if(slug==='osteklenie-balkonov'||!slug){
        const works=[...d.querySelectorAll('#ab-projects .ab-tg-work')];
        const cold=works.filter(card=>card.querySelector('.ab-photo img[src*="/owner-projects/drive-cold-"]'));
        test(cold.length>0,'cold glazing work in portfolio');
@@ -163,7 +163,7 @@ function verify(servicePaths){
          const {abProject,abService}=card.querySelector('[data-ab-project]').dataset;
          test(abProject&&!names.has(abProject),'unique cold glazing project');
          names.add(abProject);
-         test(abService===(coldSection?'Только остекление':slug?'Холодное':'Остекление'),'cold glazing quote preset');
+         test(abService===(slug?'Холодное':'Остекление'),'cold glazing quote preset');
          const photos=[card.querySelector('.ab-photo img'),...(card.querySelector('template')?.content.querySelectorAll('img')||[])];
          test(photos.every(img=>img.alt&&img.sizes&&img.srcset.includes(',')&&img.loading==='lazy'),'responsive cold glazing images');
        }
@@ -184,6 +184,8 @@ function verify(servicePaths){
        fit('service hero');
        const preset={
          'holodnoe-osteklenie':['glazing','cold'],
+         'razdvizhnoe-osteklenie':['glazing','cold'],
+         'otdelka-balkona-derevom':['walls','parquet'],
          'otdelka-balkona-pvh-panelyami':['walls','pvc'],
          'otdelka-balkona-vagonkoj':['walls','lining'],
          'otdelka-balkona-kvarcvinilom':['floor','vinyl']
@@ -197,68 +199,68 @@ function verify(servicePaths){
          test(projectsTab.getAttribute('aria-selected')===String(ready)&&comparisonsTab.getAttribute('aria-selected')===String(!ready),'selected service tab');
          test(!!projects.offsetWidth===ready&&!!comparisons.offsetWidth===!ready,'visible service panel');
        };
-       if(slug==='otdelka-balkona-pvh-panelyami'){
+       if(find('.pvc-works')){
          servicePortfolios++;
          const tiles=[...d.querySelectorAll('#before-after .pvc-photo')];
          const more=find('.pvc-more'),viewer=find('.ab-gallery');
-         test(!projects&&!albums.length&&tiles.length===18,'dedicated PVC portfolio');
-         test(tiles.every(t=>t.querySelector('img')?.srcset.includes(',')&&t.querySelector('img').loading==='lazy'),'responsive PVC photos');
-         for(const n of [6,12,18]){
-           if(n>6)more.click();
-           test(tiles.filter(t=>t.offsetWidth).length===n&&more.hidden===(n===18),'PVC photo batch '+n);
+         const total=tiles.length;
+         test(!projects&&!albums.length&&total>0,'dedicated service gallery');
+         test(tiles.every(t=>t.querySelector('img')?.srcset.includes(',')&&t.querySelector('img').loading==='lazy'),'responsive service photos');
+         if(coldSection)test(tiles.every(t=>t.href.includes('/owner-projects/drive-cold-')),'cold and sliding glazing only');
+         if(slug==='otdelka-balkona-vagonkoj')test(total===3&&find('.pvc-photo [data-service-image="ceiling"]'),'lining and ceiling detail');
+         for(let shown=0;shown<total;shown+=6){
+           if(shown)more.click();
+           const n=Math.min(shown+6,total);
+           test(tiles.filter(t=>t.offsetWidth).length===n&&more.hidden===(n===total),'service photo batch '+n);
          }
-         tiles[6].click();
-         test(viewer.open&&find('.ab-gallery-image img').src===tiles[6].href,'open selected PVC photo');
-         find('.ab-gallery-nav button:last-child').click();
-         test(find('.ab-gallery-image img').src===tiles[7].href,'next PVC photo');
-         find('.ab-dismiss').click();
+         const index=total>6?6:0;
+         const photo=i=>tiles[i].querySelector('img').src;
+         tiles[index].click();
+         test(viewer.open&&find('.ab-gallery-image img').src===photo(index),'open selected service photo');
+         test(find('#ab-gallery-name').textContent===find('#pvc-title').textContent,'gallery title matches service');
+         test(find('.ab-gallery-nav').hidden===(total===1),'single photo navigation');
+         if(total>1){
+           find('.ab-gallery-nav button:last-child').click();
+           test(find('.ab-gallery-image img').src===photo((index+1)%total),'next service photo');
+         }
+         if(find('[data-service-estimate]')){
+           viewer.querySelector('.ab-gallery-quote').click();
+           checkDialog('individual service estimate');
+           test(!viewer.open&&calc().includes(topic),'service topic in quote');
+           if(slug==='osteklenie-kottedzhej')test(calc().includes('Дом'),'cottage estimate object');
+           closeDialog();
+         }else{
+           find('.ab-dismiss').click();
+           test(find('.pvc-calculate').hash==='#finishing-calculator'&&find('#finishing-calculator'),'service calculator link');
+         }
          find('.pvc-actions [data-quiz-open]').click();
-         test(find('#quiz-modal').open,'open PVC consultation');
+         test(find('#quiz-modal').open,'open service consultation');
          find('#quiz-modal .quiz-modal-close').click();
-         fit('expanded PVC gallery');
+         fit('expanded service gallery');
        }else if(projects){
          servicePortfolios++;
          checkServiceTab(true);
          test(albums.length&&albums.every(c=>comparisons.contains(c)&&!c.classList.contains('ab-album')),'defer comparison albums until selected');
          const album=projects.querySelector('.ab-tg-work:not([hidden])');
          const thumbs=album?.querySelectorAll('.ab-thumb');
-         const cottage=slug==='osteklenie-kottedzhej';
          const title=album.querySelector('h3').textContent.trim();
          const quoteButton=album.querySelector('[data-ab-project]');
-         const {abProject,abService,abObject}=quoteButton.dataset;
+         const {abProject,abService}=quoteButton.dataset;
          test(title&&abProject===title&&abService,'service project quote metadata');
          // Force a different choice so the default cannot mask a broken project preset.
          [...form.elements.namedItem('service')].find(input=>input.value!==abService).click();
-         if(cottage){
-           test(!thumbs.length&&album.querySelector('.ab-thumbs').hidden&&album.querySelector('.ab-album-forward').hidden,'single cottage photo');
-           test(abObject==='Дом'&&abService==='Нужен совет'&&quoteButton.textContent==='Рассчитать остекление дома','cottage quote preset');
-           [...form.elements.namedItem('object')].find(input=>input.value!==abObject).click();
-         }else{
-           test(thumbs.length>=2&&thumbs[1].offsetWidth,'service project thumbnails');
-           thumbs[1].click();
-         }
-         const selected=cottage?album.querySelector('.ab-photo img'):thumbs[1].querySelector('img');
+         test(thumbs.length>=2&&thumbs[1].offsetWidth,'service project thumbnails');
+         thumbs[1].click();
+         const selected=thumbs[1].querySelector('img');
          album.querySelector('.ab-photo').click();
          const gallery=find('.ab-gallery');
          test(gallery.open&&find('#ab-gallery-name').textContent===title&&find('.ab-gallery-image img').src===selected.src,'selected service album photo');
-         if(cottage)test(gallery.querySelector('.ab-gallery-nav').hidden,'no navigation for single house photo');
          gallery.querySelector('.ab-btn').click();
          checkDialog('service project quote');
          const data=new w.FormData(form);
          test(!gallery.open&&data.get('service')===abService&&calc().includes(abService),'service project estimate selection');
-         if(cottage)test(data.get('object')==='Дом'&&calc().includes('Дом'),'cottage estimate object');
          test(find('[data-ab-case]').textContent.includes(title)&&calc().includes(title),'service project name in estimate');
          closeDialog();
-         if(slug==='otdelka-balkona-vagonkoj'){
-           const cards=projects.querySelectorAll('.ab-tg-work');
-           test(cards.length===2&&thumbs.length===2,'two lining projects and two balcony photos');
-           const ceilingButton=cards[1].querySelector('button.ab-photo'),ceiling=ceilingButton?.querySelector('img');
-           test(ceiling?.dataset.abFocus==='ceiling'&&ceiling.srcset&&ceiling.loading==='lazy','responsive ceiling detail');
-           test([...cards].every(c=>c.querySelector('[data-ab-project]').dataset.abService==='Только отделку'),'lining estimate preset');
-           ceilingButton.click();
-           test(gallery.open&&find('.ab-gallery-image img').src===ceiling.src&&gallery.querySelector('.ab-gallery-nav').hidden,'single ceiling photo');
-           find('.ab-dismiss').click();
-         }
          comparisonsTab.click();
          checkServiceTab(false);
        }
@@ -272,23 +274,6 @@ function verify(servicePaths){
        if(projects){
          projectsTab.click();
          checkServiceTab(true);
-         if(coldSection){
-           const works=[...projects.querySelectorAll('.ab-tg-work')];
-           const more=projects.querySelector('.ab-more');
-           for(let shown=4;shown<works.length;shown+=4){
-             test(!more.hidden,'more glazing projects available');
-             more.click();
-           }
-           test(more.hidden&&works.every(card=>card.offsetWidth),'all glazing projects visible');
-           const single=works.find(card=>!card.querySelector('template')?.content.querySelector('img'));
-           if(single){
-             const cover=single.querySelector('.ab-photo');
-             cover.click();
-             test(find('.ab-gallery').open&&find('.ab-gallery-image img').src===cover.querySelector('img').src,'open single glazing photo');
-             find('.ab-dismiss').click();
-           }
-           fit('expanded glazing portfolio');
-         }
        }
        const dimension=find('.ab-count label:nth-child(2) input,.ab-length label:nth-child(2) input');
        dimension.click();
@@ -517,7 +502,7 @@ function verify(servicePaths){
      if(mobile)find('.mobile-menu-close').click();
      log.textContent+=' '+frame.width+'px '+lines+' lines, CTA '+cta+'px.';
     }
-    if(servicePortfolios!==16)throw Error('Expected 16 services with portfolios, got '+servicePortfolios);
+    if(servicePortfolios!==servicePaths.length)throw Error('Expected a portfolio on each service page, got '+servicePortfolios);
     log.textContent+=' '+servicePaths.length+' services, '+servicePortfolios+' service portfolios, portfolio tabs, gallery, project quotes, gift placement, both badges, modal validation, phone, Telegram, MAX, WhatsApp and SMS checked at every width.';
     // Exercise every stylesheet at every breakpoint, reusing the loaded documents.
     const screens=[...new Set(frames.map(f=>Number(f.width))),844,1920];
@@ -537,9 +522,9 @@ function verify(servicePaths){
         const pvc=doc.querySelector('.pvc-grid');
         if(pvc){
           const columns=[...pvc.children].filter(t=>t.offsetTop===pvc.firstElementChild.offsetTop).length;
-          if(columns!==(px<=767?2:3))throw Error('PVC column count at '+px+'px: '+columns);
+          if(columns!==Math.min(pvc.children.length,px<=767?2:3))throw Error('Service column count at '+px+'px: '+columns);
           for(const action of doc.querySelectorAll('.pvc-actions .button')){
-            if(!action.offsetWidth||action.scrollWidth>action.clientWidth+1)throw Error('PVC action layout at '+px+'px');
+            if(!action.offsetWidth||action.scrollWidth>action.clientWidth+1)throw Error('Service action layout at '+px+'px');
           }
         }
         if(!frame.hasAttribute('data-legal'))checkReviews(frame);
