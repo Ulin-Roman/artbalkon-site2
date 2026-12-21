@@ -24,16 +24,17 @@ test('service page omits the already known service and uses three steps',()=>{co
 test('furniture quiz supports balconies and loggias',()=>{const markup=quiz(services.find(s=>s.slug==='mebel-dlya-balkona'));assert.match(markup,/Где нужна встроенная мебель/);assert.doesNotMatch(markup,/type="hidden" name="object"/);assert.match(markup,/value="Балкон"/);assert.match(markup,/value="Лоджия"/);for(const object of ['Балкон','Лоджия'])assert.equal(validateLead({...valid(),object,service:'Мебель для балконов и лоджий'}).object,object);});
 test('project consultation keeps the project context',()=>{const markup=quizModal(projects[0]);assert.match(markup,/Получите\s+<br>консультацию/);assert.match(markup,/type="hidden" name="service" value="Утепление и отделка"/);assert.match(markup,/data-total-steps="2"/);});
 
-test('consultations preselect the first answer and consent but leave contact details empty',()=>{
+test('consultations wait for a choice, retain consent and leave contacts empty',()=>{
  const contexts=[['general',quiz()],['home modal',quizModal(null,{withGlazingChoice:true})],['project modal',quizModal(projects[0])],...services.flatMap(service=>[[service.slug,quiz(service,{withGift:service.slug==='holodnoe-osteklenie'})],[service.slug+' modal',quizModal(service)]])];
  for(const [label,markup] of contexts){
   const inputs=[...markup.matchAll(/<input\b([^>]*)>/g)].map(([,tag])=>Object.fromEntries([...tag.matchAll(/(?:^|\s)([\w:-]+)(?:="([^"]*)")?/g)].map(([,key,value])=>[key,value===undefined?true:value])));
   const radios=inputs.filter(input=>input.type==='radio'),names=[...new Set(radios.map(input=>input.name))];
   assert.ok(names.length,label+': question choices exist');
+  assert.doesNotMatch(markup,/quiz-next|>Далее/u,label+': consultations advance on selection');
   for(const name of names){
    const group=radios.filter(input=>input.name===name);
    assert.ok(group.every(input=>input.required),label+': '+name+' remains required');
-   assert.deepEqual(group.filter(input=>input.checked),[group[0]],label+': only the first '+name+' answer is selected');
+   assert.ok(group.every(input=>!input.checked),label+': no default answer for '+name);
   }
   const consent=inputs.filter(input=>input.name==='consent');
   assert.equal(consent.length,1,label+': one consent control');
@@ -158,7 +159,7 @@ test('home calculation quiz preserves photos, ordered questions, gifts and valid
   assert.deepEqual(new Set(gifts.map(input=>input.value)),new Set(['Светильник и розетки','Тёплый пол','Потолочная сушилка','Подарочная карта']),label+': offer the four supported gifts');
   assert.equal(gifts.length,4,label+': one choice per gift');
   assert.equal(gifts.find(input=>input.value==='Подарочная карта')['data-estimate-photo'],'gift-4',label+': gift card uses its dedicated preview');
-  for(const group of [details,...knownObject?[]:[object],timing,gifts]){assert.ok(group.every(input=>input.type==='radio'&&input.required),label+': preserve required radio choices');assert.deepEqual(group.filter(input=>input.checked),[group[0]],label+': default to only the first choice');}
+  for(const group of [details,...knownObject?[]:[object],timing,gifts]){assert.ok(group.every(input=>input.type==='radio'&&input.required),label+': preserve required radio choices');assert.ok(group.every(input=>!input.checked),label+': wait for an explicit choice');}
   const giftStage=stages.at(-2),finalStage=stages.at(-1);
   assert.deepEqual(giftStage.inputs,gifts,label+': the gift stage contains only gift choices');
   assert.equal(finalStage.attributes['data-estimate-stage'],'contact',label+': contacts are the final separate stage');
@@ -176,7 +177,7 @@ test('home calculation quiz preserves photos, ordered questions, gifts and valid
   }
   const previews=[...markup.matchAll(/<figure\b([^>]*)>/g)].map(([,tag])=>attributes(tag)).filter(tag=>tag['data-estimate-preview']);
   const previewKeys=previews.map(tag=>tag['data-estimate-preview']);
-  assert.deepEqual(previews.filter(tag=>!Object.hasOwn(tag,'hidden')).map(tag=>tag['data-estimate-preview']),[(knownObject?details:object)[0]['data-estimate-photo']],label+': initial photo matches the first selected choice');
+  assert.deepEqual(previews.filter(tag=>!Object.hasOwn(tag,'hidden')).map(tag=>tag['data-estimate-preview']),[(knownObject?details:object)[0]['data-estimate-photo']],label+': initial photo previews the first option');
   assert.equal(new Set(previewKeys).size,previewKeys.length,label+': preview keys are unique');
   for(const choice of [...details,...gifts,...(knownObject?[]:object)])assert.ok(choice['data-estimate-photo']&&previewKeys.includes(choice['data-estimate-photo']),label+': selected objects, goals and gifts have matching photos');
   if(!knownObject){
@@ -195,8 +196,8 @@ test('home calculation quiz preserves photos, ordered questions, gifts and valid
   const back=buttons.find(button=>button.class?.split(/\s+/).includes('back-button'));
   const next=buttons.find(button=>button.class?.split(/\s+/).includes('quiz-next-button'));
   const submit=buttons.filter(button=>button.type==='submit');
-  assert.ok(back?.disabled&&next&&!next.disabled,label+': first answer enables Next while Back stays disabled');
-  assert.ok(back.type==='button'&&next.type==='button'&&!next.hidden,label+': navigation advances without submitting');
+  assert.ok(back?.disabled&&back.hidden&&back.type==='button',label+': Back stays hidden and disabled on step one');
+  assert.equal(next,undefined,label+': choosing an answer advances the calculation without a Next button');
   assert.equal(submit.length,1,label+': one final submit action');
   assert.ok(submit[0].hidden,label+': submission is hidden before contacts');
   const input={...valid(),service:service[0].value,object:object[0].value,timing:timing[0].value,gift:gifts[0].value};
@@ -236,7 +237,7 @@ test('service routes retain their previous consultation questions and valid lead
   if(withGift){
    assert.deepEqual(gifts,['Светильник и розетки','Тёплый пол','Потолочная сушилка','Подарочная карта'],label+': offer all four accepted gifts');
    assert.ok(fields('gift').every(input=>input.type==='radio'&&input.required),label+': preserve required gift choices');
-   assert.deepEqual(fields('gift').filter(input=>input.checked),[fields('gift')[0]],label+': default to the first gift');
+   assert.ok(fields('gift').every(input=>!input.checked),label+': no preselected gift');
    assert.match(block,/>Электрика<\/span>/,label+': use the promotional display label');
    const steps=[...block.matchAll(/<fieldset\b[^>]*>([\s\S]*?)<\/fieldset>/g)].map(([,body])=>inputsIn(body));
    assert.equal(steps.length,4,label+': four separate steps');
