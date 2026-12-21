@@ -26,7 +26,7 @@ const preciselySizedDesktopHeroPaths=new Set(['/','/uteplenie-balkonov/','/otdel
 // untouched for the gallery. A local build without an encoder still uses JPEG.
 const projectThumbs=new Map();
 function prepareProjectThumbs(html){
- const inputs=new Set(Array.from(html.matchAll(/<img src="(\/assets\/owner-projects\/tg-[a-z0-9-]+\.jpg)"/g),m=>m[1]));
+ const inputs=new Set(Array.from(html.matchAll(/<img src="(\/assets\/owner-projects\/(?:tg|drive)-[a-z0-9-]+\.jpg)"/g),m=>m[1]));
  const encoder=['magick','convert','cwebp'].find(cmd=>{
    const result=spawnSync(cmd,['-version'],{encoding:'utf8'});
    return result.status===0&&(cmd==='cwebp'||result.stdout.includes('ImageMagick'));
