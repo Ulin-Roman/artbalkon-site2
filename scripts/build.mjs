@@ -327,8 +327,12 @@ console.log('First screen CSS: '+Buffer.byteLength(core)+' bytes; sections: '+Bu
 const lowerLink='<link rel="stylesheet" href="'+sectionPath+'">';
 const lowerAsync='<link rel="preload" as="style" href="'+sectionPath+'" onload="this.onload=null;this.rel=\'stylesheet\'"><noscript>'+lowerLink+'</noscript>';
 for(const {file,html,path} of pendingPages){
- const extra=html.includes('id="ab-quick"')?lowerAsync:lowerLink;
- const withStyles=html.replace(/<link\b[^>]*href="\/styles\.css\?v=[^"]+"[^>]*>/,tag=>tag.replace(/\/styles\.css\?v=[^"]+/,criticalPath)+extra);
+ // Documents and the error page use the full, ordered stylesheet.
+ if(!html.includes('id="ab-quick"')){
+  await writeFile(file,baseHtml(optimizeHtml(html,path)));
+  continue;
+ }
+ const withStyles=html.replace(/<link\b[^>]*href="\/styles\.css\?v=[^"]+"[^>]*>/,tag=>tag.replace(/\/styles\.css\?v=[^"]+/,criticalPath)+lowerAsync);
  if(!withStyles.includes(sectionPath))throw Error('Missing styles for '+path);
  const optimized=responsivePreviews(optimizeHtml(withStyles,path));
  await writeFile(file,baseHtml(optimized));
