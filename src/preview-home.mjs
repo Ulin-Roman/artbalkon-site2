@@ -7,7 +7,8 @@ const portfolio=readFileSync(new URL('./preview-portfolio.html',import.meta.url)
 const gallery=readFileSync(new URL('./preview-gallery.html',import.meta.url),'utf8');
 
 function renderPortfolio(esc,projectDisplayTitle){
- const cards=previewProjects.map(project=>{
+ // Match the first batch before the deferred gallery script runs.
+ const cards=previewProjects.map((project,index)=>{
    const title=esc(projectDisplayTitle(project));
    const photos=project.photos.map(({file,alt,stage})=>{
      const src='/assets/owner-projects/'+file;
@@ -17,7 +18,7 @@ function renderPortfolio(esc,projectDisplayTitle){
      return `<img src="${esc(src)}"${variants} width="${width}" height="${height}" loading="lazy" decoding="async" alt="${esc(alt)}"${note}>`;
    });
    const action=project.object==='Лоджия'?'Рассчитать похожую лоджию':'Рассчитать похожий балкон';
-   return `<article class="ab-tg-work">
+   return `<article class="ab-tg-work"${index>=4?' hidden':''}>
      <button class="ab-photo" type="button" aria-haspopup="dialog" aria-label="Смотреть фото проекта «${title}»">
        ${photos[0]}<span>${photos.length} фото</span>
      </button>
