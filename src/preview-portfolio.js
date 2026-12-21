@@ -62,12 +62,15 @@
    }
    const labels=images.map((img,i)=>service?['После','До'][i]:pair?['До','После','Другой ракурс'][i]:img.dataset.stage);
    let current=0;
+   // Give thumbnail clones a predictable size even before the grid is laid out.
+   const thumbSizes='(max-width:767px) 22vw, 155px';
+   if(service&&images[1]?.srcset)images[1].sizes=thumbSizes;
    const thumbs=images.map((img,i)=>{
      const thumb=control('ab-thumb','Фото '+(i+1)+' из '+images.length+'. '+img.alt);
      const small=img.cloneNode();
      small.alt='';
      small.loading='lazy';
-     if(small.srcset)small.sizes='auto, (max-width:767px) 22vw, 155px';
+     if(small.srcset)small.sizes=thumbSizes;
      thumb.append(small);
      thumb.addEventListener('click',()=>select(i));
      row.append(thumb);
@@ -307,7 +310,7 @@
      small.loading='lazy';
      small.decoding='async';
      small.fetchPriority='low';
-     if(small.srcset)small.sizes='auto, (max-width:760px) 84px, 100px';
+     if(small.srcset)small.sizes='(max-width:760px) 84px, 100px';
      thumb.append(small);
      thumb.addEventListener('click',()=>manual(i));
      rail.append(thumb);
