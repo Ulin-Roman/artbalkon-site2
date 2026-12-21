@@ -180,11 +180,13 @@
    const more=root.querySelector('.ab-more');
    const projectPanel=root.querySelector('#ab-projects');
    const links=root.querySelector('.ab-work-links');
+   const filters=projectPanel.querySelector('.ab-work-filters');
    const batch=4;
+   let matching=projects;
    let visible=0;
 
    function updateActions(){
-     more.hidden=visible===projects.length;
+     more.hidden=visible===matching.length;
      if(links)links.hidden=!projectPanel.hidden&&!more.hidden;
    }
    function selectTab(selected){
@@ -201,16 +203,30 @@
      updateActions();
    }
    function showMore(){
-     const start=visible;
-     visible=Math.min(projects.length,visible+batch);
-     projects.forEach((card,index)=>{
-       card.hidden=index>=visible;
-       if(index>=start&&index<visible)mountAlbum(card,index);
-     });
+     const next=matching.slice(visible,visible+batch);
+     for(const card of next){
+       card.hidden=false;
+       // Reuse the same album, selected photo and unique description ID across filters.
+       if(!card.classList.contains('ab-album'))mountAlbum(card,projects.indexOf(card));
+     }
+     visible+=next.length;
+     if(filters)filters.querySelector('[role="status"]').textContent='Показано '+visible+' из '+matching.length;
      updateActions();
    }
    if(projects.length){
      showMore();
+     if(filters){
+       const buttons=filters.querySelectorAll('button');
+       for(const button of buttons)button.addEventListener('click',()=>{
+         if(button.getAttribute('aria-pressed')==='true')return;
+         for(const option of buttons)option.setAttribute('aria-pressed',String(option===button));
+         for(const card of matching.slice(0,visible))card.hidden=true;
+         matching=button.value?projects.filter(card=>card.querySelector('[data-ab-project]').dataset.abService===button.value):projects;
+         visible=0;
+         showMore();
+       });
+       filters.hidden=false;
+     }
      // Keep shared comparison links and browser history on the matching panel.
      function restoreComparison(){
        const id=new URL(location.href).searchParams.get('case');
@@ -234,7 +250,7 @@
        });
      });
      more.addEventListener('click',event=>{
-       const firstNew=projects[visible];
+       const firstNew=matching[visible];
        showMore();
        if(!event.detail||more.hidden)firstNew?.querySelector('.ab-photo').focus({preventScroll:true});
      });

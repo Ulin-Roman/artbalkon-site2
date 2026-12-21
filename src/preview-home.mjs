@@ -7,7 +7,7 @@ import {serviceProjectsFor} from './service-portfolio.mjs';
 const [homeStart,projectTabs,homeEnd]=readFileSync(new URL('./preview-portfolio.html',import.meta.url),'utf8').split('<!--PROJECT_TABS-->');
 const gallery=readFileSync(new URL('./preview-gallery.html',import.meta.url),'utf8');
 
-function renderProjectTabs(esc,projectDisplayTitle,projects){
+function renderProjectTabs(esc,projectDisplayTitle,projects,filters=''){
  // Match the first batch before the deferred gallery script runs.
  const cards=projects.map((project,index)=>{
    const title=esc(projectDisplayTitle(project));
@@ -33,11 +33,17 @@ function renderProjectTabs(esc,projectDisplayTitle,projects){
      <button type="button" class="ab-btn" aria-haspopup="dialog" data-ab-project="${title}" data-ab-service="${esc(project.service)}" data-ab-object="${esc(project.object)}"${scope}>${action}</button>
    </article>`;
  });
- return projectTabs.replace('<!--READY_PROJECTS-->',()=>cards.join('\n'));
+ return projectTabs.replace('<!--PROJECT_FILTERS-->',filters).replace('<!--READY_PROJECTS-->',()=>cards.join('\n'));
 }
 
 function renderPortfolio(esc,projectDisplayTitle){
- return homeStart+renderProjectTabs(esc,projectDisplayTitle,previewProjects)+homeEnd;
+ // Match the service used in each project's estimate. The empty value clears the filter.
+ const choices=['','Остекление','Отделка','Утепление','Всё под ключ'];
+ const filters=`<div class="ab-work-filters" role="group" aria-label="Фильтр по виду работ" hidden>
+        ${choices.map(service=>`<button type="button" value="${service}" aria-pressed="${!service}" aria-controls="ab-project-grid">${service==='Всё под ключ'?'Под ключ':service||'Все работы'}</button>`).join('\n        ')}
+        <span role="status" aria-atomic="true"></span>
+      </div>`;
+ return homeStart+renderProjectTabs(esc,projectDisplayTitle,previewProjects,filters)+homeEnd;
 }
 
 export function servicePortfolio(slug,comparisons,esc,projectDisplayTitle){

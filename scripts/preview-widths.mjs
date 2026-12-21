@@ -171,6 +171,7 @@ function verify(servicePaths){
        if(slug==='osteklenie-balkonov')test([...featuredCold].every(name=>names.has(name)),'featured projects on general glazing page');
      }
      if(frame.hasAttribute('data-service')){
+       test(!find('.ab-work-filters'),'work filters only on the homepage');
        const topic=find('#ab-quick').dataset.abTopic;
        test(topic&&find('#quiz')&&!find('.landing-hero'),'shared hero and separate service consultation');
        test(find('#before-after')&&find('#reviews')&&find('#contacts'),'service navigation targets');
@@ -376,6 +377,38 @@ function verify(servicePaths){
        test(frame.width>=768?second.left>=first.right:second.top>=first.bottom,'responsive album columns');
      }
      if(inlineAlbums)test(cards.every((card,i)=>card.classList.contains('ab-album')===(i<batch)),'only visible albums mounted');
+     const filters=find('#ab-projects .ab-work-filters');
+     const options=[...filters.querySelectorAll('button')];
+     test(options.map(btn=>btn.textContent).join('|')==='Все работы|Остекление|Отделка|Утепление|Под ключ','homepage filter labels');
+     const checkFilter=(button,shown)=>{
+       const expected=cards.filter(card=>!button.value||card.querySelector('[data-ab-project]').dataset.abService===button.value);
+       test(expected.length>0&&options.every(opt=>opt.getAttribute('aria-pressed')===String(opt===button)),'active work filter');
+       const subset=new Set(expected.slice(0,shown));
+       test(cards.every(card=>card.hidden===!subset.has(card)),'matching projects for '+button.textContent);
+       test(more.hidden===(shown>=expected.length)&&!!socialLinks.offsetWidth===more.hidden,'filtered pagination');
+       test(filters.querySelector('[role="status"]').textContent==='Показано '+subset.size+' из '+expected.length,'filtered project count');
+       return expected.length;
+     };
+     checkFilter(options[0],batch);
+     for(const button of options.slice(1)){
+       button.click();
+       const count=checkFilter(button,batch);
+       for(let shown=batch;shown<count;shown+=batch){
+         more.click();
+         checkFilter(button,shown+batch);
+       }
+       button.click();
+       checkFilter(button,count);
+       comparisonsTab.click();
+       test(!filters.offsetWidth&&find('#ab-comparisons').offsetWidth,'comparison panel independent of filters');
+       projectsTab.click();
+       checkFilter(button,count);
+     }
+     options[0].click();
+     checkFilter(options[0],batch);
+     test(cards.every(card=>card.querySelectorAll('.ab-album-stage').length===1),'no duplicate or unclassified project albums');
+     test(new Set(cards.map(card=>card.querySelector('p').id)).size===cards.length,'unique description after filtering');
+     if(frame===frames[0])log.textContent+=' All work filters and pagination checked.';
      for(let shown=batch;shown<cards.length;shown+=batch){
        checkButton(more,'more projects');
        test(!socialLinks.offsetWidth,'hide social links until all projects are visible');
@@ -518,6 +551,14 @@ function verify(servicePaths){
         void frame.offsetWidth;
         if(frame.contentWindow.innerWidth!==px||doc.scrollWidth>doc.clientWidth+1){
           throw Error(frame.contentWindow.location.pathname+' '+px+'px: viewport '+frame.contentWindow.innerWidth+', overflow '+(doc.scrollWidth-doc.clientWidth));
+        }
+        if(frame===frames[0]){
+          const buttons=Array.from(doc.querySelectorAll('.ab-work-filters button'));
+          for(const btn of buttons){
+            if(btn.offsetHeight<44||btn.scrollWidth>btn.clientWidth+1)throw Error('Filter button at '+px+'px: '+btn.textContent);
+          }
+          const rows=new Set(buttons.map(b=>b.offsetTop));
+          if(rows.size!==(px<=720?2:1))throw Error('Filter rows at '+px+'px: '+rows.size);
         }
         const pvc=doc.querySelector('.pvc-grid');
         if(pvc){
