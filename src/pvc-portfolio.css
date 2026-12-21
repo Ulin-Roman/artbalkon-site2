@@ -34,6 +34,9 @@
  .pvc-photo img{transition:transform .28s ease}
  .pvc-photo:hover img{transform:scale(1.035)}
 }
+@media(min-width:901px){
+ .pvc-intro ul{justify-self:end;max-width:100%}
+}
 @media(max-width:900px){
  .pvc-intro{grid-template-columns:minmax(0,1fr);gap:16px}
  .pvc-intro p{max-width:none;margin-top:8px}
