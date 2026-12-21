@@ -143,7 +143,8 @@ function verify(servicePaths){
      test(measure?.textContent==='Замер — бесплатно!'&&measure.offsetWidth>0&&measure.nextElementSibling?.matches('ul')&&
        measure.scrollWidth<=measure.clientWidth+1&&measure.getBoundingClientRect().bottom<=benefits[0].getBoundingClientRect().top,
        'free measurement badge above the benefits');
-     test(benefits.every(item=>!/замер/i.test(item.textContent))&&benefits[0].textContent.includes('смету'),'estimate without duplicate measurement');
+     test(benefits.every(item=>!/замер|смету/i.test(item.textContent)&&item.offsetWidth>0&&item.scrollWidth<=item.clientWidth+1),'visible benefits without duplicate measurement or estimate');
+     test(benefits[0].textContent==='Фиксируем стоимость в договоре'&&benefits[2].textContent==='У нашей команды 15 лет опыта'&&benefits[3].textContent==='Вывозим мусор после работ','team experience before waste removal');
      test(benefits.length===4&&benefits.every(item=>w.getComputedStyle(item).fontWeight==='600'),'semibold hero benefits');
      if(!mobile){
        const nav=[...d.querySelectorAll('.desktop-nav > .nav-section-link,.desktop-nav > .ab-catalog > summary')];
@@ -200,20 +201,31 @@ function verify(servicePaths){
          test(albums.length&&albums.every(c=>comparisons.contains(c)&&!c.classList.contains('ab-album')),'defer comparison albums until selected');
          const album=projects.querySelector('.ab-tg-work:not([hidden])');
          const thumbs=album?.querySelectorAll('.ab-thumb');
-         test(thumbs?.length>=2&&thumbs[1].offsetWidth,'service project thumbnails');
+         const cottage=slug==='osteklenie-kottedzhej';
          const title=album.querySelector('h3').textContent.trim();
-         const {abProject,abService}=album.querySelector('[data-ab-project]').dataset;
+         const quoteButton=album.querySelector('[data-ab-project]');
+         const {abProject,abService,abObject}=quoteButton.dataset;
          test(title&&abProject===title&&abService,'service project quote metadata');
          // Force a different choice so the default cannot mask a broken project preset.
          [...form.elements.namedItem('service')].find(input=>input.value!==abService).click();
-         thumbs[1].click();
+         if(cottage){
+           test(!thumbs.length&&album.querySelector('.ab-thumbs').hidden&&album.querySelector('.ab-album-forward').hidden,'single cottage photo');
+           test(abObject==='Дом'&&abService==='Нужен совет'&&quoteButton.textContent==='Рассчитать остекление дома','cottage quote preset');
+           [...form.elements.namedItem('object')].find(input=>input.value!==abObject).click();
+         }else{
+           test(thumbs.length>=2&&thumbs[1].offsetWidth,'service project thumbnails');
+           thumbs[1].click();
+         }
+         const selected=cottage?album.querySelector('.ab-photo img'):thumbs[1].querySelector('img');
          album.querySelector('.ab-photo').click();
          const gallery=find('.ab-gallery');
-         test(gallery.open&&find('#ab-gallery-name').textContent===title&&find('.ab-gallery-image img').src===thumbs[1].querySelector('img').src,'selected service album photo');
+         test(gallery.open&&find('#ab-gallery-name').textContent===title&&find('.ab-gallery-image img').src===selected.src,'selected service album photo');
+         if(cottage)test(gallery.querySelector('.ab-gallery-nav').hidden,'no navigation for single house photo');
          gallery.querySelector('.ab-btn').click();
          checkDialog('service project quote');
          const data=new w.FormData(form);
          test(!gallery.open&&data.get('service')===abService&&calc().includes(abService),'service project estimate selection');
+         if(cottage)test(data.get('object')==='Дом'&&calc().includes('Дом'),'cottage estimate object');
          test(find('[data-ab-case]').textContent.includes(title)&&calc().includes(title),'service project name in estimate');
          closeDialog();
          if(slug==='otdelka-balkona-vagonkoj'){
@@ -483,7 +495,7 @@ function verify(servicePaths){
      if(mobile)find('.mobile-menu-close').click();
      log.textContent+=' '+frame.width+'px '+lines+' lines, CTA '+cta+'px.';
     }
-    if(servicePortfolios!==15)throw Error('Expected 15 services with portfolio tabs, got '+servicePortfolios);
+    if(servicePortfolios!==16)throw Error('Expected 16 services with portfolio tabs, got '+servicePortfolios);
     log.textContent+=' '+servicePaths.length+' services, '+servicePortfolios+' service portfolios, portfolio tabs, gallery, project quotes, gift placement, both badges, modal validation, phone, Telegram, MAX, WhatsApp and SMS checked at every width.';
     // Exercise every stylesheet at every breakpoint, reusing the loaded documents.
     const screens=[...new Set(frames.map(f=>Number(f.width))),844,1920];

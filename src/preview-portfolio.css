@@ -7,6 +7,8 @@
  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:stretch;width:100%;max-width:none
 }
 .ab-work-grid,.ab-service-comparisons{margin-top:28px}
+.ab-tg-grid>.ab-tg-work:only-child{grid-column:1/-1;justify-self:center;width:100%;max-width:686px}
+.ab-tg-grid>.ab-tg-work:only-child :is(.ab-album-stage,.ab-photo){aspect-ratio:4/3}
 .ab-work-grid>article,#before-after .before-after-card.ab-album{
  display:flex;flex-direction:column;min-width:0;padding:16px;border:1px solid #dfeaea;border-radius:22px;
  background:#fff;box-shadow:0 4px 18px #103d4e08;text-align:left;overflow:visible

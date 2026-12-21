@@ -2,6 +2,7 @@
 import {newLandingDisplayTitles} from './landing-pages.mjs';
 export const portfolioDisplayTitles = Object.freeze({
   ...newLandingDisplayTitles,
+  "ya-cottage-pines": "Коттедж с тёмными рамами в тон крыше",
   "lining-balcony": "Балкон со светлой вагонкой и местом для сушки белья",
   "lining-ceiling": "Лоджия с деревянным потолком и точечной подсветкой",
   "drive-cold-grove": "Балкон с отделкой под дерево и видом во двор",
