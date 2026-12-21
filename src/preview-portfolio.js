@@ -392,6 +392,7 @@
    album=project;
    active=album.current;
    dialog.querySelector('#ab-gallery-name').textContent=album.name;
+   quote.hidden=!!album.review;
    quote.title=album.request?.textContent.trim()||'Рассчитать стоимость';
    quote.setAttribute('aria-label',quote.title);
    rail.replaceChildren();
@@ -399,6 +400,18 @@
    nav.hidden=play.hidden=grid.hidden=counter.hidden=album.images.length<2;
    dialog.showModal();
    show(active);
+ }
+ for(const group of document.querySelectorAll('#reviews .review-photos')){
+   const images=[...group.querySelectorAll('img')];
+   const author=group.closest('.review-card').querySelector('.review-author strong').textContent;
+   group.querySelectorAll('a').forEach((link,current)=>{
+     link.setAttribute('aria-haspopup','dialog');
+     link.addEventListener('click',event=>{
+       if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+       event.preventDefault();
+       openViewer({review:true,name:'Фотографии к отзыву · '+author,images,current,labels:[]});
+     });
+   });
  }
  if(root.classList.contains('pvc-works')){
    const tiles=[...root.querySelectorAll('.pvc-photo')];

@@ -35,6 +35,8 @@ function verify(servicePaths){
    for(const [index,card] of cards.entries()){
      const paragraphs=card.querySelectorAll('p'),bounds=card.getBoundingClientRect();
      test(fits(card)&&paragraphs.length,'review card '+(index+1));
+     const photos=[...card.querySelectorAll('.review-photos a')];
+     test(photos.length===2&&photos.every(a=>fits(a)&&a.querySelector('img')?.src===a.href&&a.querySelector('img').srcset.includes('384w')),'two responsive photos per review');
      for(const p of paragraphs){
        const style=w.getComputedStyle(p),range=d.createRange();
        range.selectNodeContents(p);
@@ -175,6 +177,12 @@ function verify(servicePaths){
        const nav=[...d.querySelectorAll('.desktop-nav > .nav-section-link,.desktop-nav > .ab-catalog > summary')];
        test(nav.length===5&&nav.every(item=>w.getComputedStyle(item).fontWeight==='600'),'semibold main menu');
      }
+     const reviewPhotos=find('.review-photos').querySelectorAll('a');
+     reviewPhotos[1].click();
+     test(find('.ab-gallery').open&&find('.ab-gallery-quote').hidden&&find('.ab-gallery-image img').src===reviewPhotos[1].href,'open original review photo');
+     find('.ab-gallery-nav button:first-child').click();
+     test(find('.ab-gallery-image img').src===reviewPhotos[0].href,'previous photo in same review');
+     find('.ab-dismiss').click();
      const slug=frame.hasAttribute('data-service')?w.location.pathname.split('/').filter(Boolean).at(-1):'';
      const coldSection=['holodnoe-osteklenie','razdvizhnoe-osteklenie'].includes(slug);
      if(slug==='osteklenie-balkonov'||!slug){
