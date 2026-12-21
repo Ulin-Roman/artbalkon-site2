@@ -14,6 +14,23 @@ const widths=[320,360,375,412,440,640,768,820,910,1024,1280,1440];
 function verify(servicePaths){
  const log=document.getElementById('report');
  const frames=Array.from(document.querySelectorAll('iframe'));
+ const checkTextGrid=frame=>{
+   const d=frame.contentDocument,w=frame.contentWindow;
+   const targets=[
+     '.section-heading h2','.section-heading .section-description','.finish-calc-intro',
+     '.promotion-heading h2','.promotion-heading p','.home-advantages-heading h2',
+     '.certificates-heading h2','.service-page-faq h2','.service-page-faq .explanatory-subtitle',
+     '.quiz-mobile-title','.pvc-heading h3','.contact-location-copy h2','.contact-location-intro'
+   ];
+   for(const el of d.querySelectorAll(targets.join(','))){
+     if(!el.offsetWidth)continue;
+     const parent=el.closest('.contact-location-copy,.section,.ab-wrap');
+     const style=w.getComputedStyle(parent);
+     const edge=parent.getBoundingClientRect().left+parseFloat(style.paddingLeft)+parseFloat(style.borderLeftWidth);
+     if(!['left','start'].includes(w.getComputedStyle(el).textAlign)||Math.abs(el.getBoundingClientRect().left-edge)>1)
+       throw Error(w.location.pathname+' '+frame.width+'px left alignment: '+el.textContent.trim().slice(0,55));
+   }
+ };
  const checkReviews=frame=>{
    const d=frame.contentDocument,w=frame.contentWindow;
    const test=(ok,label)=>{if(!ok)throw Error(w.location.pathname+' '+frame.width+'px '+label)};
@@ -617,10 +634,13 @@ function verify(servicePaths){
           const columns=[...pvc.children].filter(t=>t.offsetTop===pvc.firstElementChild.offsetTop).length;
           if(columns!==Math.min(pvc.children.length,px<=767?2:3))throw Error('Service column count at '+px+'px: '+columns);
         }
-        if(!frame.hasAttribute('data-legal'))checkReviews(frame);
+        if(!frame.hasAttribute('data-legal')){
+          checkTextGrid(frame);
+          checkReviews(frame);
+        }
       }
     }
-    log.textContent+=' Full reviews and brand logos on '+reviewPages.length+' pages at every width.';
+    log.textContent+=' Left-aligned headings and descriptions, full reviews and brand logos on '+reviewPages.length+' pages at every width.';
     log.textContent+=' Checked '+pages.length+' pages at '+screens.length+' widths ('+screens.join(', ')+').';
     log.setAttribute('data-result','success');
    }catch(error){log.textContent+=' ERROR '+error.message;}
