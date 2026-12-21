@@ -102,23 +102,24 @@ if(options&&contact){
  const consent=form.elements.namedItem('consent');
  const submit=form.querySelector('[type="submit"]');
  const get=name=>form.elements.namedItem(name).value;
- let project='';
+ let project='',houseQuote=false;
+ // A request from the cottage gallery describes the house, not the balcony controls.
+ form.addEventListener('formdata',({formData})=>{
+  if(!houseQuote)return;
+  formData.set('object','Дом');
+  formData.set('service','Остекление');
+  formData.delete('length');
+ });
  function summarize(){
   if(!submit.isConnected)return;
   const object=get('object')==='Не уверен'?'Балкон или лоджия':get('object');
   const service=get('service');
   const topic=options.dataset.abTopic;
-  let dimension;
-  if(lengthLabel){
-   const length=get('length');
-   lengthLabel.textContent='Примерная длина'+(object==='Балкон'?' балкона':object==='Лоджия'?' лоджии':'');
-   dimension=length==='Не знаю'?'Длину уточним на замере':'Длина — '+length.toLowerCase();
-  }else{
-   const count=get('count');
-   dimension=count==='Не знаю'?'Число проёмов уточним':'Проёмов — '+count;
-  }
+  const length=get('length');
+  lengthLabel.textContent='Примерная длина'+(object==='Балкон'?' балкона':object==='Лоджия'?' лоджии':'');
+  const dimension=length==='Не знаю'?'Длину уточним на замере':'Длина — '+length.toLowerCase();
   summary.textContent=topic||(service==='Всё под ключ'?object+' под ключ':object+' · '+service.toLowerCase());
-  size.textContent=topic?[object,service,dimension].join(' · '):dimension;
+  size.textContent=houseQuote?'Дом · Остекление':topic?[object,service,dimension].join(' · '):dimension;
   description.hidden=!project;
   description.textContent=project?'По образцу «'+project+'»':'';
   form.elements.calculation.value=[summary.textContent,size.textContent,description.textContent,get('channel')].filter(Boolean).join(' · ');
@@ -142,6 +143,7 @@ if(options&&contact){
  function openContact(route){
    if(contact.open)return;
    if(!submit.isConnected){contact.showModal();return}
+   houseQuote=route==='estimate'&&options.hasAttribute('data-ab-cottage');
    const phone=route==='phone',chat=route==='messenger';
    channels.hidden=phone;
    channels.querySelector('legend').textContent=chat?'Куда отправить расчёт?':'Способ связи';
@@ -156,8 +158,8 @@ if(options&&contact){
    contact.showModal();
    contact.scrollTop=0;
  }
- // These services require a quote using the visitor's choices in the quick form.
- document.querySelector('[data-service-estimate]')?.addEventListener('click',()=>openContact('estimate'));
+ // The full-screen gallery can request an individual quote without a separate CTA below the grid.
+ document.querySelector('[data-service-estimate]')?.addEventListener('gallery-estimate',()=>openContact('estimate'));
  for(const button of options.querySelectorAll('.ab-next')){
    button.addEventListener('click',()=>openContact(button.dataset.abRoute));
  }
@@ -166,7 +168,7 @@ if(options&&contact){
  document.addEventListener('click',e=>{
   const button=e.target.closest('[data-ab-project]');
   if(button){
-    project=button.dataset.abProject;
+    project=[button.dataset.abProject,button.dataset.abScope].filter(Boolean).join(' · ');
     form.elements.namedItem('object').value=button.dataset.abObject||'Балкон';
     form.elements.namedItem('service').value=button.dataset.abService;
     openContact('project');
@@ -216,7 +218,6 @@ function bindMiniEstimate(root,topic){
   const summary=answers.map((answer,i)=>{
    const key=steps[i].dataset.question;
    if(key==='length')return answer==='Не знаю'?'Длина неизвестна':'Длина — '+answer.toLowerCase();
-   if(key==='count')return answer==='Не знаю'?'Число проёмов неизвестно':'Проёмов — '+answer;
    return answer;
   });
   form.elements.calculation.value=[topic,...summary].filter(Boolean).join(' · ');
