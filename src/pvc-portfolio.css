@@ -22,6 +22,9 @@
 .pvc-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:680px;margin:clamp(16px,1.7vw,24px) auto 0;gap:14px}
 .pvc-actions .button{width:100%;min-width:0;min-height:54px;padding:12px;gap:9px;justify-content:center;line-height:1.3;font-size:clamp(16px,1.35vw,18px);font-weight:700;letter-spacing:-.015em;border-radius:14px}
 .pvc-actions .button-outline{background:#fff;color:var(--ab-teal);border:1px solid var(--ab-teal);box-shadow:none}
+.pvc-actions .button::before{content:none;display:none;animation:none}
+.pvc-actions .button-label{min-width:0;white-space:normal;overflow-wrap:anywhere}
+.pvc-actions .button-icon{flex:none;width:18px;height:18px}
 .pvc-works+.finishing-calculator{padding-top:clamp(26px,3.2vw,48px)}
 @media(hover:hover){
  .pvc-photo:hover>svg{background:#006b70}
@@ -46,5 +49,5 @@
  .pvc-intro p,.pvc-intro ul{font-size:15px}
  .pvc-intro li{gap:10px}
  .pvc-actions{grid-template-columns:minmax(0,1fr);gap:10px;margin-top:12px}
- .pvc-actions .button{min-height:50px}
+ .pvc-actions .button{min-height:50px;padding-inline:9px;gap:7px}
 }
