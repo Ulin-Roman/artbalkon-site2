@@ -199,7 +199,7 @@ function objectPhoto(label){
  return '';
 }
 
-function miniEstimate(consent,uiIcon){
+export function miniQuestions(uiIcon){
  const channels=contactChannels(uiIcon);
  const questions=[
   ...estimateQuestions,
@@ -207,6 +207,11 @@ function miniEstimate(consent,uiIcon){
   ['timing','Когда планируете?',['Как можно скорее','В течение месяца','Через 2–3 месяца','Пока прицениваюсь']],
   ['channel','Как удобнее получить расчёт?',channels.map(([label])=>label)]
  ];
+ return {questions,channels};
+}
+
+function miniEstimate(consent,uiIcon){
+ const {questions,channels}=miniQuestions(uiIcon);
  return `<aside class="ab-mini" aria-label="Быстрый расчёт" hidden>
   <button type="button" class="ab-mini-launch" aria-haspopup="dialog" aria-controls="ab-mini-panel" aria-expanded="false">
    <span class="ab-mini-avatar"><img src="/assets/callback-consultant-v9-320.webp" loading="lazy" decoding="async" width="320" height="400" alt="Консультант Арт Балкон" aria-hidden="true"></span>
