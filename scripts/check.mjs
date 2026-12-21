@@ -610,7 +610,15 @@ for(const file of pages){
   assert.ok(!responsiveImages['/'+asset]||responsiveImages['/'+asset].src==='/'+asset,file+' comparison still loads an unoptimized source');
  }
  const comparisonPairs=[...galleryHtml.matchAll(/data-before="([^"]+)" data-after="([^"]+)"/g)].map(match=>match[1]+'|'+match[2]);
- if(html.includes('service-page-faq'))assert.ok(comparisonPairs.length>=1,file+' must have relevant before/after examples');
+ if(staticOnly&&localPath==='otdelka-balkona-pvh-panelyami/index.html'){
+  const pvc=html.match(/<section class="pvc-works"[\s\S]*?<\/section>/)?.[0]||'';
+  const photos=Array.from(pvc.matchAll(/<img src="([^"]+\/owner-projects\/drive-pvc-[\w-]+\.(?:webp|jpg))"/g),m=>m[1]);
+  assert.equal(new Set(photos).size,18,'PVC gallery needs 18 distinct owner photos');
+  assert.equal((pvc.match(/<img\b/g)||[]).length,photos.length,'Only PVC photos in this gallery');
+  assert.equal(comparisonPairs.length,0,'PVC gallery must not mix in comparisons');
+  assert.doesNotMatch(html,/id="ab-projects"/,'No mixed project cards on the PVC page');
+  assert.ok(pvc.includes('href="#finishing-calculator"')&&pvc.includes('data-quiz-open'),'PVC estimate and consultation');
+ }else if(html.includes('service-page-faq'))assert.ok(comparisonPairs.length>=1,file+' must have relevant before/after examples');
  if(comparisonPairs.length)assert.equal(new Set(comparisonPairs).size,comparisonPairs.length,file+' repeats before/after images');
  for(const m of html.matchAll(/\s(?:href|src|poster|data-(?:src|poster|mobile-src|mobile-poster))="([^"<>]+)"/g)){
   const url=m[1];if(!url.startsWith('/')&&!url.startsWith('#'))continue;
