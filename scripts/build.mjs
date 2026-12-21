@@ -293,7 +293,7 @@ ErrorDocument 404 ${base}404.html
   Header set Cache-Control "public, max-age=604800"
  </FilesMatch>
  # Only filenames versioned by their content can be immutable across releases.
- <FilesMatch "^(?:ab-[a-f0-9]{16}-[0-9]+\\.webp|sections-[a-f0-9]{12}\\.css|preview-(?:home|form)-[A-Z0-9]+\\.(?:css|js))$">
+ <FilesMatch "^(?:ab-[a-f0-9]{16}-[0-9]+\\.webp|(?:styles|sections)-[a-f0-9]{12}\\.css|preview-(?:home|form)-[A-Z0-9]+\\.(?:css|js))$">
   Header set Cache-Control "public, max-age=31536000, immutable"
  </FilesMatch>
 </IfModule>
@@ -315,8 +315,11 @@ const cssResult=await optimizeCss((await readFile('public/styles.css','utf8'))+'
 const {core,sections}=splitSections(cssResult.code);
 const sectionCss=baseCss(sections);
 const sectionPath='/sections-'+fingerprint(sectionCss)+'.css';
-cssResult.code=core;
-await writeFile('dist/styles.css',baseCss(core));
+// Keep the full sheet for older HTML still in browser and CDN caches.
+await writeFile('dist/styles.css',baseCss(cssResult.code));
+const criticalText=baseCss(core);
+const criticalPath='/styles-'+fingerprint(criticalText)+'.css';
+await writeFile('dist'+criticalPath,criticalText);
 await writeFile('dist'+sectionPath,sectionCss);
 console.log('First screen CSS: '+Buffer.byteLength(core)+' bytes; sections: '+Buffer.byteLength(sections)+' bytes');
 // Keep the original stylesheet order before the page-specific overrides.
@@ -325,7 +328,7 @@ const lowerLink='<link rel="stylesheet" href="'+sectionPath+'">';
 const lowerAsync='<link rel="preload" as="style" href="'+sectionPath+'" onload="this.onload=null;this.rel=\'stylesheet\'"><noscript>'+lowerLink+'</noscript>';
 for(const {file,html,path} of pendingPages){
  const extra=html.includes('id="ab-quick"')?lowerAsync:lowerLink;
- const withStyles=html.replace(/<link\b[^>]*href="\/styles\.css\?v=[^"]+"[^>]*>/,tag=>tag+extra);
+ const withStyles=html.replace(/<link\b[^>]*href="\/styles\.css\?v=[^"]+"[^>]*>/,tag=>tag.replace(/\/styles\.css\?v=[^"]+/,criticalPath)+extra);
  if(!withStyles.includes(sectionPath))throw Error('Missing styles for '+path);
  const optimized=responsivePreviews(optimizeHtml(withStyles,path));
  await writeFile(file,baseHtml(optimized));
