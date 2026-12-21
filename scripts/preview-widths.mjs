@@ -13,6 +13,54 @@ const widths=[320,360,375,412,440,640,768,820,910,1024,1280,1440];
 function verify(servicePaths){
  const log=document.getElementById('report');
  const frames=Array.from(document.querySelectorAll('iframe'));
+ const checkReviews=frame=>{
+   const d=frame.contentDocument,w=frame.contentWindow;
+   const test=(ok,label)=>{if(!ok)throw Error(w.location.pathname+' '+frame.width+'px '+label)};
+   const visible=el=>{
+     const box=el.getBoundingClientRect();
+     return box.width>0&&box.height>0&&box.left>=-1&&box.right<=d.documentElement.clientWidth+1&&
+       el.checkVisibility({opacityProperty:true,visibilityProperty:true});
+   };
+   const fits=el=>visible(el)&&el.scrollWidth<=el.clientWidth+1&&el.scrollHeight<=el.clientHeight+1;
+   const section=d.querySelector('#reviews'),grid=section?.querySelector('.review-grid');
+   test(d.querySelectorAll('#reviews').length===1&&grid&&fits(grid),'visible review grid');
+   test(!d.querySelector('#review-dialog,#reviews :is(iframe,dialog,details,.review-more)')&&
+     !/Читать\s+полностью/i.test(section.textContent),'reviews without hidden continuations');
+   const cards=[...grid.querySelectorAll('.review-card')];
+   test(cards.length===6&&section.querySelectorAll('.review-card').length===6,'six static reviews');
+   const columns=frame.width<=640?1:frame.width<=1000?2:3;
+   test(cards.filter(card=>card.offsetTop===cards[0].offsetTop).length===columns,'responsive review columns');
+   const clean=s=>s.replace(/\s+/g,' ').trim();
+   for(const [index,card] of cards.entries()){
+     const paragraphs=card.querySelectorAll('p'),bounds=card.getBoundingClientRect();
+     test(fits(card)&&paragraphs.length,'review card '+(index+1));
+     for(const p of paragraphs){
+       const style=w.getComputedStyle(p),range=d.createRange();
+       range.selectNodeContents(p);
+       const text=range.getBoundingClientRect();
+       test(fits(p)&&clean(p.innerText)&&clean(p.innerText)===clean(p.textContent)&&
+         style.webkitLineClamp==='none'&&style.textOverflow!=='ellipsis'&&
+         text.left>=bounds.left-1&&text.right<=bounds.right+1&&text.top>=bounds.top-1&&text.bottom<=bounds.bottom+1,
+         'full review text '+(index+1));
+     }
+   }
+   const links=[...section.querySelectorAll('.review-links a')];
+   test(links.length===2&&links.every(a=>fits(a)&&a.target==='_blank'&&w.getComputedStyle(a).pointerEvents!=='none'&&
+     a.getBoundingClientRect().top>=grid.getBoundingClientRect().bottom-1),'review links below grid');
+   test(links.some(a=>a.href==='https://yandex.ru/maps/org/99931581991/reviews/')&&
+     links.some(a=>a.href.split('?')[0]==='https://www.avito.ru/brands/i204694333/all'),'review destinations');
+   const brands=section.nextElementSibling;
+   test(brands?.matches('.partner-brands')&&d.querySelectorAll('.partner-brands').length===1&&fits(brands)&&
+     brands.getBoundingClientRect().top>=section.getBoundingClientRect().bottom-1,'brands immediately after reviews');
+   test(clean(brands.querySelector('h2')?.innerText||'')==='Брендовые окна по заводским ценам!','brand heading');
+   const tiles=[...brands.querySelectorAll('.partner-brand-card')];
+   const logos=[...brands.querySelectorAll('.partner-brand-card img')];
+   test(tiles.length===8&&logos.length===8&&new Set(logos.map(img=>img.currentSrc)).size===8,'eight distinct brand logos');
+   for(const tile of tiles){
+     const img=tile.querySelector('img');
+     test(img?.alt.trim()&&img.naturalWidth>0&&visible(img)&&fits(tile),'visible brand logo '+img?.alt);
+   }
+ };
  window.addEventListener('load',async()=>{
    try{
     await Promise.all(frames.map(f=>f.contentDocument.fonts.ready));
@@ -90,33 +138,6 @@ function verify(servicePaths){
      test(mapFrame.offsetHeight>=360&&Math.abs(mapFrame.offsetHeight-mapPanel.clientHeight)<=1,'full height map');
      mapFrame.remove();
      test(w.getComputedStyle(find('a.contact-map-label')).pointerEvents==='auto','office link usable without the map');
-     const reviews=[...d.querySelectorAll('#reviews .review-card')];
-     test(reviews.length===6&&!find('#reviews iframe'),'six static reviews');
-     test(reviews.every(card=>card.offsetWidth>0&&card.scrollWidth<=card.clientWidth+1&&card.scrollHeight<=card.clientHeight+1),'reviews fit');
-     const columns=frame.width<=640?1:frame.width<=1000?2:3;
-     test(reviews.filter(card=>card.offsetTop===reviews[0].offsetTop).length===columns,'responsive review columns');
-     const reviewDialog=find('#review-dialog'),openReview=find('.review-card button.review-more');
-     const card=openReview.closest('.review-card'),height=card.offsetHeight;
-     openReview.click();
-     test(reviewDialog.matches(':modal')&&card.offsetHeight===height,'review opens without expanding the grid');
-     // Measure the actual fixed-position viewport, excluding reserved scrollbar space.
-     const probe=d.createElement('div');
-     probe.style.cssText='position:fixed;inset:0;visibility:hidden;pointer-events:none';
-     d.body.append(probe);
-     const viewport=probe.getBoundingClientRect(),reviewBox=reviewDialog.getBoundingClientRect();
-     probe.remove();
-     const dx=reviewBox.left+reviewBox.width/2-(viewport.left+viewport.width/2);
-     const dy=reviewBox.top+reviewBox.height/2-(viewport.top+viewport.height/2);
-     test(Math.abs(dx)<=1&&Math.abs(dy)<=1,'centered review '+JSON.stringify({dx,dy,viewport,reviewBox,innerWidth:w.innerWidth,innerHeight:w.innerHeight}));
-     const paragraphs=reviewDialog.querySelectorAll('p');
-     test(reviewDialog.querySelector('.review-author').textContent===card.querySelector('.review-author').textContent,'selected review author');
-     test(paragraphs[0].textContent===card.querySelector('p').textContent&&paragraphs[1].textContent.trim(),'complete review');
-     test(reviewDialog.scrollWidth<=reviewDialog.clientWidth+1,'review dialog fits');
-     reviewDialog.querySelector('.review-dialog-close').click();
-     test(!reviewDialog.open,'close review');
-     const moreReviews=[...d.querySelectorAll('#reviews .review-links a')];
-     test(moreReviews.length===2&&moreReviews.every(a=>a.offsetWidth>0&&a.target==='_blank'&&a.getBoundingClientRect().top>=reviews.at(-1).getBoundingClientRect().bottom),'review links below grid');
-     test(moreReviews[0].href==='https://yandex.ru/maps/org/99931581991/reviews/'&&moreReviews[1].href.startsWith('https://www.avito.ru/brands/i204694333/all'),'review destinations');
      const benefits=[...d.querySelectorAll('.ab-offer li')];
      test(benefits.length===4&&benefits.every(item=>w.getComputedStyle(item).fontWeight==='500'),'medium weight for hero benefits');
      const slug=frame.hasAttribute('data-service')?w.location.pathname.split('/').filter(Boolean).at(-1):'';
@@ -189,10 +210,10 @@ function verify(servicePaths){
          if(slug==='otdelka-balkona-vagonkoj'){
            const cards=projects.querySelectorAll('.ab-tg-work');
            test(cards.length===2&&thumbs.length===2,'two lining projects and two balcony photos');
-           const ceiling=cards[1].querySelector('.ab-photo img');
-           test(ceiling.dataset.abFocus==='ceiling'&&ceiling.srcset&&ceiling.loading==='lazy','responsive ceiling detail');
+           const ceilingButton=cards[1].querySelector('button.ab-photo'),ceiling=ceilingButton?.querySelector('img');
+           test(ceiling?.dataset.abFocus==='ceiling'&&ceiling.srcset&&ceiling.loading==='lazy','responsive ceiling detail');
            test([...cards].every(c=>c.querySelector('[data-ab-project]').dataset.abService==='Только отделку'),'lining estimate preset');
-           ceiling.closest('button').click();
+           ceilingButton.click();
            test(gallery.open&&find('.ab-gallery-image img').src===ceiling.src&&gallery.querySelector('.ab-gallery-nav').hidden,'single ceiling photo');
            find('.ab-dismiss').click();
          }
@@ -458,6 +479,9 @@ function verify(servicePaths){
     // Exercise every stylesheet at every breakpoint, reusing the loaded documents.
     const screens=[...new Set(frames.map(f=>Number(f.width))),844,1920];
     const pages=[frames[0],...frames.filter(f=>f.hasAttribute('data-service')||f.hasAttribute('data-legal'))];
+    const reviewPages=pages.filter(frame=>!frame.hasAttribute('data-legal'));
+    if(servicePaths.length!==19||new Set(reviewPages.map(frame=>frame.contentWindow.location.pathname)).size!==20)
+      throw Error('Expected the homepage and 19 services with reviews');
     for(const frame of pages){
       const doc=frame.contentDocument.documentElement;
       for(const px of screens){
@@ -467,8 +491,10 @@ function verify(servicePaths){
         if(frame.contentWindow.innerWidth!==px||doc.scrollWidth>doc.clientWidth+1){
           throw Error(frame.contentWindow.location.pathname+' '+px+'px: viewport '+frame.contentWindow.innerWidth+', overflow '+(doc.scrollWidth-doc.clientWidth));
         }
+        if(!frame.hasAttribute('data-legal'))checkReviews(frame);
       }
     }
+    log.textContent+=' Full reviews and brand logos on '+reviewPages.length+' pages at every width.';
     log.textContent+=' Checked '+pages.length+' pages at '+screens.length+' widths ('+screens.join(', ')+').';
     log.setAttribute('data-result','success');
    }catch(error){log.textContent+=' ERROR '+error.message;}
@@ -489,7 +515,14 @@ export async function checkPreviewWidths(directory,base){
   const route=new URL(req.url,'http://127.0.0.1').pathname;
   const file=resolve(root,route.slice(base.length)+(route.endsWith('/')?'index.html':''));
   if(req.method!=='GET'||!route.startsWith(base)||!file.startsWith(root+sep)){res.writeHead(404);res.end();return}
-  try{const data=await readFile(file);res.writeHead(200,{'Content-Type':types[extname(file)]||'application/octet-stream'});res.end(data)}
+  try{
+    const data=await readFile(file);
+    res.writeHead(200,{'Content-Type':types[extname(file)]||'application/octet-stream'});
+    // Let the frame load event cover the below-the-fold logos without waiting for offscreen decoding.
+    // Only the loopback response changes. Keep all gallery images lazy.
+    res.end(file.endsWith('.html')?data.toString().replace(/<article class="partner-brand-card">[\s\S]*?<\/article>/g,
+      tile=>tile.replace('loading="lazy"','loading="eager"')):data);
+  }
   catch{res.writeHead(404);res.end()}
  });
  try{
