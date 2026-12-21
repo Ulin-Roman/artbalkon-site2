@@ -98,8 +98,8 @@ const byService={
  'otdelka-balkona-pvh-panelyami':[
   ['pro-brickwall','ПВХ под бетон',2],['pro-quartz','ПВХ под мрамор'],
   ['drive-wide','ПВХ «Кладка серая»'],['drive-track','ПВХ на боковой стене',5],
-  ['pro-sunlight','Потолок из ПВХ',4,'ceiling'],['pro-warm','Потолок из ПВХ',2,'ceiling'],
-  ['drive-pale','Потолок из ПВХ',3,'ceiling'],['pro-linden','Потолок из ПВХ',2,'ceiling']
+  ['pro-sunlight','Потолок из ПВХ',4,'upper'],['pro-warm','Потолок из ПВХ',2,'upper'],
+  ['drive-pale','Потолок из ПВХ',3],['pro-linden','Потолок из ПВХ',2]
  ],
  'otdelka-balkona-laminatom':[
   ['drive-track','Ламинат на стенах',2],['drive-oak','Ламинат на парапете',3],
