@@ -35,6 +35,7 @@ function verify(servicePaths){
    for(const [index,card] of cards.entries()){
      const paragraphs=card.querySelectorAll('p'),bounds=card.getBoundingClientRect();
      test(fits(card)&&paragraphs.length,'review card '+(index+1));
+     test(/\b20\d{2}$/.test(clean(card.querySelector('.review-date').textContent)),'review date with year '+(index+1));
      const photos=[...card.querySelectorAll('.review-photos a')];
      test(photos.length===2&&photos.every(a=>fits(a)&&a.querySelector('img')?.src===a.href&&a.querySelector('img').srcset.includes('384w')),'two responsive photos per review');
      for(const p of paragraphs){
@@ -160,10 +161,10 @@ function verify(servicePaths){
        measure.scrollWidth<=measure.clientWidth+1&&measure.getBoundingClientRect().bottom<=benefits[0].getBoundingClientRect().top,
        'free measurement badge above the benefits');
      test(benefits.every(item=>!/замер|смету/i.test(item.textContent)&&item.offsetWidth>0&&item.scrollWidth<=item.clientWidth+1),'visible benefits without duplicate measurement or estimate');
-     const firstBenefit='100% обещаем тёплый балкон (проверяем тепловизором)';
+     const firstBenefit='100% тёплый балкон (проверяем тепловизором)';
      test(benefits[0].textContent===firstBenefit&&benefits[1].textContent==='Гарантия до 5 лет по договору','same guarantees on all pages');
      const calcLink=find('.ab-request .ab-detail[href="#finishing-calculator"]');
-     if(calcLink)test((calcLink.offsetWidth>0)===(frame.width>=768),'detailed estimate link only on desktop');
+     test(!calcLink,'no redundant link below quick estimate');
      if(frame.width<768){
        const boxFor=selector=>find(selector).getBoundingClientRect();
        const list=boxFor('.ab-offer ul'),ratings=boxFor('.ab-hero>.hero-rating-badges');
@@ -177,11 +178,21 @@ function verify(servicePaths){
        const nav=[...d.querySelectorAll('.desktop-nav > .nav-section-link,.desktop-nav > .ab-catalog > summary')];
        test(nav.length===5&&nav.every(item=>w.getComputedStyle(item).fontWeight==='600'),'semibold main menu');
      }
-     const reviewPhotos=find('.review-photos').querySelectorAll('a');
+     const reviewPhotos=d.querySelectorAll('.review-photos')[1].querySelectorAll('a');
      reviewPhotos[1].click();
      test(find('.ab-gallery').open&&find('.ab-gallery-quote').hidden&&find('.ab-gallery-image img').src===reviewPhotos[1].href,'open original review photo');
+     const checkReviewSize=link=>{
+       const preview=link.querySelector('img'),area=find('.ab-gallery-image');
+       const photo=area.querySelector('img'),style=w.getComputedStyle(area);
+       const available=area.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight);
+       const ratio=Number(preview.getAttribute('width'))/Number(preview.getAttribute('height'));
+       const width=Math.min(available,area.clientHeight*ratio);
+       test(!photo.srcset&&Math.abs(photo.offsetWidth-width)<=1&&Math.abs(photo.offsetHeight-width/ratio)<=1,'review original fits viewer without cropping');
+     };
+     checkReviewSize(reviewPhotos[1]);
      find('.ab-gallery-nav button:first-child').click();
      test(find('.ab-gallery-image img').src===reviewPhotos[0].href,'previous photo in same review');
+     checkReviewSize(reviewPhotos[0]);
      find('.ab-dismiss').click();
      const slug=frame.hasAttribute('data-service')?w.location.pathname.split('/').filter(Boolean).at(-1):'';
      const coldSection=['holodnoe-osteklenie','razdvizhnoe-osteklenie'].includes(slug);
@@ -388,12 +399,15 @@ function verify(servicePaths){
      const checkTabs=projects=>{
        test(projectsTab.getAttribute('aria-selected')===String(projects)&&comparisonsTab.getAttribute('aria-selected')===String(!projects),'selected portfolio tab');
        test(find('#ab-projects').hidden===!projects&&find('#ab-comparisons').hidden===projects,'visible portfolio panel');
+       test(find('.ab-work-filters').hidden===!projects,'only show filters for completed projects');
        test(!!socialLinks.offsetWidth===(!projects||more.hidden),'social links at end of active tab');
        checkButton(projectsTab,'projects tab');
        checkButton(comparisonsTab,'comparisons tab');
      };
      checkTabs(true);
      test(more.textContent.trim()==='Показать ещё'&&!more.childElementCount,'show more label without counter');
+     const moreStyle=w.getComputedStyle(more),reviewStyle=w.getComputedStyle(find('.reviews-white-button'));
+     test(moreStyle.backgroundColor==='rgb(255, 255, 255)'&&moreStyle.color===reviewStyle.color&&moreStyle.borderColor===reviewStyle.borderColor,'white show more button with review action colours');
      comparisonsTab.click();
      checkTabs(false);
      projectsTab.click();
@@ -407,7 +421,11 @@ function verify(servicePaths){
        test(frame.width>=768?second.left>=first.right:second.top>=first.bottom,'responsive album columns');
      }
      if(inlineAlbums)test(cards.every((card,i)=>card.classList.contains('ab-album')===(i<batch)),'only visible albums mounted');
-     const filters=find('#ab-projects .ab-work-filters');
+     const filters=find('.ab-works-heading .ab-work-filters');
+     if(frame.width>=1101){
+       const left=filters.getBoundingClientRect(),right=find('.ab-work-tabs').getBoundingClientRect();
+       test(left.right<=right.left&&Math.abs(left.bottom-right.bottom)<1,'align tabs with the filters above the portfolio');
+     }
      const options=[...filters.querySelectorAll('button')];
      test(options.map(btn=>btn.textContent).join('|')==='Все работы|Остекление|Отделка|Утепление|Под ключ','homepage filter labels');
      const checkFilter=(button,shown)=>{

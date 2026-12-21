@@ -4671,8 +4671,13 @@ main :is(.landing-hero .landing-copy-main,.section,.case-intro,.thermal-section,
  --primary-button-hover-shadow:0 9px 20px rgba(23,50,47,.14),inset 0 1px 1px rgba(255,255,255,.95),inset 0 -2px 3px rgba(23,50,47,.1);
  --primary-button-active-shadow:0 3px 8px rgba(23,50,47,.08),inset 0 2px 4px rgba(23,50,47,.12);
 }
-/* Match the mini quiz back button to the portfolio expander, excluding comparison details. */
-button.ab-more,.ab-mini-back{
+/* Keep the review action's text, border and shadow on a solid white surface. */
+button.ab-more{
+ --primary-button-background:#fff;
+ --primary-button-hover-background:#fff;
+ --primary-button-active-background:#fff;
+}
+.ab-mini-back{
  --primary-button-background:#ecf9f8;
  --primary-button-hover-background:#d7efed;
  --primary-button-active-background:#c4e7e5;
