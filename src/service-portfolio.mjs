@@ -14,7 +14,22 @@ const sconces={
   'Отделка стен и пола у двери на балкон'
  ].map((alt,i)=>({file:'drive-sconces-'+(i+1)+'.jpg',alt}))
 };
-const projects=new Map([...previewProjects,...coldProjects,sconces].map(p=>[p.title,p]));
+// Reuse existing photos. The owner confirmed the cladding on the sliding
+// balcony. Only the finished photo from the warm glazing case belongs here.
+const liningBalcony={
+ title:'lining-balcony',object:'Балкон',
+ description:'Торцы и парапет обшили светлой деревянной вагонкой. Планки расположили вертикально. Сушилку закрепили под потолком, чтобы оставить проход свободным.',
+ photos:[
+  {file:'drive-cold-pine-2.jpg',alt:'Светлая деревянная вагонка на торце и парапете балкона'},
+  {file:'drive-cold-pine-1.jpg',alt:'Обшивка противоположного торца балкона и потолочная сушилка'}
+ ]
+};
+const liningCeiling={
+ title:'lining-ceiling',object:'Лоджия',
+ description:'Потолок лоджии обшили деревянной вагонкой и встроили в него точечный светильник. Для торцевой стены выбрали отделку под кирпич.',
+ photos:[{folder:'service-gallery-v2',file:'real-after-012.jpg',alt:'Деревянная вагонка на потолке лоджии и встроенный светильник у окна'}]
+};
+const projects=new Map([...previewProjects,...coldProjects,sconces,liningBalcony,liningCeiling].map(p=>[p.title,p]));
 
 // Ordered by service. The optional third field picks a one-based cover from
 // the original album, without changing the order on the homepage.
@@ -77,6 +92,9 @@ const byService={
   ['drive-bay','Широкий проём',2]
  ],
  'otdelka-balkonov':finishing.map(id=>[id,'Отделка']),
+ 'otdelka-balkona-vagonkoj':[
+  ['lining-balcony','Обшивка вагонкой'],['lining-ceiling','Вагонка на потолке',1,'ceiling']
+ ],
  'otdelka-balkona-pvh-panelyami':[
   ['pro-brickwall','ПВХ под бетон',2],['pro-quartz','ПВХ под мрамор'],
   ['drive-wide','ПВХ «Кладка серая»'],['drive-track','ПВХ на боковой стене',5],
