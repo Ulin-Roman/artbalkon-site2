@@ -50,6 +50,23 @@ bindServiceMenu(document.querySelector('.mobile-menu-links .ab-catalog'),false);
 // Start the map at the new rendering scale after a device switch, not on scroll or toolbar resize.
 const officeMap=document.querySelector('.contact-map');
 if(officeMap){
+ // The native lazy-load distance can reach the map during initial layout.
+ // Observe the reserved map box after the page styles have loaded.
+ const mapTemplate=officeMap.querySelector('template[data-office-map]');
+ if(mapTemplate){
+   const mount=()=>mapTemplate.replaceWith(mapTemplate.content.cloneNode(true));
+   function observeMap(){
+     if(!('IntersectionObserver' in window)){mount();return;}
+     const observer=new IntersectionObserver(entries=>{
+       if(!entries.some(entry=>entry.isIntersecting))return;
+       observer.disconnect();
+       mount();
+     },{rootMargin:'480px 0px'});
+     observer.observe(officeMap);
+   }
+   if(document.readyState==='complete')observeMap();
+   else window.addEventListener('load',observeMap,{once:true});
+ }
  const mobileLayout=matchMedia('(max-width:900px)');
  const widgetScale=()=>mobileLayout.matches?window.devicePixelRatio:0;
  let scale=widgetScale(),timer;
