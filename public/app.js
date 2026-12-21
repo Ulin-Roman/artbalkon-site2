@@ -72,6 +72,7 @@ import {mountPhoneMask,phoneIsValid} from './phone-mask.mjs';
  }
  function appendContactEmail(container,form){
   if(form.matches('#gift-lead-modal form,#ab-contact-form,#ab-mini-form,.final-lead-form,[data-calc-lead],[data-lead-form="callback-popup"]'))return;
+  if(container.matches('.form-error')&&form.closest('.quiz-layout')?.querySelector('.quiz-intro .contact-email'))return;
   const email=$('footer a.contact-email[href^="mailto:"]');
   if(!email)return;
   const link=email.cloneNode(false);
