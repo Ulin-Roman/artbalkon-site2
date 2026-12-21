@@ -181,7 +181,7 @@ function quickForm({consent,uiIcon,gift,service,esc}){
  </div>`;
 }
 export function previewHero({consent,ratings,uiIcon,gift,esc,projectDisplayTitle,service,price='',heading='Балконы и лоджии<br> под ключ в Москве<br> <span>и Московской области</span>'}){
- const checks=['100% тёплый балкон (проверяем тепловизором)','Гарантия до 5 лет по договору','Мастера — РФ и РБ, с опытом от 7 до 25 лет','Вывозим мусор после работ'];
+ const checks=['100% тёплый балкон (проверяем тепловизором)','Мастера — РФ и РБ, с опытом от 7 до 25 лет','Гарантия до 5 лет по договору','Вывозим мусор после работ'];
  return `<section class="ab-hero ab-wrap" aria-labelledby="ab-h1"${service?'':' id="quiz"'}>
    <div class="ab-offer">
      <h1 id="ab-h1">${heading}</h1>${price}
