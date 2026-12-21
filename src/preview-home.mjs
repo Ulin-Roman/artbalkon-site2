@@ -2,22 +2,25 @@ import {readFileSync} from 'node:fs';
 import {newFinishingNavigation,newGlazingNavigation} from './landing-pages.mjs';
 import {jpegDimensions} from '../scripts/jpeg-dimensions.mjs';
 import {previewProjects} from './preview-projects.mjs';
+import {serviceProjectsFor} from './service-portfolio.mjs';
 
-const portfolio=readFileSync(new URL('./preview-portfolio.html',import.meta.url),'utf8');
+const [homeStart,projectTabs,homeEnd]=readFileSync(new URL('./preview-portfolio.html',import.meta.url),'utf8').split('<!--PROJECT_TABS-->');
 const gallery=readFileSync(new URL('./preview-gallery.html',import.meta.url),'utf8');
 
-function renderPortfolio(esc,projectDisplayTitle){
+function renderProjectTabs(esc,projectDisplayTitle,projects){
  // Match the first batch before the deferred gallery script runs.
- const cards=previewProjects.map((project,index)=>{
+ const cards=projects.map((project,index)=>{
    const title=esc(projectDisplayTitle(project));
-   const photos=project.photos.map(({file,alt,stage})=>{
+   const photos=project.photos.map(({file,alt,stage,focus})=>{
      const src='/assets/owner-projects/'+file;
      const {width,height}=jpegDimensions(readFileSync(new URL('../public'+src,import.meta.url)));
      const note=stage?' data-stage="'+esc(stage)+'"':'';
+     const framing=focus?' data-ab-focus="'+esc(focus)+'"':'';
      const variants=file.startsWith('pro-')?` srcset="${esc(src.replace(/\.jpg$/,'.webp'))} 320w, ${esc(src)} ${width}w" sizes="(max-width:767px) 92vw, (max-width:1513px) 46vw, 652px"`:'';
-     return `<img src="${esc(src)}"${variants} width="${width}" height="${height}" loading="lazy" decoding="async" alt="${esc(alt)}"${note}>`;
+     return `<img src="${esc(src)}"${variants} width="${width}" height="${height}" loading="lazy" decoding="async" alt="${esc(alt)}"${note}${framing}>`;
    });
    const action=project.object==='Лоджия'?'Рассчитать похожую лоджию':'Рассчитать похожий балкон';
+   const scope=project.scope?' data-ab-scope="'+esc(project.scope)+'"':'';
    return `<article class="ab-tg-work"${index>=4?' hidden':''}>
      <button class="ab-photo" type="button" aria-haspopup="dialog" aria-label="Смотреть фото проекта «${title}»">
        ${photos[0]}<span>${photos.length} фото</span>
@@ -25,10 +28,26 @@ function renderPortfolio(esc,projectDisplayTitle){
      <template>${photos.slice(1).join('')}</template>
      <h3>${title}</h3>
      <p>${esc(project.description)}</p>
-     <button type="button" class="ab-btn" aria-haspopup="dialog" data-ab-project="${title}" data-ab-service="${esc(project.service)}" data-ab-object="${esc(project.object)}">${action}</button>
+     <button type="button" class="ab-btn" aria-haspopup="dialog" data-ab-project="${title}" data-ab-service="${esc(project.service)}" data-ab-object="${esc(project.object)}"${scope}>${action}</button>
    </article>`;
  });
- return portfolio.replace('<!--READY_PROJECTS-->',()=>cards.join('\n'));
+ return projectTabs.replace('<!--READY_PROJECTS-->',()=>cards.join('\n'));
+}
+
+function renderPortfolio(esc,projectDisplayTitle){
+ return homeStart+renderProjectTabs(esc,projectDisplayTitle,previewProjects)+homeEnd;
+}
+
+export function servicePortfolio(slug,comparisons,esc,projectDisplayTitle){
+ const projects=serviceProjectsFor(slug);
+ if(!projects.length)return '';
+ const choices=workQuestion(slug)[1];
+ if(projects.some(p=>!choices.includes(p.service)))throw Error('Missing estimate choice for '+slug);
+ return `<div class="ab-wrap">
+   ${renderProjectTabs(esc,projectDisplayTitle,projects)}
+   <noscript><style>.ab-works #ab-comparisons[hidden]{display:block!important}</style></noscript>
+   <div id="ab-comparisons" class="ab-service-comparisons" role="tabpanel" aria-labelledby="ab-tab-comparisons" hidden>${comparisons}</div>
+ </div>`;
 }
 
 const glazingTypes=[

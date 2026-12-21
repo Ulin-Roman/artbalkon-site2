@@ -2,6 +2,7 @@
 import {newLandingDisplayTitles} from './landing-pages.mjs';
 export const portfolioDisplayTitles = Object.freeze({
   ...newLandingDisplayTitles,
+  "drive-sconces": "Балкон с новым остеклением и подсветкой у окон",
   "drive-panorama": "Лоджия с панорамными окнами и видом на город",
   "drive-walnut": "Лоджия с окнами под орех и реечной стеной",
   "drive-curve": "Лоджия с полукруглым подоконником",
