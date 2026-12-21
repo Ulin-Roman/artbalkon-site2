@@ -334,7 +334,7 @@
    const {images,labels,select}=album;
    clearTimeout(timer);
    active=(index+images.length)%images.length;
-   select(active);
+   select?.(active);
    const img=images[active].cloneNode();
    img.loading='eager';
    img.fetchPriority='high';
@@ -384,6 +384,29 @@
    nav.hidden=play.hidden=grid.hidden=counter.hidden=album.images.length<2;
    dialog.showModal();
    show(active);
+ }
+ if(root.classList.contains('pvc-works')){
+   const tiles=[...root.querySelectorAll('.pvc-photo')];
+   const images=tiles.map(tile=>tile.querySelector('img'));
+   const request=root.querySelector('.pvc-calculate');
+   const more=root.querySelector('.pvc-more');
+   const count=root.querySelector('.pvc-heading [role="status"]');
+   const batch=tiles.filter(tile=>!tile.hidden).length;
+   let visible=batch;
+   more.hidden=visible>=tiles.length;
+   more.addEventListener('click',()=>{
+     const first=tiles[visible];
+     visible=Math.min(visible+batch,tiles.length);
+     tiles.slice(0,visible).forEach(tile=>{tile.hidden=false});
+     more.hidden=visible===tiles.length;
+     count.textContent=visible+' из '+tiles.length+' фото';
+     first.focus({preventScroll:true});
+   });
+   tiles.forEach((tile,current)=>tile.addEventListener('click',event=>{
+     if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+     event.preventDefault();
+     openViewer({name:'Балконы и лоджии с ПВХ-панелями',images,current,labels:[],request});
+   }));
  }
  previous.addEventListener('click',()=>manual(active-1));
  next.addEventListener('click',()=>manual(active+1));

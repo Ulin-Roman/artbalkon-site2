@@ -197,7 +197,26 @@ function verify(servicePaths){
          test(projectsTab.getAttribute('aria-selected')===String(ready)&&comparisonsTab.getAttribute('aria-selected')===String(!ready),'selected service tab');
          test(!!projects.offsetWidth===ready&&!!comparisons.offsetWidth===!ready,'visible service panel');
        };
-       if(projects){
+       if(slug==='otdelka-balkona-pvh-panelyami'){
+         servicePortfolios++;
+         const tiles=[...d.querySelectorAll('#before-after .pvc-photo')];
+         const more=find('.pvc-more'),viewer=find('.ab-gallery');
+         test(!projects&&!albums.length&&tiles.length===18,'dedicated PVC portfolio');
+         test(tiles.every(t=>t.querySelector('img')?.srcset.includes(',')&&t.querySelector('img').loading==='lazy'),'responsive PVC photos');
+         for(const n of [6,12,18]){
+           if(n>6)more.click();
+           test(tiles.filter(t=>t.offsetWidth).length===n&&more.hidden===(n===18),'PVC photo batch '+n);
+         }
+         tiles[6].click();
+         test(viewer.open&&find('.ab-gallery-image img').src===tiles[6].href,'open selected PVC photo');
+         find('.ab-gallery-nav button:last-child').click();
+         test(find('.ab-gallery-image img').src===tiles[7].href,'next PVC photo');
+         find('.ab-dismiss').click();
+         find('.pvc-actions [data-quiz-open]').click();
+         test(find('#quiz-modal').open,'open PVC consultation');
+         find('#quiz-modal .quiz-modal-close').click();
+         fit('expanded PVC gallery');
+       }else if(projects){
          servicePortfolios++;
          checkServiceTab(true);
          test(albums.length&&albums.every(c=>comparisons.contains(c)&&!c.classList.contains('ab-album')),'defer comparison albums until selected');
@@ -498,7 +517,7 @@ function verify(servicePaths){
      if(mobile)find('.mobile-menu-close').click();
      log.textContent+=' '+frame.width+'px '+lines+' lines, CTA '+cta+'px.';
     }
-    if(servicePortfolios!==16)throw Error('Expected 16 services with portfolio tabs, got '+servicePortfolios);
+    if(servicePortfolios!==16)throw Error('Expected 16 services with portfolios, got '+servicePortfolios);
     log.textContent+=' '+servicePaths.length+' services, '+servicePortfolios+' service portfolios, portfolio tabs, gallery, project quotes, gift placement, both badges, modal validation, phone, Telegram, MAX, WhatsApp and SMS checked at every width.';
     // Exercise every stylesheet at every breakpoint, reusing the loaded documents.
     const screens=[...new Set(frames.map(f=>Number(f.width))),844,1920];
@@ -514,6 +533,14 @@ function verify(servicePaths){
         void frame.offsetWidth;
         if(frame.contentWindow.innerWidth!==px||doc.scrollWidth>doc.clientWidth+1){
           throw Error(frame.contentWindow.location.pathname+' '+px+'px: viewport '+frame.contentWindow.innerWidth+', overflow '+(doc.scrollWidth-doc.clientWidth));
+        }
+        const pvc=doc.querySelector('.pvc-grid');
+        if(pvc){
+          const columns=[...pvc.children].filter(t=>t.offsetTop===pvc.firstElementChild.offsetTop).length;
+          if(columns!==(px<=767?2:3))throw Error('PVC column count at '+px+'px: '+columns);
+          for(const action of doc.querySelectorAll('.pvc-actions .button')){
+            if(!action.offsetWidth||action.scrollWidth>action.clientWidth+1)throw Error('PVC action layout at '+px+'px');
+          }
         }
         if(!frame.hasAttribute('data-legal'))checkReviews(frame);
       }

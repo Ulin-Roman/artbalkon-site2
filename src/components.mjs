@@ -1,4 +1,5 @@
 import {previewHero,previewNav,servicePortfolio} from './preview-home.mjs';
+import {pvcSlug,pvcCover,pvcPortfolio} from './pvc-portfolio.mjs';
 import {retentionPopupStyles} from './retention-popup-styles.mjs';
 import {newGlazingNavigation,newFinishingNavigation,showHeroPrices} from './landing-pages.mjs';
 import {finishingCalculator} from './finishing-calculator.mjs';
@@ -65,6 +66,7 @@ const panoramicGlazingHeroImage='service-before-after/panoramic-glazing-after.jp
 const frenchGlazingHeroImage='service-before-after/glazing-new-06-after.jpg';
 const insulationHeroImage='insulation-worker-v1/hero.webp';
 export const serviceHeroAsset=service=>pictureAsset(({
+ [pvcSlug]:pvcCover,
  'osteklenie-balkonov':glazingHeroImage,'uteplenie-balkonov':insulationHeroImage,'osteklenie-i-otdelka-balkonov':combinedHeroProject.after,'otdelka-balkonov':finishingHeroImage,'balkon-pod-klyuch':turnkeyHeroImage,'holodnoe-osteklenie':coldGlazingHeroImage,'teploe-osteklenie':warmGlazingHeroImage,'panoramnoe-osteklenie':panoramicGlazingHeroImage,'frantsuzskoe-osteklenie':frenchGlazingHeroImage
 })[service.slug]||serviceGallerySlides(service)[0]||service.image);
 export const button=(label,href='#quiz',extra='',withArrow=true,forceArrow=false)=>{const isConsultation=label==='Получить консультацию';const icon=isConsultation||extra.includes('button-no-icon')?'':buttonIcon(label);const showArrow=withArrow&&(!isConsultation||forceArrow);return href.endsWith('#quiz')?`<button class="button ${extra}" type="button" data-quiz-open>${icon}<span class="button-label">${label}</span>${showArrow?` ${buttonArrow}`:''}</button>`:href.endsWith('#callback')?`<button class="button ${extra}" type="button" data-callback-open>${icon}<span class="button-label">${label}</span>${showArrow?` ${buttonArrow}`:''}</button>`:`<a class="button ${extra}" href="${href}">${icon}<span class="button-label">${label}</span>${showArrow?` ${buttonArrow}`:''}</a>`;};
@@ -572,7 +574,9 @@ export function servicePageWithSeo(s,{home=false,preview=false}={}){
  const finishingMaterials=(/^otdelka-(?:balkonov|lodzhii)$/.test(s.slug)||s.slug==='osteklenie-i-otdelka-balkonov')?sourceServiceDetailsSection(s):'';
  const finishingOptions=s.slug==='otdelka-balkonov'?finishingStylesSection():'';
  const calculator=s.slug==='osteklenie-kottedzhej'?'':finishingCalculator(emailLink,s.slug).replace('CALCULATOR_CONTACT_FIELDS',contactFields('finishing-calc-consent'));
- const gallery=isTurnkey?'':beforeAfterSection(serviceProjects,{serviceTitle:s.title,previewSlug:preview?s.slug:'',photoCards:s.slug==='osteklenie-balkonov'});
+ const gallery=isTurnkey?'':preview&&s.slug===pvcSlug
+  ?pvcPortfolio(esc,button)
+  :beforeAfterSection(serviceProjects,{serviceTitle:s.title,previewSlug:preview?s.slug:'',photoCards:s.slug==='osteklenie-balkonov'});
  const openingSections=isTurnkey
   ?completeProjectSections(s,{home})
   :`${scopedQuiz}${finishingMaterials}${insulationMaterialsSection(s)}${thermalAfterMaterials?thermalSection:''}${promotionSection(s)}${reviewsSection()}${partnerBrandsSection()}${thermalAfterMaterials?'':thermalSection}${aboutAndWasteSection(s)}${finishingOptions}`;
