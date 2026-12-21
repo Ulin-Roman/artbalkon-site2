@@ -63,7 +63,7 @@ export function makePreviews(encoder){
   function update(tag,album=false){
     const src=tag.match(/\ssrc="(\/assets\/[\w./-]+)"/)?.[1];
     if(!src||tag.includes('data-src=')||src.includes('..'))return tag;
-    const owner=/^\/assets\/owner-projects\/(?:tg|pro)-.+\.jpg$/.test(src);
+    const owner=/^\/assets\/owner-projects\/(?:tg|pro|drive)-.+\.jpg$/.test(src);
     const consultant=src==='/assets/callback-consultant-v9-320.webp';
     const scene=tag.includes('data-calc-fallback');
     if(!owner&&!album&&!consultant&&!scene)return tag;
