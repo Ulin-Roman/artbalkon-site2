@@ -344,19 +344,27 @@
    });
    if(on)highlight();
  }
+ // Size the actual photo, keeping the backdrop clickable outside its edges.
+ function fitReviewPhoto(){
+   if(!album?.review)return;
+   const source=album.images[active],img=stage.firstElementChild;
+   const ratio=Number(source.getAttribute('width'))/Number(source.getAttribute('height'));
+   if(!img||!Number.isFinite(ratio)||ratio<=0)return;
+   img.style.aspectRatio=String(ratio);
+   // The viewer's max-width:100% also fits narrow screens and the thumbnail rail.
+   img.style.width=stage.clientHeight*ratio+'px';
+ }
  function show(index){
    if(!dialog.open||!album)return;
    const {images,labels,select}=album;
    clearTimeout(timer);
    active=(index+images.length)%images.length;
    select?.(active);
-   const img=images[active].cloneNode();
-   img.loading='eager';
+   // A cloned thumbnail may keep its srcset density even after removing sizes.
+   const source=images[active],img=new Image();
+   img.alt=source.alt;
    img.fetchPriority='high';
    img.draggable=false;
-   // The zoom viewer uses the full photo, including on narrow screens.
-   img.removeAttribute('srcset');
-   img.removeAttribute('sizes');
    img.tabIndex=0;
    img.setAttribute('role','button');
    zoom.disabled=true;
@@ -374,8 +382,10 @@
      status.textContent='Не удалось загрузить фото. Перейдите к следующему кадру.';
      status.hidden=false;
    });
+   img.src=source.src;
    const refocus=document.activeElement===stage.firstElementChild;
    stage.replaceChildren(img);
+   fitReviewPhoto();
    setZoom(false);
    if(refocus)img.focus({preventScroll:true});
    if(img.complete&&img.naturalWidth){zoom.disabled=false;scheduleSlide()}
@@ -482,6 +492,7 @@
  });
  function resizeGallery(){
    if(!dialog.open)return;
+   fitReviewPhoto();
    if(zoomed)pan(dx,dy);
    highlight();
  }
