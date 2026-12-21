@@ -71,7 +71,8 @@ const optimizeHtml=(html,pagePath)=>html.replace(/https:\/\/[^"\s<>]+\/assets\/[
  const isPortfolioThumbnail=tag.includes('width="960"');
  let sizes;
  if(pagePath==='/' && /^\/assets\/(?:owner-projects\/balcony-office-|social-(?:telegram|vk)-finishing-)/.test(src)){
-  sizes='(max-width:680px) 46vw, (max-width:980px) 25vw, 200px';
+  // The comparison opens with one full card. Only the thumbnail strip uses smaller sizes.
+  sizes='(max-width:767px) 92vw, (max-width:1513px) 46vw, 652px';
  }else if(/\bclass="[^"]*\bhero-image\b/.test(tag)){
   sizes=heroImageSizes(entry.width/entry.height,{insulation:pagePath==='/uteplenie-balkonov/',preserveDesktop:!preciselySizedDesktopHeroPaths.has(pagePath)});
  }else if(src.startsWith('/assets/finishing-materials/')){

@@ -66,7 +66,7 @@ function verify(servicePaths){
  window.addEventListener('load',async()=>{
    try{
     await Promise.all(frames.map(f=>f.contentDocument.fonts.ready));
-    let servicePortfolios=0;
+    let servicePortfolios=0,homeQuestions;
     const featuredCold=new Set();
     for(const frame of frames){
      if(frame.hasAttribute('data-legal'))continue;
@@ -80,6 +80,12 @@ function verify(servicePaths){
      };
      const phone=find('[data-ab-route="phone"]'),chat=find('[data-ab-route="messenger"]');
      const dialog=find('#ab-contact'),form=find('#ab-contact-form');
+     const checkCardHeading=card=>{
+       const title=card.querySelector('h3'),info=card.querySelector('.ab-project-info');
+       test(!card.querySelector('.ab-album-meta,.ab-kind,.ab-scope')&&title.nextElementSibling===info,'details beside title without metadata');
+       const a=title.getBoundingClientRect(),b=info.getBoundingClientRect();
+       test(a.right<b.left&&Math.abs((a.top+a.bottom)-(b.top+b.bottom))<3&&b.right<=card.getBoundingClientRect().right,'title and details fit side by side');
+     };
      const calc=()=>form.elements.namedItem('calculation').value;
      const submit=form.querySelector('[type="submit"]');
      const checkDialog=stage=>{
@@ -116,6 +122,12 @@ function verify(servicePaths){
        test(box?.required&&box.defaultChecked&&box.checked,lead.dataset.leadForm+' consent checked by default');
      }
      const mini=find('#ab-mini-form');
+     const quick=[...d.querySelectorAll('#ab-options fieldset')];
+     const steps=[...d.querySelectorAll('#ab-mini-panel [data-question]')];
+     const questions=[...quick,...steps].map(el=>el.innerHTML).join('|');
+     if(frame===frames[0])homeQuestions=questions;
+     test(quick.length===3&&steps.length===6&&questions===homeQuestions,'same quick estimate and six quiz questions as homepage');
+     test(quick.map(el=>el.querySelector(':checked')?.value).join('|')==='Балкон|Всё под ключ|Не знаю','shared initial choices');
      test(mini?.elements.namedItem('phone')&&mini.elements.namedItem('variant')?.value==='mini-estimate'&&!mini.elements.namedItem('name'),'mini quiz requires phone only');
      test(!find('#ab-contact-form a[href^="mailto:"],#ab-mini-form a[href^="mailto:"],#retention-modal a[href^="mailto:"],.final-lead-form a[href^="mailto:"],.final-lead-form .contact-note'),'no duplicate form contacts');
      test(find('.contact-location-detail a[href^="tel:"] + .contact-email')&&find('.final-links .final-email'),'contact links outside the forms');
@@ -146,7 +158,7 @@ function verify(servicePaths){
        measure.scrollWidth<=measure.clientWidth+1&&measure.getBoundingClientRect().bottom<=benefits[0].getBoundingClientRect().top,
        'free measurement badge above the benefits');
      test(benefits.every(item=>!/замер|смету/i.test(item.textContent)&&item.offsetWidth>0&&item.scrollWidth<=item.clientWidth+1),'visible benefits without duplicate measurement or estimate');
-     const firstBenefit='100% гарантия тёплого балкона (проверяем тепловизором)';
+     const firstBenefit='100% обещаем тёплый балкон (проверяем тепловизором)';
      test(benefits[0].textContent===firstBenefit&&benefits[1].textContent==='Гарантия до 5 лет по договору','same guarantees on all pages');
      const calcLink=find('.ab-request .ab-detail[href="#finishing-calculator"]');
      if(calcLink)test((calcLink.offsetWidth>0)===(frame.width>=768),'detailed estimate link only on desktop');
@@ -174,7 +186,7 @@ function verify(servicePaths){
          const {abProject,abService}=card.querySelector('[data-ab-project]').dataset;
          test(abProject&&!names.has(abProject),'unique cold glazing project');
          names.add(abProject);
-         test(abService===(slug?'Холодное':'Остекление'),'cold glazing quote preset');
+         test(abService==='Остекление','cold glazing quote preset');
          const photos=[card.querySelector('.ab-photo img'),...(card.querySelector('template')?.content.querySelectorAll('img')||[])];
          test(photos.every(img=>img.alt&&img.sizes&&img.srcset.includes(',')&&img.loading==='lazy'),'responsive cold glazing images');
        }
@@ -239,21 +251,20 @@ function verify(servicePaths){
            viewer.querySelector('.ab-gallery-quote').click();
            checkDialog('individual service estimate');
            test(!viewer.open&&calc().includes(topic),'service topic in quote');
-           if(slug==='osteklenie-kottedzhej')test(calc().includes('Дом'),'cottage estimate object');
+           if(slug==='osteklenie-kottedzhej')test(calc().includes('Дом')&&!calc().includes('Балкон')&&new w.FormData(form).get('object')==='Дом','cottage estimate object');
            closeDialog();
          }else{
-           find('.ab-dismiss').click();
-           test(find('.pvc-calculate').hash==='#finishing-calculator'&&find('#finishing-calculator'),'service calculator link');
+           viewer.querySelector('.ab-gallery-quote').click();
+           test(!viewer.open&&w.location.hash==='#finishing-calculator'&&find('#finishing-calculator'),'service calculator link');
          }
-         find('.pvc-actions [data-quiz-open]').click();
-         test(find('#quiz-modal').open,'open service consultation');
-         find('#quiz-modal .quiz-modal-close').click();
+         test(!find('.pvc-actions,.pvc-calculate,.pvc-works [data-quiz-open]'),'no redundant gallery actions');
          fit('expanded service gallery');
        }else if(projects){
          servicePortfolios++;
          checkServiceTab(true);
          test(albums.length&&albums.every(c=>comparisons.contains(c)&&!c.classList.contains('ab-album')),'defer comparison albums until selected');
          const album=projects.querySelector('.ab-tg-work:not([hidden])');
+         checkCardHeading(album);
          const thumbs=album?.querySelectorAll('.ab-thumb');
          const title=album.querySelector('h3').textContent.trim();
          const quoteButton=album.querySelector('[data-ab-project]');
@@ -287,12 +298,12 @@ function verify(servicePaths){
          projectsTab.click();
          checkServiceTab(true);
        }
-       const dimension=find('.ab-count label:nth-child(2) input,.ab-length label:nth-child(2) input');
+       const dimension=find('.ab-length label:nth-child(2) input');
        dimension.click();
        for(const button of [phone,chat]){
          button.click();
          checkDialog('service '+button.dataset.abRoute);
-         test(calc().includes(topic)&&calc().includes(dimension.value),'selected service and dimensions in estimate');
+         test(calc().includes(topic)&&calc().includes(dimension.value)&&calc().includes(form.elements.namedItem('service').value),'selected service and dimensions in estimate');
          test(find('.ab-channel').hidden===(button===phone),'contact method');
          closeDialog();
        }
@@ -442,6 +453,7 @@ function verify(servicePaths){
      test(!more.offsetWidth&&socialLinks.offsetWidth>0&&socialLinks.querySelectorAll('a').length===2,'social links replace show more');
      for(const card of cards){
        const btn=card.querySelector('[data-ab-project]');
+       checkCardHeading(card);
        checkButton(btn,'project quote');
        test(btn.dataset.abProject===card.querySelector('h3').textContent.trim(),'card quote title');
        test(card.querySelector('.ab-photo img').offsetWidth>0&&card.scrollWidth<=card.clientWidth+1,'photo and card width');
@@ -504,6 +516,9 @@ function verify(servicePaths){
      comparisonsTab.click();
      checkTabs(false);
      fit('before and after panel');
+     d.querySelectorAll('#ab-comparisons .ab-work').forEach(checkCardHeading);
+     const covers=[...d.querySelectorAll('#ab-comparisons .ab-pair .ab-photo img')];
+     test(covers.length===3&&covers.every(img=>img.sizes.includes('92vw')&&img.sizes.endsWith('652px')),'comparison covers use card widths on first display');
      find('.ab-work:nth-child(2) .ab-photo').click();
      test(find('.ab-gallery').open,'gallery');
      find('.ab-gallery-nav button:last-child').click();
@@ -547,7 +562,7 @@ function verify(servicePaths){
      log.textContent+=' '+frame.width+'px '+lines+' lines, CTA '+cta+'px.';
     }
     if(servicePortfolios!==servicePaths.length)throw Error('Expected a portfolio on each service page, got '+servicePortfolios);
-    log.textContent+=' '+servicePaths.length+' services, '+servicePortfolios+' service portfolios, portfolio tabs, gallery, project quotes, gift placement, both badges, modal validation, phone, Telegram, MAX, WhatsApp and SMS checked at every width.';
+    log.textContent+=' '+servicePaths.length+' services, '+servicePortfolios+' service portfolios, shared calculator and six quiz questions, portfolio tabs, gallery, project quotes, gift placement, both badges, modal validation, phone, Telegram, MAX, WhatsApp and SMS checked at every width.';
     // Exercise every stylesheet at every breakpoint, reusing the loaded documents.
     const screens=[...new Set(frames.map(f=>Number(f.width))),844,1920];
     const pages=[frames[0],...frames.filter(f=>f.hasAttribute('data-service')||f.hasAttribute('data-legal'))];
@@ -575,9 +590,6 @@ function verify(servicePaths){
         if(pvc){
           const columns=[...pvc.children].filter(t=>t.offsetTop===pvc.firstElementChild.offsetTop).length;
           if(columns!==Math.min(pvc.children.length,px<=767?2:3))throw Error('Service column count at '+px+'px: '+columns);
-          for(const action of doc.querySelectorAll('.pvc-actions .button')){
-            if(!action.offsetWidth||action.scrollWidth>action.clientWidth+1)throw Error('Service action layout at '+px+'px');
-          }
         }
         if(!frame.hasAttribute('data-legal'))checkReviews(frame);
       }

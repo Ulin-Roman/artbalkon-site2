@@ -621,7 +621,8 @@ for(const file of pages){
   assert.equal((grid.match(/<li>/g)||[]).length,3,file+' three service benefits');
   assert.equal(comparisonPairs.length,0,file+' no mixed comparisons');
   assert.doesNotMatch(html,/id="ab-projects"/,file+' no unrelated projects');
-  assert.ok(grid.includes(serviceGallery.individual?'data-service-estimate':'href="#finishing-calculator"')&&grid.includes('data-quiz-open'),file+' estimate and consultation');
+  assert.equal(grid.includes('data-service-estimate'),!!serviceGallery.individual,file+' gallery quote mode');
+  assert.doesNotMatch(grid,/pvc-actions|pvc-calculate|data-quiz-open/,file+' no duplicate actions below photos');
   if(serviceGallery.examples){
    assert.ok(grid.includes('иллюстраций')&&!grid.includes('Наши работы'),file+' label design examples');
    assert.ok(links.every(link=>link.includes('/landing-gallery-v1/')),file+' service design examples');
