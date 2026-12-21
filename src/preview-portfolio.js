@@ -405,7 +405,7 @@
    tiles.forEach((tile,current)=>tile.addEventListener('click',event=>{
      if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
      event.preventDefault();
-     openViewer({name:'Балконы и лоджии с ПВХ-панелями',images,current,labels:[],request});
+     openViewer({name:root.querySelector('h2').textContent.trim(),images,current,labels:[],request});
    }));
  }
  previous.addEventListener('click',()=>manual(active-1));

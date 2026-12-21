@@ -64,6 +64,8 @@ function scene() {
 // and the material breakdown both read the selected controls.
 const serviceDefaults={
  'holodnoe-osteklenie':{glazing:'cold'},
+ 'razdvizhnoe-osteklenie':{glazing:'cold'},
+ 'otdelka-balkona-derevom':{walls:'parquet'},
  'otdelka-balkona-pvh-panelyami':{walls:'pvc'},
  'otdelka-balkona-vagonkoj':{walls:'lining'},
  'otdelka-balkona-kvarcvinilom':{floor:'vinyl'}

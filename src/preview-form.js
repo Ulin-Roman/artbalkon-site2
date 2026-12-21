@@ -156,6 +156,8 @@ if(options&&contact){
    contact.showModal();
    contact.scrollTop=0;
  }
+ // These services require a quote using the visitor's choices in the quick form.
+ document.querySelector('[data-service-estimate]')?.addEventListener('click',()=>openContact('estimate'));
  for(const button of options.querySelectorAll('.ab-next')){
    button.addEventListener('click',()=>openContact(button.dataset.abRoute));
  }
