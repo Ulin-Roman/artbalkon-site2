@@ -139,7 +139,11 @@ function verify(servicePaths){
      mapFrame.remove();
      test(w.getComputedStyle(find('a.contact-map-label')).pointerEvents==='auto','office link usable without the map');
      const benefits=[...d.querySelectorAll('.ab-offer li')];
-     test(benefits.length===4&&benefits.every(item=>w.getComputedStyle(item).fontWeight==='500'),'medium weight for hero benefits');
+     test(benefits.length===4&&benefits.every(item=>w.getComputedStyle(item).fontWeight==='600'),'semibold hero benefits');
+     if(!mobile){
+       const nav=[...d.querySelectorAll('.desktop-nav > .nav-section-link,.desktop-nav > .ab-catalog > summary')];
+       test(nav.length===5&&nav.every(item=>w.getComputedStyle(item).fontWeight==='600'),'semibold main menu');
+     }
      const slug=frame.hasAttribute('data-service')?w.location.pathname.split('/').filter(Boolean).at(-1):'';
      const coldSection=['holodnoe-osteklenie','razdvizhnoe-osteklenie'].includes(slug);
      if(coldSection||slug==='osteklenie-balkonov'||!slug){
