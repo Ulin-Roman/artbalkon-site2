@@ -138,9 +138,8 @@
      if(row.contains(e.target))thumbs[current].focus({preventScroll:true});
    });
    if(request){
-     const meta=make('div','ab-album-meta');
-     const object=make('span','ab-kind',request.dataset.abObject||'Балкон');
-     const work=make('span','ab-scope',request.dataset.abScope||request.dataset.abService);
+     const heading=make('div','ab-project-heading');
+     const title=card.querySelector('h3');
      const more=make('button','ab-project-info','Подробнее');
      const text=card.querySelector('p');
      text.id='ab-description-'+id;
@@ -153,8 +152,8 @@
        more.setAttribute('aria-expanded',String(!text.hidden));
        more.textContent=text.hidden?'Подробнее':'Свернуть';
      });
-     meta.append(object,work,more);
-     row.after(meta);
+     title.before(heading);
+     heading.append(title,more);
      card.querySelector('.ab-photo').addEventListener('click',openGallery);
    }
    function openGallery(){
