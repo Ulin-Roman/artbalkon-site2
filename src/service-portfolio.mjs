@@ -123,17 +123,11 @@ const byService={
  ]
 };
 
-function estimateChoice(slug,id){
- if(slug==='osteklenie-kottedzhej')return 'Нужен совет';
- if(slug.startsWith('otdelka-'))return 'Только отделку';
- if(slug==='uteplenie-balkonov')return 'Всё целиком';
- if(slug==='obedinenie-balkona-s-komnatoj')return id==='pro-kitchen'?'С кухней':'Другое';
- if(slug==='osteklenie-balkonov'||slug==='osteklenie-i-otdelka-balkonov'){
-  if(coldProjects.some(p=>p.title===id))return 'Холодное';
-  if(fullHeight.some(([key])=>key===id))return 'Панорамное';
-  return warm.some(([key])=>key===id)?'Тёплое':'Нужен совет';
- }
- return 'Только остекление';
+function estimateChoice(slug){
+ if(slug.startsWith('otdelka-'))return 'Отделка';
+ if(slug==='uteplenie-balkonov')return 'Утепление';
+ if(['obedinenie-balkona-s-komnatoj','osteklenie-i-otdelka-balkonov'].includes(slug))return 'Всё под ключ';
+ return 'Остекление';
 }
 
 export function serviceProjectsFor(slug){
@@ -150,6 +144,6 @@ export function serviceProjectsFor(slug){
    const photos=project.photos.slice();
    if(cover!==1)photos.unshift(...photos.splice(cover-1,1));
    if(focus)photos[0]={...photos[0],focus};
-   return {...project,scope,photos,service:estimateChoice(slug,id)};
+   return {...project,scope,photos,service:estimateChoice(slug)};
  });
 }
