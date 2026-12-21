@@ -89,6 +89,7 @@ body.turnkey-page .ab-wrap.ab-hero{width:100%;padding-inline:calc((100% - var(--
 @media(min-width:821px){.ab-service-page .ab-hero>.hero-rating-badges{margin-top:clamp(24px,2.4vw,36px)}}
 .ab-offer ul{list-style:none;padding:0;display:grid;gap:13px;margin:clamp(14px,1.5vw,20px) 0 0;font-weight:600;font-size:clamp(16px,1.45vw,19px);letter-spacing:-.018em}
 .ab-offer li{display:flex;align-items:center;gap:14px;line-height:1.45}
+.ab-hero#quiz .ab-offer li:first-child{text-wrap:balance}
 .ab-offer li::before{content:"";box-sizing:border-box;flex:none;width:16px;height:9px;border:solid var(--ab-teal);border-width:0 0 2.5px 2.5px;transform:translateY(-2px) rotate(-45deg)}
 .ab-hero>.hero-rating-badges{align-self:start;margin:clamp(30px,3.8vw,54px) 0 0;padding-bottom:44px;width:min(100%,490px)}
 .ab-detail:hover{text-decoration:underline;text-underline-offset:4px}
