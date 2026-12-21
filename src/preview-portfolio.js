@@ -393,7 +393,7 @@
    album=project;
    active=album.current;
    dialog.querySelector('#ab-gallery-name').textContent=album.name;
-   quote.title=album.request.textContent.trim();
+   quote.title=album.request?.textContent.trim()||'Рассчитать стоимость';
    quote.setAttribute('aria-label',quote.title);
    rail.replaceChildren();
    thumbs(false);
@@ -404,7 +404,6 @@
  if(root.classList.contains('pvc-works')){
    const tiles=[...root.querySelectorAll('.pvc-photo')];
    const images=tiles.map(tile=>tile.querySelector('img'));
-   const request=root.querySelector('.pvc-calculate');
    const more=root.querySelector('.pvc-more');
    const count=root.querySelector('.pvc-heading [role="status"]');
    const batch=tiles.filter(tile=>!tile.hidden).length;
@@ -421,7 +420,7 @@
    tiles.forEach((tile,current)=>tile.addEventListener('click',event=>{
      if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
      event.preventDefault();
-     openViewer({name:root.querySelector('h2').textContent.trim(),images,current,labels:[],request});
+     openViewer({name:root.querySelector('h2').textContent.trim(),images,current,labels:[]});
    }));
  }
  previous.addEventListener('click',()=>manual(active-1));
@@ -481,7 +480,9 @@
  quote.addEventListener('click',()=>{
    const request=album.request;
    dialog.close();
-   request.click();
+   if(request)request.click();
+   else if(root.hasAttribute('data-service-estimate'))root.dispatchEvent(new Event('gallery-estimate'));
+   else location.hash='finishing-calculator';
  });
  dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
  dialog.addEventListener('close',()=>{
