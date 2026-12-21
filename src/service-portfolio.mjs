@@ -29,7 +29,13 @@ const liningCeiling={
  description:'Потолок лоджии обшили деревянной вагонкой и встроили в него точечный светильник. Для торцевой стены выбрали отделку под кирпич.',
  photos:[{folder:'service-gallery-v2',file:'real-after-012.jpg',alt:'Деревянная вагонка на потолке лоджии и встроенный светильник у окна'}]
 };
-const projects=new Map([...previewProjects,...coldProjects,sconces,liningBalcony,liningCeiling].map(p=>[p.title,p]));
+// АртБалкон, Яндекс Карты, июль 2025, карточка 140677858820, фото 2a00000197e98764312d7a5c830545a9ac4f.
+const cottagePines={
+ title:'ya-cottage-pines',object:'Дом',
+ description:'На обоих этажах установили окна с тёмными рамами. Они выделяются на светлом кирпичном фасаде и сочетаются с кровлей и водосточными трубами.',
+ photos:[{file:'ya-cottage-pines.webp',width:1280,height:960,alt:'Окна с тёмными рамами на двух этажах кирпичного дома среди сосен'}]
+};
+const projects=new Map([...previewProjects,...coldProjects,sconces,liningBalcony,liningCeiling,cottagePines].map(p=>[p.title,p]));
 
 // Ordered by service. The optional third field picks a one-based cover from
 // the original album, without changing the order on the homepage.
@@ -57,6 +63,7 @@ const finishing=[
 const glazing=[fullHeight[0],['pro-brickwall','Замена остекления'],fullHeight[1],...warm];
 featuredCold.forEach((project,index)=>glazing.splice(4*index+1,0,[project.title,project.scope]));
 const byService={
+ 'osteklenie-kottedzhej':[['ya-cottage-pines','Остекление дома']],
  'holodnoe-osteklenie':coldProjects.map(p=>[p.title,p.scope]),
  'razdvizhnoe-osteklenie':coldProjects.filter(p=>p.sliding).map(p=>[
   p.title,'Раздвижные окна',p.title==='drive-cold-brick'||p.featured?2:1
@@ -123,6 +130,7 @@ const byService={
 };
 
 function estimateChoice(slug,id){
+ if(slug==='osteklenie-kottedzhej')return 'Нужен совет';
  if(slug.startsWith('otdelka-'))return 'Только отделку';
  if(slug==='uteplenie-balkonov')return 'Всё целиком';
  if(slug==='obedinenie-balkona-s-komnatoj')return id==='pro-kitchen'?'С кухней':'Другое';

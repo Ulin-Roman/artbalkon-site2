@@ -20,7 +20,8 @@ function renderProjectTabs(esc,projectDisplayTitle,projects){
      const variants=file.startsWith('pro-')?` srcset="${esc(src.replace(/\.jpg$/,'.webp'))} 320w, ${esc(src)} ${width}w" sizes="(max-width:767px) 92vw, (max-width:1513px) 46vw, 652px"`:'';
      return `<img src="${esc(src)}"${variants} width="${width}" height="${height}" loading="lazy" decoding="async" alt="${esc(alt)}"${note}${framing}>`;
    });
-   const action=project.object==='Лоджия'?'Рассчитать похожую лоджию':'Рассчитать похожий балкон';
+   const action=project.object==='Дом'?'Рассчитать остекление дома'
+     :project.object==='Лоджия'?'Рассчитать похожую лоджию':'Рассчитать похожий балкон';
    const scope=project.scope?' data-ab-scope="'+esc(project.scope)+'"':'';
    return `<article class="ab-tg-work"${index>=4?' hidden':''}>
      <button class="ab-photo" type="button" aria-haspopup="dialog" aria-label="Смотреть фото проекта «${title}»">
@@ -186,7 +187,7 @@ function quickForm({consent,uiIcon,gift,service,esc}){
   :'<a class="ab-detail" href="#finishing-calculator">Рассчитать самостоятельно<span class="ab-wide"> по размерам</span> <span aria-hidden="true">↓</span></a>'}
  </div>`;
 }
-const checks=['Составим смету за 0 ₽','Фиксируем стоимость в договоре','Гарантия до 5 лет по договору','Вывозим мусор после работ'];
+const checks=['Фиксируем стоимость в договоре','Гарантия до 5 лет по договору','У нашей команды 15 лет опыта','Вывозим мусор после работ'];
 export function previewHero({consent,ratings,uiIcon,gift,esc,projectDisplayTitle,service,price='',heading='Балконы и лоджии<br> под ключ в Москве<br> <span>и Московской области</span>'}){
  return `<section class="ab-hero ab-wrap" aria-labelledby="ab-h1"${service?'':' id="quiz"'}>
    <div class="ab-offer">
