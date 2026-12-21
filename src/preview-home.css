@@ -74,6 +74,11 @@ body.turnkey-page .ab-wrap.ab-hero{width:100%;padding-inline:calc((100% - var(--
 .turnkey-page .ab-hero h1{font-size:clamp(30px,3.59vw,49px);font-weight:750;line-height:1.21;letter-spacing:-.042em;margin:0;color:var(--ab-ink)}
 .ab-offer h1 span{color:var(--ab-teal)}
 .ab-service-page .ab-hero h1{text-wrap:balance;overflow-wrap:anywhere}
+/* The short finishing headline otherwise changes from three lines to two
+   when Manrope replaces the fallback. Keep its three balanced lines. */
+@media(min-width:1101px){
+ .ab-service-page .ab-hero:has(.ab-sheet[data-ab-topic="Отделка"]) h1{max-inline-size:12.8em}
+}
 .ab-service-page .ab-offer .landing-price{display:block;margin:clamp(14px,1.5vw,22px) 0 0;color:var(--ab-ink);font-size:clamp(20px,1.8vw,25px);font-weight:500;line-height:1.35}
 .ab-service-page .ab-offer .hero-price-amount{font-weight:750;color:var(--ab-teal)}
 .ab-service-page .ab-offer .hero-price-unit{font-size:.76em;color:var(--ab-muted)}
