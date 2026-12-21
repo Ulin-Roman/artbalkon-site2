@@ -146,7 +146,9 @@ function verify(servicePaths){
        measure.scrollWidth<=measure.clientWidth+1&&measure.getBoundingClientRect().bottom<=benefits[0].getBoundingClientRect().top,
        'free measurement badge above the benefits');
      test(benefits.every(item=>!/замер|смету/i.test(item.textContent)&&item.offsetWidth>0&&item.scrollWidth<=item.clientWidth+1),'visible benefits without duplicate measurement or estimate');
-     test(benefits[0].textContent==='Без доплат — фиксируем стоимость в договоре'&&benefits[2].textContent==='Мастера — РФ и РБ, с опытом от 7 до 25 лет'&&benefits[3].textContent==='Вывозим мусор после работ','team experience before waste removal');
+     const firstBenefit=frame.hasAttribute('data-service')?'Без доплат — фиксируем стоимость в договоре':'100% гарантия тёплого балкона (проверяем тепловизором)';
+     test(benefits[0].textContent===firstBenefit,'first benefit matches the page');
+     test(benefits[2].textContent==='Мастера — РФ и РБ, с опытом от 7 до 25 лет'&&benefits[3].textContent==='Вывозим мусор после работ','team experience before waste removal');
      test(benefits.length===4&&benefits.every(item=>w.getComputedStyle(item).fontWeight==='600'),'semibold hero benefits');
      if(!mobile){
        const nav=[...d.querySelectorAll('.desktop-nav > .nav-section-link,.desktop-nav > .ab-catalog > summary')];
