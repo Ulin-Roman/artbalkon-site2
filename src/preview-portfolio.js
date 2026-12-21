@@ -138,7 +138,7 @@
    if(request){
      const meta=make('div','ab-album-meta');
      const object=make('span','ab-kind',request.dataset.abObject||'Балкон');
-     const work=make('span','ab-scope',request.dataset.abService);
+     const work=make('span','ab-scope',request.dataset.abScope||request.dataset.abService);
      const more=make('button','ab-project-info','Подробнее');
      const text=card.querySelector('p');
      text.id='ab-description-'+id;
@@ -166,7 +166,7 @@
  function mountVisibleServices(){
    root.querySelectorAll('.before-after-card:not([hidden]):not(.ab-album)').forEach(mountAlbum);
  }
- mountVisibleServices();
+ if(!root.querySelector('#ab-comparisons'))mountVisibleServices();
  if(root.querySelector('[data-before-after-more]'))root.addEventListener('click',event=>{
    if(event.target.closest('[data-before-after-more]'))mountVisibleServices();
  });
@@ -183,7 +183,7 @@
 
    function updateActions(){
      more.hidden=visible===projects.length;
-     links.hidden=!projectPanel.hidden&&!more.hidden;
+     if(links)links.hidden=!projectPanel.hidden&&!more.hidden;
    }
    function selectTab(selected){
      for(const tab of tabs){
@@ -193,6 +193,7 @@
        document.getElementById(tab.getAttribute('aria-controls')).hidden=!isCurrent;
      }
      if(projectPanel.hidden){
+       mountVisibleServices();
        root.querySelectorAll('.ab-work:not(.ab-album)').forEach((card,i)=>mountAlbum(card,'pair-'+i));
      }
      updateActions();
@@ -208,7 +209,16 @@
    }
    if(projects.length){
      showMore();
+     // Keep shared comparison links and browser history on the matching panel.
+     function restoreComparison(){
+       const id=new URL(location.href).searchParams.get('case');
+       if(id&&[...root.querySelectorAll('[data-case]')].some(card=>card.dataset.case===id))selectTab(tabs[1]);
+     }
      selectTab(tabs[0]);
+     if(root.querySelector('[data-case]')){
+       restoreComparison();
+       window.addEventListener('popstate',restoreComparison);
+     }
      tabList.hidden=false;
      tabs.forEach((tab,i)=>{
        tab.addEventListener('click',()=>selectTab(tab));

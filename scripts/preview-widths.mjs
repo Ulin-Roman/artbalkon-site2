@@ -16,6 +16,7 @@ function verify(servicePaths){
  window.addEventListener('load',async()=>{
    try{
     await Promise.all(frames.map(f=>f.contentDocument.fonts.ready));
+    let servicePortfolios=0;
     for(const frame of frames){
      if(frame.hasAttribute('data-legal'))continue;
      const d=frame.contentDocument, w=frame.contentWindow;
@@ -137,12 +138,48 @@ function verify(servicePaths){
        }[w.location.pathname.split('/').filter(Boolean).at(-1)];
        if(preset)test(find('[data-calc-controls] [name="'+preset[0]+'"]:checked')?.value===preset[1],'initial materials');
        const albums=[...d.querySelectorAll('#before-after .before-after-card')];
+       const projects=find('#ab-projects'),comparisons=find('#ab-comparisons');
+       const projectsTab=find('#ab-tab-projects'),comparisonsTab=find('#ab-tab-comparisons');
+       const checkServiceTab=ready=>{
+         test(projectsTab?.offsetWidth&&comparisonsTab?.offsetWidth,'service tabs available');
+         test(projectsTab.getAttribute('aria-selected')===String(ready)&&comparisonsTab.getAttribute('aria-selected')===String(!ready),'selected service tab');
+         test(!!projects.offsetWidth===ready&&!!comparisons.offsetWidth===!ready,'visible service panel');
+       };
+       if(projects){
+         servicePortfolios++;
+         checkServiceTab(true);
+         test(albums.length&&albums.every(c=>comparisons.contains(c)&&!c.classList.contains('ab-album')),'defer comparison albums until selected');
+         const album=projects.querySelector('.ab-tg-work:not([hidden])');
+         const thumbs=album?.querySelectorAll('.ab-thumb');
+         test(thumbs?.length>=2&&thumbs[1].offsetWidth,'service project thumbnails');
+         const title=album.querySelector('h3').textContent.trim();
+         const {abProject,abService}=album.querySelector('[data-ab-project]').dataset;
+         test(title&&abProject===title&&abService,'service project quote metadata');
+         // Force a different choice so the default cannot mask a broken project preset.
+         [...form.elements.namedItem('service')].find(input=>input.value!==abService).click();
+         thumbs[1].click();
+         album.querySelector('.ab-photo').click();
+         const gallery=find('.ab-gallery');
+         test(gallery.open&&find('#ab-gallery-name').textContent===title&&find('.ab-gallery-image img').src===thumbs[1].querySelector('img').src,'selected service album photo');
+         gallery.querySelector('.ab-btn').click();
+         checkDialog('service project quote');
+         const data=new w.FormData(form);
+         test(!gallery.open&&data.get('service')===abService&&calc().includes(abService),'service project estimate selection');
+         test(find('[data-ab-case]').textContent.includes(title)&&calc().includes(title),'service project name in estimate');
+         closeDialog();
+         comparisonsTab.click();
+         checkServiceTab(false);
+       }
        test(albums.every(c=>c.hidden!==c.classList.contains('ab-album')),'only visible service albums mounted');
        const expand=find('[data-before-after-more]');
        if(expand&&albums.length>6){
          expand.click();
          test(!albums[6].hidden&&albums[6].querySelector('.ab-thumb'),'next service batch');
          fit('more service photos');
+       }
+       if(projects){
+         projectsTab.click();
+         checkServiceTab(true);
        }
        const dimension=find('.ab-count label:nth-child(2) input,.ab-length label:nth-child(2) input');
        dimension.click();
@@ -370,7 +407,8 @@ function verify(servicePaths){
      if(mobile)find('.mobile-menu-close').click();
      log.textContent+=' '+frame.width+'px '+lines+' lines, CTA '+cta+'px.';
     }
-    log.textContent+=' '+servicePaths.length+' services, portfolio tabs, gallery, project quotes, gift placement, both badges, modal validation, phone, Telegram, MAX, WhatsApp and SMS checked at every width.';
+    if(servicePortfolios!==12)throw Error('Expected 12 services with portfolio tabs, got '+servicePortfolios);
+    log.textContent+=' '+servicePaths.length+' services, '+servicePortfolios+' service portfolios, portfolio tabs, gallery, project quotes, gift placement, both badges, modal validation, phone, Telegram, MAX, WhatsApp and SMS checked at every width.';
     // Exercise every stylesheet at every breakpoint, reusing the loaded documents.
     const screens=[...new Set(frames.map(f=>Number(f.width))),844,1920];
     const pages=[frames[0],...frames.filter(f=>f.hasAttribute('data-service')||f.hasAttribute('data-legal'))];
