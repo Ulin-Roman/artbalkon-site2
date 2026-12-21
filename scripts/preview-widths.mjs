@@ -179,7 +179,7 @@ function verify(servicePaths){
        'free measurement badge above the benefits');
      test(benefits.every(item=>!/замер|смету/i.test(item.textContent)&&item.offsetWidth>0&&item.scrollWidth<=item.clientWidth+1),'visible benefits without duplicate measurement or estimate');
      const firstBenefit='100% тёплый балкон (проверяем тепловизором)';
-     test(benefits[0].textContent===firstBenefit&&benefits[1].textContent==='Гарантия до 5 лет по договору','same guarantees on all pages');
+     test(benefits[0].textContent===firstBenefit&&benefits[1].textContent==='Мастера — РФ и РБ, с опытом от 7 до 25 лет','warm balcony followed by team experience');
      const calcLink=find('.ab-request .ab-detail[href="#finishing-calculator"]');
      test(!calcLink,'no redundant link below quick estimate');
      if(frame.width<768){
@@ -189,7 +189,7 @@ function verify(servicePaths){
        test(boxFor('.ab-hero').bottom-ratings.bottom<=21,'compact mobile gap below ratings');
        test(boxFor('.ab-measure').bottom<=boxFor('.ab-request [data-gift-open]').top,'gift clears measurement');
      }
-     test(benefits[2].textContent==='Мастера — РФ и РБ, с опытом от 7 до 25 лет'&&benefits[3].textContent==='Вывозим мусор после работ','team experience before waste removal');
+     test(benefits[2].textContent==='Гарантия до 5 лет по договору'&&benefits[3].textContent==='Вывозим мусор после работ','warranty before waste removal');
      test(benefits.length===4&&benefits.every(item=>w.getComputedStyle(item).fontWeight==='600'),'semibold hero benefits');
      if(!mobile){
        const nav=[...d.querySelectorAll('.desktop-nav > .nav-section-link,.desktop-nav > .ab-catalog > summary')];
