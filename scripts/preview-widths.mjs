@@ -146,8 +146,17 @@ function verify(servicePaths){
        measure.scrollWidth<=measure.clientWidth+1&&measure.getBoundingClientRect().bottom<=benefits[0].getBoundingClientRect().top,
        'free measurement badge above the benefits');
      test(benefits.every(item=>!/замер|смету/i.test(item.textContent)&&item.offsetWidth>0&&item.scrollWidth<=item.clientWidth+1),'visible benefits without duplicate measurement or estimate');
-     const firstBenefit=frame.hasAttribute('data-service')?'Без доплат — фиксируем стоимость в договоре':'100% гарантия тёплого балкона (проверяем тепловизором)';
-     test(benefits[0].textContent===firstBenefit,'first benefit matches the page');
+     const firstBenefit='100% гарантия тёплого балкона (проверяем тепловизором)';
+     test(benefits[0].textContent===firstBenefit&&benefits[1].textContent==='Гарантия до 5 лет по договору','same guarantees on all pages');
+     const calcLink=find('.ab-request .ab-detail[href="#finishing-calculator"]');
+     if(calcLink)test((calcLink.offsetWidth>0)===(frame.width>=768),'detailed estimate link only on desktop');
+     if(frame.width<768){
+       const boxFor=selector=>find(selector).getBoundingClientRect();
+       const list=boxFor('.ab-offer ul'),ratings=boxFor('.ab-hero>.hero-rating-badges');
+       test(boxFor('.ab-request').bottom<=list.top&&list.bottom<=ratings.top,'mobile benefits between estimate and ratings');
+       test(boxFor('.ab-hero').bottom-ratings.bottom<=21,'compact mobile gap below ratings');
+       test(boxFor('.ab-measure').bottom<=boxFor('.ab-request [data-gift-open]').top,'gift clears measurement');
+     }
      test(benefits[2].textContent==='Мастера — РФ и РБ, с опытом от 7 до 25 лет'&&benefits[3].textContent==='Вывозим мусор после работ','team experience before waste removal');
      test(benefits.length===4&&benefits.every(item=>w.getComputedStyle(item).fontWeight==='600'),'semibold hero benefits');
      if(!mobile){
