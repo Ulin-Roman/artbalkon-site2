@@ -17,6 +17,7 @@ function verify(servicePaths){
    try{
     await Promise.all(frames.map(f=>f.contentDocument.fonts.ready));
     let servicePortfolios=0;
+    const featuredCold=new Set();
     for(const frame of frames){
      if(frame.hasAttribute('data-legal'))continue;
      const d=frame.contentDocument, w=frame.contentWindow;
@@ -118,6 +119,24 @@ function verify(servicePaths){
      test(moreReviews[0].href==='https://yandex.ru/maps/org/99931581991/reviews/'&&moreReviews[1].href.startsWith('https://www.avito.ru/brands/i204694333/all'),'review destinations');
      const benefits=[...d.querySelectorAll('.ab-offer li')];
      test(benefits.length===4&&benefits.every(item=>w.getComputedStyle(item).fontWeight==='500'),'medium weight for hero benefits');
+     const slug=frame.hasAttribute('data-service')?w.location.pathname.split('/').filter(Boolean).at(-1):'';
+     const coldSection=['holodnoe-osteklenie','razdvizhnoe-osteklenie'].includes(slug);
+     if(coldSection||slug==='osteklenie-balkonov'||!slug){
+       const works=[...d.querySelectorAll('#ab-projects .ab-tg-work')];
+       const cold=works.filter(card=>card.querySelector('.ab-photo img[src*="/owner-projects/drive-cold-"]'));
+       test(cold.length>0,'cold glazing work in portfolio');
+       const names=new Set();
+       for(const card of cold){
+         const {abProject,abService}=card.querySelector('[data-ab-project]').dataset;
+         test(abProject&&!names.has(abProject),'unique cold glazing project');
+         names.add(abProject);
+         test(abService===(coldSection?'Только остекление':slug?'Холодное':'Остекление'),'cold glazing quote preset');
+         const photos=[card.querySelector('.ab-photo img'),...(card.querySelector('template')?.content.querySelectorAll('img')||[])];
+         test(photos.every(img=>img.alt&&img.sizes&&img.srcset.includes(',')&&img.loading==='lazy'),'responsive cold glazing images');
+       }
+       if(frame===frames[0])for(const name of names)featuredCold.add(name);
+       if(slug==='osteklenie-balkonov')test([...featuredCold].every(name=>names.has(name)),'featured projects on general glazing page');
+     }
      if(frame.hasAttribute('data-service')){
        const topic=find('#ab-quick').dataset.abTopic;
        test(topic&&find('#quiz')&&!find('.landing-hero'),'shared hero and separate service consultation');
@@ -135,7 +154,7 @@ function verify(servicePaths){
          'otdelka-balkona-pvh-panelyami':['walls','pvc'],
          'otdelka-balkona-vagonkoj':['walls','lining'],
          'otdelka-balkona-kvarcvinilom':['floor','vinyl']
-       }[w.location.pathname.split('/').filter(Boolean).at(-1)];
+       }[slug];
        if(preset)test(find('[data-calc-controls] [name="'+preset[0]+'"]:checked')?.value===preset[1],'initial materials');
        const albums=[...d.querySelectorAll('#before-after .before-after-card')];
        const projects=find('#ab-projects'),comparisons=find('#ab-comparisons');
@@ -180,6 +199,23 @@ function verify(servicePaths){
        if(projects){
          projectsTab.click();
          checkServiceTab(true);
+         if(coldSection){
+           const works=[...projects.querySelectorAll('.ab-tg-work')];
+           const more=projects.querySelector('.ab-more');
+           for(let shown=4;shown<works.length;shown+=4){
+             test(!more.hidden,'more glazing projects available');
+             more.click();
+           }
+           test(more.hidden&&works.every(card=>card.offsetWidth),'all glazing projects visible');
+           const single=works.find(card=>!card.querySelector('template')?.content.querySelector('img'));
+           if(single){
+             const cover=single.querySelector('.ab-photo');
+             cover.click();
+             test(find('.ab-gallery').open&&find('.ab-gallery-image img').src===cover.querySelector('img').src,'open single glazing photo');
+             find('.ab-dismiss').click();
+           }
+           fit('expanded glazing portfolio');
+         }
        }
        const dimension=find('.ab-count label:nth-child(2) input,.ab-length label:nth-child(2) input');
        dimension.click();
@@ -407,7 +443,7 @@ function verify(servicePaths){
      if(mobile)find('.mobile-menu-close').click();
      log.textContent+=' '+frame.width+'px '+lines+' lines, CTA '+cta+'px.';
     }
-    if(servicePortfolios!==12)throw Error('Expected 12 services with portfolio tabs, got '+servicePortfolios);
+    if(servicePortfolios!==14)throw Error('Expected 14 services with portfolio tabs, got '+servicePortfolios);
     log.textContent+=' '+servicePaths.length+' services, '+servicePortfolios+' service portfolios, portfolio tabs, gallery, project quotes, gift placement, both badges, modal validation, phone, Telegram, MAX, WhatsApp and SMS checked at every width.';
     // Exercise every stylesheet at every breakpoint, reusing the loaded documents.
     const screens=[...new Set(frames.map(f=>Number(f.width))),844,1920];

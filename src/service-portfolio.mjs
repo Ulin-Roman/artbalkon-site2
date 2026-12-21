@@ -1,4 +1,5 @@
 import {previewProjects} from './preview-projects.mjs';
+import {coldProjects,featuredCold} from './cold-projects.mjs';
 
 // The homepage shows this project as a comparison. Only its finished photos
 // belong in the service albums. All files are shared with the homepage.
@@ -13,7 +14,7 @@ const sconces={
   'Отделка стен и пола у двери на балкон'
  ].map((alt,i)=>({file:'drive-sconces-'+(i+1)+'.jpg',alt}))
 };
-const projects=new Map([...previewProjects,sconces].map(p=>[p.title,p]));
+const projects=new Map([...previewProjects,...coldProjects,sconces].map(p=>[p.title,p]));
 
 // Ordered by service. The optional third field picks a one-based cover from
 // the original album, without changing the order on the homepage.
@@ -38,11 +39,15 @@ const finishing=[
  'tg-brick','drive-bay','pro-warm','tg-green','pro-sunlight','drive-pale',
  'pro-skyline','tg-insulation','pro-blinds','drive-curve','tg-corner'
 ];
+const glazing=[fullHeight[0],['pro-brickwall','Замена остекления'],fullHeight[1],...warm];
+featuredCold.forEach((project,index)=>glazing.splice(4*index+1,0,[project.title,project.scope]));
 const byService={
+ 'holodnoe-osteklenie':coldProjects.map(p=>[p.title,p.scope]),
+ 'razdvizhnoe-osteklenie':coldProjects.filter(p=>p.sliding).map(p=>[
+  p.title,'Раздвижные окна',p.title==='drive-cold-brick'||p.featured?2:1
+ ]),
  'teploe-osteklenie':warm,
- 'osteklenie-balkonov':[
-  fullHeight[0],['pro-brickwall','Замена остекления'],fullHeight[1],...warm
- ],
+ 'osteklenie-balkonov':glazing,
  'panoramnoe-osteklenie':fullHeight,
  'frantsuzskoe-osteklenie':[
   ['tg-fullheight','Окна до пола'],['drive-panorama','Окна до пола',1],
@@ -104,6 +109,7 @@ function estimateChoice(slug,id){
  if(slug==='uteplenie-balkonov')return 'Всё целиком';
  if(slug==='obedinenie-balkona-s-komnatoj')return id==='pro-kitchen'?'С кухней':'Другое';
  if(slug==='osteklenie-balkonov'||slug==='osteklenie-i-otdelka-balkonov'){
+  if(coldProjects.some(p=>p.title===id))return 'Холодное';
   if(fullHeight.some(([key])=>key===id))return 'Панорамное';
   return warm.some(([key])=>key===id)?'Тёплое':'Нужен совет';
  }

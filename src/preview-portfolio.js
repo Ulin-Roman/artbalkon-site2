@@ -35,7 +35,8 @@
    const images=[...main.querySelectorAll('img')];
    const extra=card.querySelector('template');
    if(extra)images.push(...extra.content.querySelectorAll('img'));
-   if(images.length<2)return;
+   if(!images.length)return;
+   const single=images.length===1;
    const frames=service?[...main.querySelectorAll('.before-after-preview>span')]:[];
    const name=service?service.dataset.title:request.dataset.abProject;
    const stage=make('div','ab-album-stage');
@@ -46,6 +47,7 @@
    const right=control('ab-album-forward','Следующее фото');
    main.before(stage,row);
    stage.append(main,left,right,label,badge);
+   if(single)left.hidden=right.hidden=badge.hidden=row.hidden=true;
    badge.setAttribute('aria-live','polite');
    badge.setAttribute('aria-atomic','true');
    row.setAttribute('role','group');
@@ -65,7 +67,7 @@
    // Give thumbnail clones a predictable size even before the grid is laid out.
    const thumbSizes='(max-width:767px) 22vw, 155px';
    if(service&&images[1]?.srcset)images[1].sizes=thumbSizes;
-   const thumbs=images.map((img,i)=>{
+   const thumbs=single?[]:images.map((img,i)=>{
      const thumb=control('ab-thumb','Фото '+(i+1)+' из '+images.length+'. '+img.alt);
      const small=img.cloneNode();
      small.alt='';
@@ -127,9 +129,9 @@
    const move=delta=>select(current+delta);
    left.addEventListener('click',()=>move(-1));
    right.addEventListener('click',()=>move(1));
-   swipe(main,move);
+   if(!single)swipe(main,move);
    card.addEventListener('keydown',e=>{
-     if(e.altKey||e.ctrlKey||e.metaKey||!['ArrowLeft','ArrowRight'].includes(e.key))return;
+     if(single||e.altKey||e.ctrlKey||e.metaKey||!['ArrowLeft','ArrowRight'].includes(e.key))return;
      if(!e.target.closest('.ab-thumb')&&!stage.contains(e.target))return;
      e.preventDefault();
      move(e.key==='ArrowLeft'?-1:1);
@@ -379,7 +381,7 @@
    quote.setAttribute('aria-label',quote.title);
    rail.replaceChildren();
    thumbs(false);
-   nav.hidden=play.hidden=grid.hidden=album.images.length<2;
+   nav.hidden=play.hidden=grid.hidden=counter.hidden=album.images.length<2;
    dialog.showModal();
    show(active);
  }
@@ -395,6 +397,7 @@
      setZoom(!zoomed);
      return;
    }
+   if(album.images.length<2)return;
    const index={ArrowLeft:active-1,ArrowRight:active+1,Home:0,End:album.images.length-1}[e.key];
    if(index===undefined)return;
    e.preventDefault();

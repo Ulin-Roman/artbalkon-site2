@@ -1,4 +1,5 @@
-// Original project references are retained. The drive- JPEGs come from the owner’s archive.
+import {featuredCold} from './cold-projects.mjs';
+// Original project references are retained. The drive- photos come from the owner’s archive.
 // Source: https://t.me/artbalkonmoscow. Dates refer to publication, not installation.
 // Keep each photographed space together. The first frame is the cover.
 export const telegramProjects=[
@@ -400,8 +401,9 @@ const ownerProjects=[
  }
 ];
 
-// Keep the four established covers. The second batch starts with the new work.
 export const previewProjects=[
  ...telegramProjects.slice(0,2),...siteProjects.slice(0,2),
  ...ownerProjects,...siteProjects.slice(2),...telegramProjects.slice(2)
 ];
+// Mix one featured balcony into each batch of four, preserving the original order.
+featuredCold.forEach((project,index)=>previewProjects.splice(4*index+2,0,project));

@@ -2,6 +2,16 @@
 import {newLandingDisplayTitles} from './landing-pages.mjs';
 export const portfolioDisplayTitles = Object.freeze({
   ...newLandingDisplayTitles,
+  "drive-cold-grove": "Балкон с отделкой под дерево и видом во двор",
+  "drive-cold-stone": "Балкон с боковым окном и отделкой под камень",
+  "drive-cold-pine": "Светлый балкон с раздвижными окнами и сушилкой",
+  "drive-cold-sill": "Узкий балкон с широким подоконником у комнаты",
+  "drive-cold-city": "Балкон с открытым видом на город",
+  "drive-cold-brick": "Балкон в кирпичном доме с видом на деревья",
+  "drive-cold-screens": "Длинная лоджия с москитными сетками",
+  "drive-cold-park": "Балкон с окном в торце и видом на зелёную площадку",
+  "drive-cold-dryer": "Балкон с местом для сушки белья под потолком",
+  "drive-cold-roof": "Остеклённый балкон под скатной крышей",
   "drive-sconces": "Балкон с новым остеклением и подсветкой у окон",
   "drive-panorama": "Лоджия с панорамными окнами и видом на город",
   "drive-walnut": "Лоджия с окнами под орех и реечной стеной",
