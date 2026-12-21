@@ -1,4 +1,5 @@
 import {createServer} from 'node:http';
+import {readFileSync} from 'node:fs';
 import {readFile,mkdtemp,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join,resolve,sep,extname} from 'node:path';
@@ -58,7 +59,8 @@ function verify(servicePaths){
    test(tiles.length===8&&logos.length===8&&new Set(logos.map(img=>img.currentSrc)).size===8,'eight distinct brand logos');
    for(const tile of tiles){
      const img=tile.querySelector('img');
-     test(img?.alt.trim()&&img.naturalWidth>0&&visible(img)&&fits(tile),'visible brand logo '+img?.alt);
+     test(img?.alt.trim()&&img.naturalWidth>0,'loaded brand logo '+img?.alt);
+     test(visible(img)&&fits(tile),'visible brand logo '+img.alt);
    }
  };
  window.addEventListener('load',async()=>{
@@ -296,7 +298,8 @@ function verify(servicePaths){
      test(badges[1].href.split('?')[0]==='https://www.avito.ru/brands/i204694333/all','Avito profile');
      for(const badge of badges){
        const logo=badge.querySelector('img');
-       test(logo.naturalWidth>0&&logo.offsetWidth>0,'rating icon '+logo.alt);
+       test(logo.naturalWidth>0,'loaded rating icon '+logo.alt);
+       test(logo.offsetWidth>0,'visible rating icon '+logo.alt);
        test(badge.querySelector('.hero-rating-star').offsetWidth>0&&badge.querySelector('.hero-rating-count').offsetHeight>0,'rating details '+logo.alt);
      }
      fit('intro');
@@ -523,6 +526,20 @@ function verify(servicePaths){
 }
 export async function checkPreviewWidths(directory,base){
  const root=resolve(directory),profile=await mkdtemp(join(tmpdir(),'artbalkon-qa-'));
+ // The parallel frames can exhaust Chromium's request queue. Read the actual
+ // compiled icons once and embed them only in the loopback test responses.
+ const icons=new Map();
+ function withIcons(html){
+   const pattern=/<img\b[^>]*?\ssrc="([^"]*\/assets\/(?:brands\/[\w.-]+|yandex-maps-rating-icon\.png|avito-rating-icon\.svg))"[^>]*>/g;
+   return html.replace(pattern,(tag,src)=>{
+     if(!src.startsWith(base+'assets/'))throw Error('Unexpected icon URL '+src);
+     if(!icons.has(src)){
+       const path=join(root,src.slice(base.length));
+       icons.set(src,'data:'+types[extname(path)]+';base64,'+readFileSync(path).toString('base64'));
+     }
+     return tag.replace(src,icons.get(src)).replace('loading="lazy"','loading="eager"');
+   });
+ }
  const server=createServer(async(req,res)=>{
   res.setHeader('Content-Security-Policy',"default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-src 'self'; form-action 'none'");
   if(req.url==='/preview-check'){
@@ -538,11 +555,9 @@ export async function checkPreviewWidths(directory,base){
   if(req.method!=='GET'||!route.startsWith(base)||!file.startsWith(root+sep)){res.writeHead(404);res.end();return}
   try{
     const data=await readFile(file);
+    const body=file.endsWith('.html')?withIcons(data.toString()):data;
     res.writeHead(200,{'Content-Type':types[extname(file)]||'application/octet-stream'});
-    // Let the frame load event cover the below-the-fold logos without waiting for offscreen decoding.
-    // Only the loopback response changes. Keep all gallery images lazy.
-    res.end(file.endsWith('.html')?data.toString().replace(/<article class="partner-brand-card">[\s\S]*?<\/article>/g,
-      tile=>tile.replace('loading="lazy"','loading="eager"')):data);
+    res.end(body);
   }
   catch{res.writeHead(404);res.end()}
  });
