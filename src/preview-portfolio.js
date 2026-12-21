@@ -67,7 +67,7 @@
      const small=img.cloneNode();
      small.alt='';
      small.loading='lazy';
-     if(small.srcset)small.sizes='(max-width:767px) 22vw, 155px';
+     if(small.srcset)small.sizes='auto, (max-width:767px) 22vw, 155px';
      thumb.append(small);
      thumb.addEventListener('click',()=>select(i));
      row.append(thumb);
@@ -307,7 +307,7 @@
      small.loading='lazy';
      small.decoding='async';
      small.fetchPriority='low';
-     if(small.srcset)small.sizes='(max-width:760px) 84px, 100px';
+     if(small.srcset)small.sizes='auto, (max-width:760px) 84px, 100px';
      thumb.append(small);
      thumb.addEventListener('click',()=>manual(i));
      rail.append(thumb);
@@ -324,7 +324,9 @@
    img.loading='eager';
    img.fetchPriority='high';
    img.draggable=false;
-   if(img.srcset)img.sizes='100vw';
+   // The zoom viewer uses the full photo, including on narrow screens.
+   img.removeAttribute('srcset');
+   img.removeAttribute('sizes');
    img.tabIndex=0;
    img.setAttribute('role','button');
    zoom.disabled=true;
