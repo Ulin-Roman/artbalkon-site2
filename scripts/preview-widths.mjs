@@ -186,6 +186,16 @@ function verify(servicePaths){
          test(!gallery.open&&data.get('service')===abService&&calc().includes(abService),'service project estimate selection');
          test(find('[data-ab-case]').textContent.includes(title)&&calc().includes(title),'service project name in estimate');
          closeDialog();
+         if(slug==='otdelka-balkona-vagonkoj'){
+           const cards=projects.querySelectorAll('.ab-tg-work');
+           test(cards.length===2&&thumbs.length===2,'two lining projects and two balcony photos');
+           const ceiling=cards[1].querySelector('.ab-photo img');
+           test(ceiling.dataset.abFocus==='ceiling'&&ceiling.srcset&&ceiling.loading==='lazy','responsive ceiling detail');
+           test([...cards].every(c=>c.querySelector('[data-ab-project]').dataset.abService==='Только отделку'),'lining estimate preset');
+           ceiling.closest('button').click();
+           test(gallery.open&&find('.ab-gallery-image img').src===ceiling.src&&gallery.querySelector('.ab-gallery-nav').hidden,'single ceiling photo');
+           find('.ab-dismiss').click();
+         }
          comparisonsTab.click();
          checkServiceTab(false);
        }
@@ -443,7 +453,7 @@ function verify(servicePaths){
      if(mobile)find('.mobile-menu-close').click();
      log.textContent+=' '+frame.width+'px '+lines+' lines, CTA '+cta+'px.';
     }
-    if(servicePortfolios!==14)throw Error('Expected 14 services with portfolio tabs, got '+servicePortfolios);
+    if(servicePortfolios!==15)throw Error('Expected 15 services with portfolio tabs, got '+servicePortfolios);
     log.textContent+=' '+servicePaths.length+' services, '+servicePortfolios+' service portfolios, portfolio tabs, gallery, project quotes, gift placement, both badges, modal validation, phone, Telegram, MAX, WhatsApp and SMS checked at every width.';
     // Exercise every stylesheet at every breakpoint, reusing the loaded documents.
     const screens=[...new Set(frames.map(f=>Number(f.width))),844,1920];

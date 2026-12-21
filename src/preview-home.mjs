@@ -12,8 +12,8 @@ function renderProjectTabs(esc,projectDisplayTitle,projects){
  const cards=projects.map((project,index)=>{
    const title=esc(projectDisplayTitle(project));
    const photos=project.photos.map(photo=>{
-     const {file,alt,stage,focus}=photo;
-     const src='/assets/owner-projects/'+file;
+     const {file,alt,stage,focus,folder='owner-projects'}=photo;
+     const src='/assets/'+folder+'/'+file;
      const {width,height}=photo.width&&photo.height?photo:jpegDimensions(readFileSync(new URL('../public'+src,import.meta.url)));
      const note=stage?' data-stage="'+esc(stage)+'"':'';
      const framing=focus?' data-ab-focus="'+esc(focus)+'"':'';
