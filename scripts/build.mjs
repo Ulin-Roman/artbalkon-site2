@@ -107,6 +107,10 @@ const optimizeHtml=(html,pagePath)=>html.replace(/https:\/\/[^"\s<>]+\/assets\/[
    `max(min(calc((100vw - 256px) / 6), 195px), ${coverWidth(250)}px)`
   ].join(', ');
  }
+ else if(tag.includes('data-ab-focus=')){
+  // An existing comparison image can also be the full cover of a finished project.
+  sizes='(max-width:767px) 92vw, (max-width:1513px) 46vw, 652px';
+ }
  else if(isPortfolioThumbnail){
   const ratio=entry.width/entry.height;
   if(!Number.isFinite(ratio)||ratio<=0)throw Error('Missing portfolio thumbnail dimensions: '+src);
