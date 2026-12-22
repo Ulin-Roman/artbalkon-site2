@@ -23,9 +23,8 @@ const photos=[
 ];
 export const pvcGallery={
  title:'ПВХ-панели',accent:'«ВЕК»',
- intro:'Недорогая отделка для стен, парапета, откосов и потолка.',
  benefits:[
-  'Можно выбрать рисунок под дерево или камень',
+  'Недорогие панели под дерево или камень',
   'Монтаж без штукатурки и покраски',
   'Устойчивы к влаге и легко моются'
  ],
@@ -49,13 +48,11 @@ export function renderServiceGallery(info,{esc}){
     </a>`;
  });
  const count=examples?photos.length+' иллюстраций':batch+' из '+photos.length+' фото';
+ const title=`<h2 id="pvc-title">${esc(info.title)} <span>${esc(info.accent)}</span></h2>`;
  return `<section class="pvc-works" id="before-after" aria-labelledby="pvc-title"${info.individual?' data-service-estimate':''}>
   <div class="ab-wrap">
-   <div class="pvc-intro">
-    <div>
-     <h2 id="pvc-title">${esc(info.title)} <span>${esc(info.accent)}</span></h2>
-     <p>${esc(info.intro)}</p>
-    </div>
+   <div class="pvc-intro${info.intro?' pvc-intro--split':''}">
+    ${info.intro?`<div>${title}<p>${esc(info.intro)}</p></div>`:title}
     <ul>
      ${info.benefits.map(text=>'<li>'+esc(text)+'</li>').join('\n     ')}
     </ul>

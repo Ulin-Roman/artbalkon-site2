@@ -1,7 +1,7 @@
 .pvc-works{background:#f4f9f9;border-block:1px solid var(--ab-line);padding-block:clamp(28px,3.8vw,56px)}
 .pvc-works [hidden]{display:none!important}
 .pvc-works :is(a,button):focus-visible{outline:3px solid var(--ab-teal);outline-offset:3px}
-.pvc-intro{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:clamp(24px,6vw,96px)}
+.pvc-intro{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
 .turnkey-page .pvc-intro h2,.turnkey-page .pvc-heading h3{
  color:var(--ab-ink);text-align:left;letter-spacing:-.035em;font-weight:750;line-height:1.2;margin:0
 }
@@ -29,10 +29,10 @@
  .pvc-photo:hover img{transform:scale(1.035)}
 }
 @media(min-width:901px){
- .pvc-intro ul{justify-self:end;max-width:100%}
+ .pvc-intro--split{grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:clamp(24px,6vw,96px)}
+ .pvc-intro--split ul{justify-self:end;max-width:100%}
 }
 @media(max-width:900px){
- .pvc-intro{grid-template-columns:minmax(0,1fr);gap:16px}
  .pvc-intro p{max-width:none;margin-top:8px}
  .pvc-intro ul{gap:9px}
 }

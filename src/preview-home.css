@@ -131,8 +131,10 @@ body.turnkey-page .ab-wrap.ab-hero{width:100%;padding-inline:calc((100% - var(--
 .ab-count .ab-options label>span{font-size:clamp(11px,3.12vw,15px)}
 .ab-options label{position:relative;display:flex;cursor:pointer;margin:0}
 .ab-options input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
-.ab-options label>span{border:1px solid transparent;font-size:clamp(14px,1.14vw,16px);font-weight:500;line-height:1.25;text-align:center;display:flex;align-items:center;justify-content:center;width:100%;padding:7px 3px;min-height:42px;border-radius:12px;color:#28494e;transition:background-color .16s,box-shadow .16s,color .16s}
-.ab-options input:checked+span{background:linear-gradient(165deg,#fff,#f8fffeeb);color:#112c2e;font-weight:600;border-color:#fff;box-shadow:0 1px 2px #0f505429,0 3px 7px #124b5114,inset 0 -1px 2px #c5f3f166}
+.ab-options label>span,.ab-work-filters button,.ab-work-tabs button{font-family:inherit;font-size:clamp(14px,1.14vw,16px);font-weight:500;line-height:1.25}
+.ab-options label>span{border:1px solid transparent;text-align:center;display:flex;align-items:center;justify-content:center;width:100%;padding:7px 3px;min-height:42px;border-radius:12px;color:#28494e;transition:background-color .16s,box-shadow .16s,color .16s}
+.ab-options input:checked+span,.ab-work-filters [aria-pressed="true"],.ab-work-tabs [aria-selected="true"]{font-weight:600}
+.ab-options input:checked+span{background:linear-gradient(165deg,#fff,#f8fffeeb);color:#112c2e;border-color:#fff;box-shadow:0 1px 2px #0f505429,0 3px 7px #124b5114,inset 0 -1px 2px #c5f3f166}
 @media(forced-colors:active){.ab-options input:checked+span{border:2px solid Highlight}}
 .ab-length .ab-options label>span{font-size:clamp(13px,1.12vw,15.5px)}
 /* The header and all quote buttons share the same surface and interaction states. */
@@ -198,7 +200,8 @@ body.turnkey-page .ab-wrap.ab-hero{width:100%;padding-inline:calc((100% - var(--
  .ab-actions .ab-next{padding-inline:3px;gap:5px;font-size:clamp(12px,3.55vw,16px);border-radius:12px}
  .ab-select legend{margin-bottom:8px;font-size:14px}
  .ab-options{padding:3px;border-radius:12px}
- .ab-options label>span{font-size:clamp(12px,3.42vw,15px);border-radius:9px;min-height:40px}
+ .ab-options label>span,.ab-work-filters button,.ab-work-tabs button{font-size:clamp(12px,3.42vw,15px)}
+ .ab-options label>span{border-radius:9px;min-height:40px}
  .ab-length .ab-options{grid-template-columns:.75fr .86fr 1.34fr 1fr}
  .ab-length .ab-options label>span{font-size:clamp(11px,3.12vw,14px);padding-inline:1px}
 }
@@ -363,15 +366,55 @@ body.turnkey-page:has(.ab-mini:not([hidden])) .scroll-top{right:24px;bottom:calc
  font-size:15px;font-weight:500;line-height:1.35;min-height:50px;display:flex;align-items:center;
  text-align:left;padding:11px 13px;gap:11px;transition:background .16s,border-color .16s,transform .15s
 }
-.ab-mini-choices button::before{content:"";flex:none;width:18px;height:18px;box-sizing:border-box;border-radius:50%;border:1.5px solid #b1c9c9;background:white}
+.ab-mini-choices button::before{content:""}
+.quiz-form[data-shared-questions] .quiz-option .radio-circle{order:-1;margin:0}
+.quiz-form[data-shared-questions] .quiz-option:not(.quiz-photo-option){gap:11px}
+.quiz-form[data-shared-questions] .field-row{grid-template-columns:minmax(0,1fr)}
+.quiz-form[data-shared-questions] .quiz-option .radio-circle,
+.ab-mini-choices button::before{flex:none;width:18px;height:18px;box-sizing:border-box;border-radius:50%;border:1.5px solid #b1c9c9;background:white}
 .ab-mini-choices button[aria-pressed=true]{border-color:#6ec6c2;background:#e6f8f6}
-.ab-mini-choices button[aria-pressed=true]::before{border-color:var(--ab-teal);background:var(--ab-teal);box-shadow:inset 0 0 0 3px white}
+.quiz-form[data-shared-questions] .quiz-option input:checked~.radio-circle,
+.ab-mini-choices button[aria-pressed=true]::before{border:1.5px solid var(--ab-teal);background:var(--ab-teal);box-shadow:inset 0 0 0 3px white}
 .ab-mini-pictures{grid-template-columns:repeat(2,minmax(0,1fr))}
 .ab-mini-pictures button:not(:last-child){position:relative;flex-direction:column;gap:8px;padding:0 0 10px;overflow:hidden}
+.quiz-form[data-shared-questions] .quiz-photo-option .radio-circle,
 .ab-mini-pictures button:not(:last-child)::before{position:absolute;left:8px;top:8px;z-index:1;filter:drop-shadow(0 1px 3px #0004)}
 .ab-mini-pictures button:last-child{grid-column:1/-1}
 .ab-mini-pictures img{display:block;width:100%;height:clamp(92px,29vw,120px);object-fit:cover;pointer-events:none}
-.ab-mini-pictures .ab-mini-balcony{object-position:center 89%}
+.ab-mini-pictures .ab-mini-balcony,.quiz-object-options .ab-mini-balcony{object-position:center 89%}
+/* The full consultation uses the same two object photos as the floating quiz. */
+.quiz-form[data-shared-questions] .quiz-options.quiz-object-options{
+ grid-template-columns:repeat(2,minmax(0,1fr))
+}
+.quiz-form[data-shared-questions] .quiz-object-options .quiz-photo-option{
+ flex-direction:column;gap:0;overflow:hidden;padding:0;text-align:center
+}
+.quiz-form[data-shared-questions] .quiz-object-options .quiz-photo-option>img{
+ display:block;width:100%;height:clamp(144px,13vw,184px);object-fit:cover;pointer-events:none
+}
+.quiz-photo-option>img+span{display:block;padding:10px 6px;line-height:1.4}
+.quiz-form[data-shared-questions] .quiz-object-options .quiz-option:not(.quiz-photo-option){
+ grid-column:1/-1;min-height:54px;padding:12px 15px
+}
+/* Allow space for the contact form and keep all five contact options in view. */
+.cost-calculator-section .quiz-form[data-shared-questions]{min-height:570px}
+@media(max-width:900px){
+ .cost-calculator-section .quiz-form[data-shared-questions]{min-height:512px}
+ .quiz-form[data-shared-questions] .quiz-options:not(.quiz-object-options){gap:10px}
+ .quiz-form[data-shared-questions] .quiz-options:not(.quiz-object-options) .quiz-option{min-height:64px;padding:12px 14px}
+ .quiz-form[data-shared-questions] .quiz-object-options .quiz-photo-option>img{height:clamp(92px,30vw,140px)}
+}
+@media(max-width:640px){
+ .cost-calculator-section .quiz-form[data-shared-questions]{min-height:532px}
+ .quiz-form[data-shared-questions] .quiz-options:not(.quiz-object-options){gap:8px}
+ .quiz-form[data-shared-questions] .quiz-options:not(.quiz-object-options) .quiz-option{min-height:48px;padding:10px 13px}
+}
+@media(max-width:430px){
+ .cost-calculator-section .quiz-form[data-shared-questions]{min-height:564px}
+}
+@media(max-width:355px){
+ .cost-calculator-section .quiz-form[data-shared-questions]{min-height:592px}
+}
 .ab-mini-step[data-question=channel] :is(svg,img){width:20px;height:20px;color:var(--ab-teal)}
 .ab-mini .ab-btn{min-height:46px;font-size:15px;padding:10px 14px;border-radius:13px}
 .ab-mini .ab-mini-back{flex:none;margin-top:auto;width:108px;min-height:42px}

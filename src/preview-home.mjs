@@ -196,7 +196,7 @@ export function previewHero({consent,ratings,uiIcon,gift,esc,projectDisplayTitle
  </section>${miniEstimate(consent,uiIcon)}${service?'':renderPortfolio(esc,projectDisplayTitle)}${gallery}`;
 }
 
-function objectPhoto(label){
+export function objectPhoto(label){
  if(label==='Балкон')return '<img class="ab-mini-balcony" src="/assets/quiz-balcony-beige.webp" width="800" height="800" alt="Застеклённый балкон с бежевой обшивкой выступает за фасад дома" aria-hidden="true" loading="lazy" decoding="async">';
  if(label==='Лоджия')return '<img src="/assets/quiz-loggia-brick.webp" width="480" height="321" alt="Застеклённая лоджия с парапетом из красного кирпича между стенами дома" aria-hidden="true" loading="lazy" decoding="async">';
  return '';
