@@ -155,8 +155,9 @@ function verify(servicePaths){
      const mobile=frame.width<=900;
      test((find('header .header-messengers').offsetWidth>0)===!mobile,'header messengers only on desktop');
      test(find('header a[href^="tel:"]').offsetWidth>0,'phone stays visible');
-     const background=selector=>w.getComputedStyle(find(selector)).backgroundImage;
-     test(background('.ab-sheet')!=='none'&&background('.ab-mini-head')===background('.ab-sheet'),'quiz header matches calculator');
+     const head=w.getComputedStyle(find('.ab-mini-head'));
+     test(head.backgroundImage.includes('linear-gradient')&&head.color==='rgb(255, 255, 255)','mini quiz has a teal header with white text');
+     test(!!(mini.elements.phone.compareDocumentPosition(mini.querySelector('.ab-channel-picker'))&w.Node.DOCUMENT_POSITION_FOLLOWING),'phone precedes the final contact selector');
      // Test the deferred state, then measure the real template in this offline QA frame.
      // Navigation and remote frames are intentionally blocked by the test server CSP.
      const mapPanel=find('.contact-map');
@@ -447,6 +448,8 @@ function verify(servicePaths){
      }
      if(inlineAlbums)test(cards.every((card,i)=>card.classList.contains('ab-album')===(i<batch)),'only visible albums mounted');
      const filters=find('.ab-works-heading .ab-work-filters');
+     const glass=w.getComputedStyle(find('.ab-sheet'),'::before').backgroundImage;
+     test(glass!=='none'&&[filters,find('.ab-work-tabs')].every(track=>w.getComputedStyle(track,'::before').backgroundImage===glass),'both portfolio switches share the calculator reflection');
      if(frame.width>=1101){
        const left=filters.getBoundingClientRect(),right=find('.ab-work-tabs').getBoundingClientRect();
        test(left.right<=right.left&&Math.abs(left.bottom-right.bottom)<1,'align tabs with the filters above the portfolio');
