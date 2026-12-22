@@ -219,17 +219,18 @@ export function miniQuestions(uiIcon){
 }
 
 function miniEstimate(consent,uiIcon){
+ const avatar=`<span class="ab-mini-avatar"><img src="/assets/callback-consultant-v9-320.webp" loading="lazy" decoding="async" width="320" height="400" alt="Светлана" aria-hidden="true"></span>`;
  const {questions,channels}=miniQuestions(uiIcon);
  return `<aside class="ab-mini" aria-label="Быстрый расчёт" hidden>
   <button type="button" class="ab-mini-launch" aria-haspopup="dialog" aria-controls="ab-mini-panel" aria-expanded="false">
-   <span class="ab-mini-avatar"><img src="/assets/callback-consultant-v9-320.webp" loading="lazy" decoding="async" width="320" height="400" alt="Консультант Арт Балкон" aria-hidden="true"></span>
-   <span>Рассчитать стоимость<small>6 вопросов за 1 минуту</small></span>
+   ${avatar}
+   <span><strong>Светлана</strong><small>У вас балкон или лоджия?</small></span>
    <svg viewBox="0 0 20 20" width="20" height="20" fill="none" aria-hidden="true"><path d="m8 5 5 5-5 5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
   </button>
   <dialog id="ab-mini-panel" aria-labelledby="ab-mini-title">
    <div class="ab-mini-head">
-    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="1.5" width="17" height="21" rx="4"/><path d="M8 6.5h8M8 12h3m-1.5-1.5v3M14 12h2M8 16l2.5 2.5M8 18.5l2.5-2.5M14 16h2m-2 2.5h2"/></svg>
-    <strong id="ab-mini-title">Расчёт стоимости</strong>
+    ${avatar}
+    <div><strong id="ab-mini-title">Светлана</strong><small>Руководитель отдела продаж</small></div>
     <button class="ab-mini-close" type="button" aria-label="Свернуть расчёт"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M5 5l10 10M5 15 15 5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
    </div>
    <div class="ab-mini-body">

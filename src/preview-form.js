@@ -200,6 +200,7 @@ if(options&&contact){
 
 function bindMiniEstimate(root,topic){
  const launch=root.querySelector('.ab-mini-launch');
+ const subtitle=launch.querySelector('small'),greeting=subtitle.textContent;
  const panel=root.querySelector('dialog');
  const body=panel.querySelector('.ab-mini-body');
  const back=panel.querySelector('.ab-mini-back');
@@ -252,8 +253,8 @@ function bindMiniEstimate(root,topic){
   panel.close();
   launch.hidden=false;
   launch.setAttribute('aria-expanded','false');
-  launch.querySelector('small').textContent=!submit.isConnected?'Посмотреть статус':
-   index?'Продолжить · Шаг '+(index+1)+' из '+steps.length:'6 вопросов за 1 минуту';
+  subtitle.textContent=!submit.isConnected?'Посмотреть статус':
+   index?'Продолжить · Шаг '+(index+1)+' из '+steps.length:greeting;
  }
  launch.addEventListener('click',()=>{
   launch.hidden=true;
