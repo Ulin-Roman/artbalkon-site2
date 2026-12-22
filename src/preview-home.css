@@ -40,7 +40,10 @@ body.turnkey-page .site-header .header-contact .phone{font-weight:750;color:var(
 .desktop-nav .ab-catalog-grid>div{min-width:0;padding:0 10px}
 .desktop-nav .ab-catalog-grid>div+div{border-left:1px solid var(--ab-line)}
 .mobile-menu-links .ab-catalog{border-bottom:1px solid #edf1f0}
-.mobile-menu-links .ab-catalog summary{justify-content:space-between;font-size:18px;font-weight:600;letter-spacing:-.025em;padding:13px 5px 13px 3px;color:var(--ab-teal)}
+.mobile-menu-links .ab-catalog summary{justify-content:space-between;font-size:18px;font-weight:600;letter-spacing:-.025em;padding:13px 5px 13px 3px}
+.turnkey-page .mobile-menu-links>.nav-section-link,.mobile-menu-links .ab-catalog:not([open]) summary{color:#000}
+.turnkey-page .mobile-menu-links>.nav-section-link::after,.mobile-menu-links .ab-catalog summary svg{color:inherit}
+.mobile-menu-links .ab-catalog[open] summary,.mobile-menu-links .ab-catalog[open] .ab-catalog-grid :is(a,strong){color:var(--ab-teal)}
 .mobile-menu-links .ab-catalog-grid{padding-bottom:10px}
 .mobile-menu-links .ab-catalog-grid>div+div{border-top:1px solid var(--ab-line);margin-top:6px;padding-top:6px}
 .mobile-menu-links .ab-catalog-grid :is(a,strong){padding:11px 6px;font-size:16px}
@@ -267,10 +270,18 @@ body.turnkey-page .ab-wrap.ab-hero{width:100%;padding-inline:calc((100% - var(--
 .turnkey-page :is(.final-visual-cta .final-copy,.contact-location-copy,.mobile-menu-note,.contact-note,.retention-copy h2,.retention-description,.retention-direct-call){
  text-align:left
 }
-.turnkey-page :is(.final-visual-cta .final-links,.mobile-menu-contact){align-items:flex-start;text-align:left}
+.turnkey-page .final-visual-cta .final-links{align-items:flex-start;text-align:left}
+.turnkey-page .mobile-menu-contact{align-items:center;text-align:center}
+.turnkey-page .mobile-menu-contact>a{display:inline-flex;align-items:center;justify-content:center;gap:7px;color:#000}
+.turnkey-page .mobile-menu-contact>a .ui-icon{width:19px;height:19px;color:inherit}
+.turnkey-page .mobile-menu-contact>a:is(:active,:focus-visible){color:var(--ab-teal)}
+@media(hover:hover){
+ .turnkey-page .mobile-menu-contact>a:hover{color:var(--ab-teal)}
+}
 .turnkey-page :is(.contact-socials,.final-social-icons,.retention-direct-call){justify-content:flex-start}
 .turnkey-page :is(.contact-location-detail,.mobile-menu-contact,.thank-you) a.contact-email{margin-inline:0}
 .turnkey-page :is(.application-modal,.quiz-modal).is-submitted .thank-you{align-items:flex-start;text-align:left}
+.turnkey-page .callback-modal .contact-note{text-align:center}
 
 .turnkey-page .cookie-notice{box-shadow:0 4px 18px #0937361c;border:1px solid var(--ab-line);border-radius:16px;padding:10px 14px;max-width:430px;gap:12px}
 .turnkey-page .cookie-notice p{font-size:13px;line-height:1.4}

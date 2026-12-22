@@ -67,7 +67,7 @@ const glazingTypes=[
 const serviceHref=(slug,path)=>`${path==='/'+slug+'/'?'aria-current="page" ':''}href="/${slug}/"`;
 const serviceLinks=(items,path)=>items.map(([label,slug])=>`<a ${serviceHref(slug,path)}>${label}</a>`).join('');
 const sectionLink=(label,id)=>`<a class="nav-section-link" href="#${id}">${label}</a>`;
-export function previewNav(path='/'){
+export function previewNav(path='/',{mobile=false}={}){
  const serviceMenu=`<details class="ab-catalog">
  <summary>Услуги<svg viewBox="0 0 12 8" width="12" height="8" aria-hidden="true"><path d="m1 1.5 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
  <div class="ab-catalog-drop"><div class="ab-catalog-grid">
@@ -90,11 +90,14 @@ export function previewNav(path='/'){
   </div>
  </div></div>
 </details>`;
- return [
+ const links=[
   path==='/osteklenie-kottedzhej/'?sectionLink('Расчёт','ab-quick'):sectionLink('Калькулятор','finishing-calculator'),
-  sectionLink('Наши работы','before-after'),serviceMenu,
+  sectionLink('Наши работы','before-after'),
   sectionLink('Отзывы','reviews'),sectionLink('Контакты','contacts')
- ].join('');
+ ];
+ if(mobile)links.push(serviceMenu);
+ else links.splice(2,0,serviceMenu);
+ return links.join('');
 }
 
 const calculatorIcon=`<svg width="28" height="32" viewBox="0 0 28 32" fill="none" aria-hidden="true">
