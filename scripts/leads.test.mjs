@@ -6,7 +6,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {randomUUID} from 'node:crypto';
 import {validateLead,saveLead} from './leads.mjs';
-import {contactFields,quiz,quizModal,shellWithQuiz,inlineEstimate,servicePageWithSeo,home as renderHome} from '../src/components.mjs';
+import {contactFields,quiz,quizModal,shellWithQuiz,inlineEstimate,servicePageWithSeo,previewHome,home as renderHome} from '../src/components.mjs';
 import {services,projects} from '../src/content.mjs';
 const valid=()=>({requestId:randomUUID(),name:'Тест формы',phone:'+7 (999) 000-00-00',consent:true,form:'quiz',service:'Холодное остекление балкона',object:'Балкон',timing:'Пока интересуюсь',gift:'Тёплый пол',attribution:{utm_source:'test'}});
 test('validates phone, consent, all quiz answers and filters attribution',()=>{const input=valid();input.attribution.secret='must not persist';const lead=validateLead(input);assert.equal(lead.phone,'+79990000000');assert.equal(lead.attribution.secret,undefined);for(const bad of [{consent:false},{phone:'123'},{phone:'+7 (888) 888-88-88'},{phone:'+7 (999) 999-99-99'},{service:'xxx'},{size:' '},{name:' '},{requestId:'../../file'}])assert.throws(()=>validateLead({...input,...bad}));});
@@ -230,7 +230,10 @@ test('service consultations mirror the six floating questions and retain lead co
   assert.equal(sections.length,1,label+': one service consultation');
   const block=sections[0][0];
   assert.equal(block,quiz(service,{sharedQuestions:true}),label+': use the shared service questions');
-  assert.match(block,/Получите\s+<br>консультацию/,label+': retain consultation copy');
+  assert.match(block,/<h2[^>]*>Рассчитайте стоимость работ по шагам<\/h2>/,label+': one estimate heading');
+  assert.doesNotMatch(block,/class="quiz-intro"|class="quiz-progress-row"|name="name"/,label+': no duplicate service title, long introduction or name field');
+  assert.match(block,/class="quiz-controls"[\s\S]*class="quiz-step-progress"[\s\S]*Шаг 1 из 7[\s\S]*data-quiz-percent>14%[\s\S]*<progress id="quiz-progress" value="1" max="7"/,label+': progress starts after the controls');
+  assert.equal((block.match(/data-hint="[^"]+"/g)||[]).length,7,label+': one short hint per step');
   assert.doesNotMatch(block,/data-estimate-stage|data-estimate-preview|name="gift"/,label+': keep the consultation separate from the home estimate');
   const page=shellWithQuiz(markup,{path:'/'+label+'/'});
   const widget=page.match(/<aside class="ab-mini"[^>]*>[\s\S]*?<\/aside>/)?.[0];
@@ -266,5 +269,16 @@ test('service consultations mirror the six floating questions and retain lead co
    assert.equal(validateLead(input).calculation,calculation,label+': preserve the context and all six answers');
    assert.throws(()=>validateLead({...input,consent:false}),label+': consent remains mandatory');
   }
+ }
+});
+
+test('preview home keeps the quick calculator and places the shared quiz directly before certificates',()=>{
+ const service=services.find(s=>s.slug==='balkon-pod-klyuch');
+ const page=previewHome();
+ const estimate=quiz(service,{sharedQuestions:true,sectionId:'cost-quiz'});
+ assert.ok(page.includes(estimate),'home and service pages use the same quiz');
+ assert.match(page.slice(page.indexOf(estimate)+estimate.length),/^\s*<section\b[^>]*id="certificates"/);
+ for(const id of ['quiz','cost-quiz','ab-quick','ab-mini-panel','quiz-progress','step-count','quiz-consent']){
+  assert.equal(page.split('id="'+id+'"').length-1,1,'one '+id+' on home');
  }
 });
