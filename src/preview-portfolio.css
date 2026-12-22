@@ -17,7 +17,7 @@
  .ab-work-filters{grid-area:2/1}
 }
 .ab-work-filters button{
- min-height:44px;padding:8px clamp(15px,1.45vw,22px);border:1px solid #b9d8d6;border-radius:999px;
+ min-height:44px;padding:8px clamp(15px,1.45vw,22px);border:1px solid #b9d8d6;border-radius:13px;
  background:#fff;color:var(--ab-dark);font-size:16px;line-height:1.25;font-weight:600;letter-spacing:-.015em
 }
 .ab-work-filters [aria-pressed="true"]{color:white;background:var(--ab-teal);border-color:var(--ab-teal)}
@@ -27,7 +27,7 @@
 }
 @media(max-width:720px){
  .ab-work-filters{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
- .ab-work-filters button{grid-column:span 2;font-size:clamp(13px,3.8vw,16px);padding-inline:3px}
+ .ab-work-filters button{grid-column:span 2;font-size:clamp(13px,3.8vw,16px);padding:8px 3px}
  .ab-work-filters button:nth-of-type(n+4){grid-column:span 3}
  .ab-works-heading:has(.ab-work-filters)+#ab-projects>.ab-work-grid{margin-top:14px}
 }
