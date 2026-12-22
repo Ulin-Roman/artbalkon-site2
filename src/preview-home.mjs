@@ -244,8 +244,8 @@ function miniEstimate(consent,uiIcon){
      <h3 tabindex="-1">Куда отправить расчёт?</h3>
      <form id="ab-mini-form" data-lead-form="callback" novalidate>
       <div class="ab-review"></div>
-      ${channelPicker(uiIcon)}
       ${estimateFields(true)}
+      ${channelPicker(uiIcon)}
       <button type="submit" class="ab-btn" disabled>Получить расчёт</button>
       ${consent('ab-mini-consent')}
       <p class="form-error" role="status"></p>
