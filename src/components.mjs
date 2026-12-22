@@ -366,7 +366,7 @@ const quizHints={
 function quizAdvisor(){
  return `<aside class="quiz-advisor" aria-label="Подсказка к вопросу">
   <div class="quiz-consultant">
-   <span class="ab-mini-avatar"><img src="/assets/callback-consultant-v9-320.webp" alt="" width="320" height="400" loading="lazy" decoding="async"></span>
+   <span class="ab-mini-avatar"><img src="/assets/callback-consultant-v9-320.webp" alt="Консультант АртБалкона" aria-hidden="true" width="320" height="400" loading="lazy" decoding="async"></span>
    <div><strong>АртБалкон</strong><small>Консультант</small></div>
   </div>
   <p data-quiz-hint aria-live="polite">${quizHints.object}</p>
