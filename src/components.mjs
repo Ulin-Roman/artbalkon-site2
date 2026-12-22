@@ -1,4 +1,4 @@
-import {previewHero,previewNav,servicePortfolio,miniQuestions,objectPhoto} from './preview-home.mjs';
+import {previewHero,previewNav,servicePortfolio,miniQuestions,objectPhoto,channelPicker} from './preview-home.mjs';
 import {renderServiceGallery} from './pvc-portfolio.mjs';
 import {serviceGalleries} from './service-galleries.mjs';
 import {retentionPopupStyles} from './retention-popup-styles.mjs';
@@ -364,15 +364,35 @@ const quizHints={
 };
 
 function quizAdvisor(){
+ const lock=`<svg class="quiz-lock" viewBox="0 0 16 16" aria-hidden="true">
+  <path d="M5 7V5a3 3 0 1 1 6 0v2" fill="none" stroke="white" stroke-width="1.7"/>
+  <rect x="3" y="6" width="10" height="8" rx="2" fill="white"/>
+  <path d="M8 9v2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+ </svg>`;
  return `<aside class="quiz-advisor" aria-label="Подсказка к вопросу">
   <div class="quiz-consultant">
    <span class="ab-mini-avatar"><img src="/assets/callback-consultant-v9-320.webp" alt="Консультант АртБалкона" aria-hidden="true" width="320" height="400" loading="lazy" decoding="async"></span>
    <div><strong>АртБалкон</strong><small>Консультант</small></div>
   </div>
   <p data-quiz-hint aria-live="polite">${quizHints.object}</p>
-  <div class="quiz-shortcuts">
-   <a href="#before-after">${uiIcon('balcony')}Наши работы${uiIcon('chevronRight')}</a>
-   <a href="#reviews">${uiIcon('chat')}Отзывы${uiIcon('chevronRight')}</a>
+  <div class="quiz-bonuses" role="group" aria-label="Бонусы за прохождение квиза">
+   <div class="quiz-bonus" role="img" aria-label="Отзывы, портфолио и прайс под замком">
+    <svg class="quiz-documents" viewBox="0 0 60 60" aria-hidden="true">
+     <g transform="rotate(19 26 45)">
+      <rect x="2" y="13" width="37" height="48" rx="2" fill="#ecf1f0" stroke="#d4dfdf"/>
+      <path d="M7 20h13m-13 4h26m-26 4h22" stroke="#98adaa"/>
+      <rect x="12" y="24" width="42" height="52" rx="2" fill="white" stroke="#d4dfdf"/>
+      <path d="M17 31h12" stroke="#00777d" stroke-width="2.5"/>
+      <path d="M17 36h17m-17 4h13m-13 4h15m-15 6h32m-32 4h32" stroke="#a2b6b5"/>
+      <path fill="#bddcdb" stroke="#698a8b" d="M37 29h12v16H37zM43 29v16m-6-5h12"/>
+     </g>
+    </svg>
+    <span>Отзывы + Портфолио<br>+ Прайс</span>${lock}
+   </div>
+   <div class="quiz-bonus" role="img" aria-label="Расчёт стоимости в мессенджер под замком">
+    ${uiIcon('chat','quiz-chat')}
+    <span>Расчёт стоимости<br>в мессенджер</span>${lock}
+   </div>
   </div>
  </aside>`;
 }
@@ -395,7 +415,7 @@ export function quiz(subject=null,{consultation=true,withGift=false,withGlazingC
  const hidden=sharedQuestions?{service:context.hidden?.service||subject.title}:context.hidden;
  const questions=[
  ...steps,
- {title:consultation?'Как с вами связаться?':'Куда отправить расчёт?',contact:true}
+ {title:consultation&&!sharedQuestions?'Как с вами связаться?':'Куда отправить расчёт?',contact:true}
 ];
  const totalSteps=questions.length,progress=quizProgress(totalSteps,context,sharedQuestions);
  const heading=consultation?'Получите <br>консультацию':context.heading,mobileTitle=consultation?'Получить консультацию':'Рассчитать стоимость',eyebrow=consultation?'БЕСПЛАТНАЯ КОНСУЛЬТАЦИЯ':'ПОНЯТНАЯ СТОИМОСТЬ',intro=consultation?'Ответьте на несколько коротких вопросов — менеджер разберётся в задаче и предложит подходящее решение.':'Ответьте только на вопросы, которые влияют на расчёт именно этой услуги.',note=consultation?'Замер и выезд бесплатно. Специалист уточнит детали и подскажет, какие материалы и работы подойдут вашему объекту.':'Замер и выезд бесплатно. После них учтём размеры, материалы и ваши пожелания для точного расчёта.',contactHint=consultation?'Менеджер свяжется с вами, ответит на вопросы и поможет подобрать решение.':'Менеджер уточнит размеры и детали, затем подготовит предварительную стоимость.',submitLabel=consultation&&!sharedQuestions?'Получить консультацию':'Получить расчёт';
@@ -406,12 +426,17 @@ export function quiz(subject=null,{consultation=true,withGift=false,withGlazingC
  const introPanel=sharedQuestions?'':`<div class="quiz-intro"><p class="eyebrow">${eyebrow}</p><h2 id="quiz-title">${heading}</h2><p class="explanatory-subtitle">${intro}</p><div class="quiz-note"><span aria-hidden="true">↗</span><p>${note}</p></div><a href="tel:${company.tel}" data-event="phone_click" class="quiz-phone">Или просто позвоните<br><strong>${company.phone}</strong></a>${emailLink}</div>`;
  const fields=questions.map((item,i)=>{
   const hint=sharedQuestions?` data-hint="${esc(quizHints[item.contact?'contact':item.name])}"`:'';
-  const contactCopy=sharedQuestions?'':`<p class="step-hint">${contactHint}</p>`;
+  const contactCopy=sharedQuestions?(item.contact?channelPicker(uiIcon):''):`<p class="step-hint">${contactHint}</p>`;
   const content=item.contact?contactCopy+contactFields('quiz-consent',{phoneOnly:sharedQuestions}):renderQuizOptions(item,sharedQuestions);
   return `<fieldset data-step="${i}"${hint}${i?' hidden':''}><legend tabindex="-1">${item.title}</legend>${content}</fieldset>`;
  }).join('');
- const controls=`<p class="form-error" role="alert"></p><div class="quiz-controls"><button type="button" class="back-button" id="quiz-back" disabled hidden>${renderButtonArrow('left')} Назад</button><button type="submit" disabled class="button" id="quiz-submit" hidden>${submitLabel}${consultation?'':` ${buttonArrow}`}</button></div>`;
- const form=`<form class="quiz-form" data-lead-form="quiz" data-total-steps="${totalSteps}"${sharedQuestions?' data-shared-questions':''} novalidate>${hiddenFields}${sharedQuestions?'':progress}${fields}${controls}${sharedQuestions?progress:''}</form>`;
+ const navigation=sharedQuestions
+  ?`${progress}
+   <button type="button" class="back-button" id="quiz-back" aria-label="Назад" disabled hidden>${uiIcon('arrowLeft')}</button>
+   <button type="button" class="quiz-next-button" disabled>Далее${uiIcon('arrowRight')}</button>`
+  :`<button type="button" class="back-button" id="quiz-back" disabled hidden>${renderButtonArrow('left')} Назад</button>`;
+ const controls=`<p class="form-error" role="alert"></p><div class="quiz-controls">${navigation}<button type="submit" disabled class="button" id="quiz-submit" hidden>${submitLabel}${consultation?'':` ${buttonArrow}`}</button></div>`;
+ const form=`<form class="quiz-form" data-lead-form="quiz" data-total-steps="${totalSteps}"${sharedQuestions?' data-shared-questions':''} novalidate>${hiddenFields}${sharedQuestions?'':progress}${fields}${controls}</form>`;
  return `<section class="section container cost-calculator-section" id="${sectionId}">${title}<div class="quiz-layout${sharedQuestions?' quiz-with-advisor':''}">${introPanel}${form}${sharedQuestions?quizAdvisor():''}</div></section>`;
 }
 // The inline estimate collects a goal and contacts together; the consultation modal keeps its quiz.

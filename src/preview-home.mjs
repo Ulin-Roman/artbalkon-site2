@@ -124,6 +124,11 @@ function contactChannels(uiIcon){
   ['СМС','Отправьте СМС',channelIcons.СМС]
  ];
 }
+export function channelPicker(uiIcon){
+ return `<div class="ab-options ab-channel-picker" role="group" aria-label="Способ связи">
+  ${contactChannels(uiIcon).map(([label,,icon])=>`<button type="button" data-channel-choice value="${label}" aria-pressed="false">${icon}<span>${label}</span></button>`).join('')}
+ </div>`;
+}
 const estimateFields=(mini=false)=>`<input type="hidden" name="calculation">
     ${mini?'<input type="hidden" name="variant" value="mini-estimate">':'<input class="ab-entry" type="text" name="name" aria-label="Ваше имя" autocomplete="given-name" placeholder="Ваше имя" maxlength="70" required>'}
     <input class="ab-entry" type="tel" name="phone" aria-label="Номер телефона" inputmode="tel" autocomplete="tel" placeholder="+7 (___) ___-__-__" maxlength="18" required>`;
@@ -235,9 +240,10 @@ function miniEstimate(consent,uiIcon){
      </div>
     </div>`).join('')}
     <div class="ab-mini-step" hidden>
-     <h3 tabindex="-1">Укажите номер телефона</h3>
+     <h3 tabindex="-1">Куда отправить расчёт?</h3>
      <form id="ab-mini-form" data-lead-form="callback" novalidate>
       <div class="ab-review"></div>
+      ${channelPicker(uiIcon)}
       ${estimateFields(true)}
       <button type="submit" class="ab-btn" disabled>Получить расчёт</button>
       ${consent('ab-mini-consent')}

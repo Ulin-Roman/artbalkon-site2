@@ -204,6 +204,7 @@ function bindMiniEstimate(root,topic){
  const body=panel.querySelector('.ab-mini-body');
  const back=panel.querySelector('.ab-mini-back');
  const steps=[...panel.querySelectorAll('.ab-mini-step')];
+ const channelStep=steps.findIndex(step=>step.dataset.question==='channel');
  const progress=panel.querySelector('.ab-mini-progress');
  const form=panel.querySelector('form');
  const submit=form.querySelector('[type=submit]');
@@ -221,7 +222,10 @@ function bindMiniEstimate(root,topic){
    return answer;
   });
   form.elements.calculation.value=[topic,...summary].filter(Boolean).join(' · ');
-  form.querySelector('.ab-review').textContent=summary.join(' · ');
+  form.querySelector('.ab-review').textContent=summary.filter((_,i)=>i!==channelStep).join(' · ');
+  for(const choice of form.querySelectorAll('[data-channel-choice]')){
+   choice.setAttribute('aria-pressed',String(choice.value===answers[channelStep]));
+  }
   validate();
  }
  function display(next){
@@ -257,14 +261,23 @@ function bindMiniEstimate(root,topic){
   panel.show();
   display(index);
  });
+ function selectAnswer(i,value){
+  answers[i]=value;
+  for(const item of steps[i].querySelectorAll('[data-answer]')){
+   item.setAttribute('aria-pressed',String(item.value===value));
+  }
+ }
+ form.addEventListener('click',e=>{
+  const choice=e.target.closest('[data-channel-choice]');
+  if(!choice)return;
+  selectAnswer(channelStep,choice.value);
+  review();
+ });
  panel.addEventListener('click',e=>{
   const button=e.target.closest('[data-answer]');
   if(!button||!steps[index].contains(button))return;
   clearTimeout(advanceTimer);
-  answers[index]=button.value;
-  for(const item of steps[index].querySelectorAll('[data-answer]')){
-   item.setAttribute('aria-pressed',String(item===button));
-  }
+  selectAnswer(index,button.value);
   advanceTimer=setTimeout(()=>display(index+1),160);
  });
  back.addEventListener('click',()=>{
