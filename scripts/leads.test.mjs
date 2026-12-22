@@ -30,7 +30,15 @@ test('consultations wait for a choice, retain consent and leave contacts empty',
   const inputs=[...markup.matchAll(/<input\b([^>]*)>/g)].map(([,tag])=>Object.fromEntries([...tag.matchAll(/(?:^|\s)([\w:-]+)(?:="([^"]*)")?/g)].map(([,key,value])=>[key,value===undefined?true:value])));
   const radios=inputs.filter(input=>input.type==='radio'),names=[...new Set(radios.map(input=>input.name))];
   assert.ok(names.length,label+': question choices exist');
-  assert.doesNotMatch(markup,/quiz-next|>Далее/u,label+': consultations advance on selection');
+  if(markup.includes('data-shared-questions')){
+   assert.match(markup,/<button type="button" class="back-button"[^>]*aria-label="Назад" disabled hidden><svg[^>]*>[\s\S]*?<\/svg><\/button>/u,label+': icon-only Back hidden on step one');
+   assert.match(markup,/<button type="button" class="quiz-next-button" disabled>Далее<svg/u,label+': Next requires an answer');
+   const bonuses=markup.match(/<div class="quiz-bonuses"[\s\S]*?<\/aside>/u)?.[0]||'';
+   assert.match(bonuses,/Отзывы \+ Портфолио<br>\+ Прайс/u);
+   assert.match(bonuses,/Расчёт стоимости<br>в мессенджер/u);
+   assert.equal((bonuses.match(/class="quiz-lock"/g)||[]).length,2);
+   assert.doesNotMatch(bonuses,/<a\b|Наши работы/u);
+  }else assert.doesNotMatch(markup,/quiz-next|>Далее/u,label+': modal consultations advance on selection');
   for(const name of names){
    const group=radios.filter(input=>input.name===name);
    assert.ok(group.every(input=>input.required),label+': '+name+' remains required');
@@ -232,7 +240,7 @@ test('service consultations mirror the six floating questions and retain lead co
   assert.equal(block,quiz(service,{sharedQuestions:true}),label+': use the shared service questions');
   assert.match(block,/<h2[^>]*>Рассчитайте стоимость работ по шагам<\/h2>/,label+': one estimate heading');
   assert.doesNotMatch(block,/class="quiz-intro"|class="quiz-progress-row"|name="name"/,label+': no duplicate service title, long introduction or name field');
-  assert.match(block,/class="quiz-controls"[\s\S]*class="quiz-step-progress"[\s\S]*Шаг 1 из 7[\s\S]*data-quiz-percent>14%[\s\S]*<progress id="quiz-progress" value="1" max="7"/,label+': progress starts after the controls');
+  assert.match(block,/class="quiz-controls"[\s\S]*class="quiz-step-progress"[\s\S]*Шаг 1 из 7[\s\S]*data-quiz-percent>14%[\s\S]*<progress id="quiz-progress" value="1" max="7"/,label+': progress shares the navigation row');
   assert.equal((block.match(/data-hint="[^"]+"/g)||[]).length,7,label+': one short hint per step');
   assert.doesNotMatch(block,/data-estimate-stage|data-estimate-preview|name="gift"/,label+': keep the consultation separate from the home estimate');
   const page=shellWithQuiz(markup,{path:'/'+label+'/'});
@@ -252,6 +260,9 @@ test('service consultations mirror the six floating questions and retain lead co
    return choices;
   });
   assert.deepEqual(answers[5],['Звонок','Telegram','MAX','WhatsApp','СМС'],label+': five contact methods');
+  for(const contacts of [steps.at(-1),widget.match(/<form id="ab-mini-form"[\s\S]*?<\/form>/u)?.[0]||'']){
+   assert.deepEqual([...contacts.matchAll(/data-channel-choice value="([^"]+)"/g)].map(m=>m[1]),answers[5],label+': contact method can be changed on the phone step');
+  }
   const inputs=inputsIn(block),servicesInForm=inputs.filter(input=>input.name==='service');
   assert.equal(servicesInForm.length,1,label+': one service context');
   const [topic]=servicesInForm;

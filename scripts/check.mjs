@@ -116,7 +116,9 @@ for(const [label,html,service] of consultationPages){
  assert.equal(blocks.length,1,label+': keep one existing consultation block');
  const block=blocks[0][0];
  assert.equal(block,quiz(service,{sharedQuestions:true}),label+': render the shared service consultation');
- assert.doesNotMatch(block,/data-estimate-stage|data-estimate-preview|name="gift"|quiz-next-button|>Далее/u,label+': keep the consultation layout and advance on selection');
+ assert.doesNotMatch(block,/data-estimate-stage|data-estimate-preview|name="gift"|quiz-shortcuts/u,label+': keep the consultation separate from the legacy estimate');
+ assert.match(block,/class="quiz-controls"[\s\S]*class="quiz-step-progress"[\s\S]*aria-label="Назад"[\s\S]*class="quiz-next-button" disabled>Далее/u,label+': progress and navigation share the footer');
+ assert.equal((block.match(/class="quiz-lock"/g)||[]).length,2,label+': two locked bonuses');
  assert.match(block,/<form\b(?=[^>]*\bdata-shared-questions\b)(?=[^>]*\bdata-lead-form="quiz")(?=[^>]*\bdata-total-steps="7")/,label+': six questions followed by contact details');
  assert.deepEqual([...block.matchAll(/<fieldset\b[^>]*\bdata-step="(\d+)"/g)].map(m=>Number(m[1])),[0,1,2,3,4,5,6],label+': consecutive consultation steps');
 }
