@@ -276,17 +276,6 @@ import {mountPhoneMask,phoneIsValid,phoneNationalDigits} from './phone-mask.mjs'
   let step=0,started=false;
   const steps=[...form.querySelectorAll('[data-step]')],lastStep=Math.max(0,steps.length-1),stepCount=form.querySelector('[id^="step-count"]'),progress=form.querySelector('[id^="quiz-progress"]'),back=form.querySelector('.back-button'),submit=form.querySelector('[type="submit"]');
   const stepPercent=form.querySelector('[data-quiz-percent]');
-  const channelChoices=form.querySelectorAll('[data-channel-choice]');
-  const syncChannel=()=>{
-   if(!channelChoices.length)return;
-   const selected=form.elements.namedItem('channel').value;
-   channelChoices.forEach(choice=>choice.setAttribute('aria-pressed',String(choice.value===selected)));
-  };
-  channelChoices.forEach(choice=>choice.addEventListener('click',()=>{
-   // Keep the original question as the sole source for the submitted answer.
-   form.elements.namedItem('channel').value=choice.value;
-   syncChannel();
-  }));
   const next=form.querySelector('.quiz-next-button');
   const syncNext=()=>{
    if(!next)return;
@@ -318,7 +307,6 @@ import {mountPhoneMask,phoneIsValid,phoneNationalDigits} from './phone-mask.mjs'
    back.hidden=back.disabled=step===0;
    submit.hidden=step!==lastStep;
    syncNext();
-   if(step===lastStep)syncChannel();
    form.querySelector('.form-error')?.replaceChildren();
    syncPreview();
    if(focus)steps[step]?.querySelector('legend,input[name="name"],input[name="phone"]')?.focus({preventScroll:true});
