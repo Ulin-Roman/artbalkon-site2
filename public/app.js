@@ -2,7 +2,7 @@ import {calculateFinishingEstimate} from './calculator-estimate.mjs';
 import {createCalculatorSceneLoader} from './calculator-scene-loader.mjs';
 import {mountRetentionPopup} from './retention-popup.mjs';
 import {hydrateVideo,mountResponsiveVideo,mountAmbientVideo,mountVisibleActivity} from './media-lifecycle.mjs';
-import {mountPhoneMask,phoneIsValid} from './phone-mask.mjs';
+import {mountPhoneMask,phoneIsValid,phoneNationalDigits} from './phone-mask.mjs';
 (() => {
  'use strict';
  const $=s=>document.querySelector(s);
@@ -276,6 +276,23 @@ import {mountPhoneMask,phoneIsValid} from './phone-mask.mjs';
   let step=0,started=false;
   const steps=[...form.querySelectorAll('[data-step]')],lastStep=Math.max(0,steps.length-1),stepCount=form.querySelector('[id^="step-count"]'),progress=form.querySelector('[id^="quiz-progress"]'),back=form.querySelector('.back-button'),submit=form.querySelector('[type="submit"]');
   const stepPercent=form.querySelector('[data-quiz-percent]');
+  const channelChoices=form.querySelectorAll('[data-channel-choice]');
+  const syncChannel=()=>{
+   if(!channelChoices.length)return;
+   const selected=form.elements.namedItem('channel').value;
+   channelChoices.forEach(choice=>choice.setAttribute('aria-pressed',String(choice.value===selected)));
+  };
+  channelChoices.forEach(choice=>choice.addEventListener('click',()=>{
+   // Keep the original question as the sole source for the submitted answer.
+   form.elements.namedItem('channel').value=choice.value;
+   syncChannel();
+  }));
+  const next=form.querySelector('.quiz-next-button');
+  const syncNext=()=>{
+   if(!next)return;
+   next.hidden=step===lastStep;
+   next.disabled=next.hidden||!steps[step].querySelector('input[type="radio"]:checked');
+  };
   const hint=form.closest('.quiz-layout')?.querySelector('[data-quiz-hint]');
   const inline=form.hasAttribute('data-inline-estimate'),section=inline?form.closest('.project-estimate-section'):null,gallery=section?.querySelector('[data-estimate-gallery]'),previews=[...(section?.querySelectorAll('[data-estimate-preview]')||[])];
   const begin=()=>{if(!started){track('quiz_start',inline?{source:'inline_estimate'}:{});started=true;}};
@@ -300,18 +317,33 @@ import {mountPhoneMask,phoneIsValid} from './phone-mask.mjs';
    if(hint)hint.textContent=steps[step].dataset.hint||'';
    back.hidden=back.disabled=step===0;
    submit.hidden=step!==lastStep;
+   syncNext();
+   if(step===lastStep)syncChannel();
    form.querySelector('.form-error')?.replaceChildren();
    syncPreview();
    if(focus)steps[step]?.querySelector('legend,input[name="name"],input[name="phone"]')?.focus({preventScroll:true});
   };
   const advance=()=>{begin();if(validate(form,steps[step]))showStep(Math.min(lastStep,step+1));};
   const controller={form,steps,lastStep,begin,showStep,advance,currentStep:()=>step,atLastStep:()=>step===lastStep};quizControllers.set(form,controller);
-  form.addEventListener('change',()=>{begin();syncPreview();form.querySelector('.form-error')?.replaceChildren();});
+  form.addEventListener('change',()=>{begin();syncPreview();syncNext();form.querySelector('.form-error')?.replaceChildren();});
   form.addEventListener('input',begin);
   back.addEventListener('click',()=>showStep(step-1));
+  next?.addEventListener('click',advance);
+  let keyboardSelection=false;
+  if(next)form.addEventListener('pointerdown',()=>{keyboardSelection=false;});
   form.addEventListener('keydown',e=>{
    const radio=e.target;
    if(step===lastStep||radio.type!=='radio'||!steps[step].contains(radio))return;
+   if(next){
+    // Let keyboard users browse the radios before confirming with Next.
+    keyboardSelection=true;
+    clearTimeout(pendingStep);
+    if(e.key==='Enter'){
+     e.preventDefault();
+     if(!e.repeat)radio.checked?advance():radio.click();
+    }
+    return;
+   }
    if(e.key!=='Enter'&&!(e.key===' '&&radio.checked))return;
    e.preventDefault();
    if(!e.repeat)radio.click();
@@ -323,9 +355,10 @@ import {mountPhoneMask,phoneIsValid} from './phone-mask.mjs';
    begin();
    syncPreview();
    clearTimeout(pendingStep);
+   if(next&&keyboardSelection)return;
    pendingStep=setTimeout(()=>{
     if(radio.checked&&steps[step].contains(radio))advance();
-   },280);
+   },next?200:280);
   });
   form.closest('dialog')?.addEventListener('close',()=>clearTimeout(pendingStep));
   form.addEventListener('reset',()=>{
@@ -367,9 +400,36 @@ import {mountPhoneMask,phoneIsValid} from './phone-mask.mjs';
   box.focus({preventScroll:true});
  }
  document.querySelectorAll('[data-lead-form]').forEach(form=>{if(formGoalState.bound.has(form))return;formGoalState.bound.add(form);let submitting=false,id=null;
+  const submit=form.querySelector('[type="submit"]');
+  const estimate=form.matches('[data-shared-questions],#ab-mini-form,#ab-contact-form');
+  const syncSubmit=()=>{
+   if(submitting||!submit.isConnected)return;
+   if(!estimate){submit.disabled=false;return;}
+   const phone=form.elements.namedItem('phone'),name=form.elements.namedItem('name');
+   const valid=phoneIsValid(phone.value);
+   submit.disabled=!valid||!form.elements.consent.checked||!!(name?.required&&!name.value.trim());
+   const repeated=!valid&&phoneNationalDigits(phone.value).length===10;
+   let note=form.querySelector('.ab-phone-warning');
+   if(repeated&&!note){
+    note=document.createElement('small');
+    note.className='ab-phone-warning';
+    note.setAttribute('role','alert');
+    note.textContent='Проверьте номер. Все цифры после +7 одинаковые.';
+    phone.after(note);
+   }
+   if(note&&!repeated)note.remove();
+   if(repeated)phone.setAttribute('aria-invalid','true');
+   else phone.removeAttribute('aria-invalid');
+  };
+  if(estimate){
+   form.addEventListener('input',syncSubmit);
+   form.addEventListener('change',syncSubmit);
+   form.addEventListener('reset',()=>requestAnimationFrame(syncSubmit));
+   window.addEventListener('pageshow',syncSubmit);
+  }
   form.addEventListener('submit',async e=>{e.preventDefault();if(submitting)return;
    const quizController=quizControllers.get(form);if(quizController&&!quizController.atLastStep()){quizController.advance();return;}if(!validate(form))return;
-   const submit=form.querySelector('[type="submit"]'),error=form.querySelector('.form-error');
+   const error=form.querySelector('.form-error');
    submitting=true;submit.disabled=true;submit.setAttribute('aria-busy','true');const old=submit.innerHTML;submit.textContent='Отправляем…';error.textContent='';
    try{
     await loadConfig();if(!config.leadEndpoint)throw new Error('Отправка заявок через сайт пока не подключена. Позвоните нам по номеру '+contactPhone().text+'.');const values=leadFields(form);id=id||crypto.randomUUID();
@@ -378,9 +438,9 @@ import {mountPhoneMask,phoneIsValid} from './phone-mask.mjs';
     retentionController?.leadSucceeded();
     showThanks(form,result.mode==='preview');
     if(result.mode!=='preview'){trackFormSubmission(id);if(form.dataset.leadForm==='quiz')track('quiz_complete');}
-   }catch(err){error.textContent=(err.name==='TimeoutError'||err.name==='AbortError')?'Ответ задерживается. Попробуйте ещё раз или позвоните нам.':err.message==='Failed to fetch'?'Нет соединения. Проверьте интернет и попробуйте ещё раз.':err.message;if(!config.leadEndpoint&&error.textContent.includes(contactPhone().text))appendContactEmail(error,form);submit.disabled=false;submit.removeAttribute('aria-busy');submit.innerHTML=old;submitting=false;}
+   }catch(err){error.textContent=(err.name==='TimeoutError'||err.name==='AbortError')?'Ответ задерживается. Попробуйте ещё раз или позвоните нам.':err.message==='Failed to fetch'?'Нет соединения. Проверьте интернет и попробуйте ещё раз.':err.message;if(!config.leadEndpoint&&error.textContent.includes(contactPhone().text))appendContactEmail(error,form);submit.removeAttribute('aria-busy');submit.innerHTML=old;submitting=false;syncSubmit();}
   });
-  form.querySelector('[type="submit"]').disabled=false;
+  syncSubmit();
  });
  const context=document.modelContext;
  const serviceOptions=quiz?[...quiz.querySelectorAll('input[type="radio"][name="service"]')]:[];
