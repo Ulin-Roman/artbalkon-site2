@@ -1,4 +1,4 @@
-import {previewHero,previewNav,servicePortfolio,miniQuestions,objectPhoto,channelPicker} from './preview-home.mjs';
+import {previewHero,previewNav,servicePortfolio,miniQuestions,objectPhoto} from './preview-home.mjs';
 import {renderServiceGallery} from './pvc-portfolio.mjs';
 import {serviceGalleries} from './service-galleries.mjs';
 import {retentionPopupStyles} from './retention-popup-styles.mjs';
@@ -415,7 +415,7 @@ export function quiz(subject=null,{consultation=true,withGift=false,withGlazingC
  const hidden=sharedQuestions?{service:context.hidden?.service||subject.title}:context.hidden;
  const questions=[
  ...steps,
- {title:consultation&&!sharedQuestions?'Как с вами связаться?':'Куда отправить расчёт?',contact:true}
+ {title:sharedQuestions?'Укажите номер телефона':consultation?'Как с вами связаться?':'Куда отправить расчёт?',contact:true}
 ];
  const totalSteps=questions.length,progress=quizProgress(totalSteps,context,sharedQuestions);
  const heading=consultation?'Получите <br>консультацию':context.heading,mobileTitle=consultation?'Получить консультацию':'Рассчитать стоимость',eyebrow=consultation?'БЕСПЛАТНАЯ КОНСУЛЬТАЦИЯ':'ПОНЯТНАЯ СТОИМОСТЬ',intro=consultation?'Ответьте на несколько коротких вопросов — менеджер разберётся в задаче и предложит подходящее решение.':'Ответьте только на вопросы, которые влияют на расчёт именно этой услуги.',note=consultation?'Замер и выезд бесплатно. Специалист уточнит детали и подскажет, какие материалы и работы подойдут вашему объекту.':'Замер и выезд бесплатно. После них учтём размеры, материалы и ваши пожелания для точного расчёта.',contactHint=consultation?'Менеджер свяжется с вами, ответит на вопросы и поможет подобрать решение.':'Менеджер уточнит размеры и детали, затем подготовит предварительную стоимость.',submitLabel=consultation&&!sharedQuestions?'Получить консультацию':'Получить расчёт';
@@ -426,7 +426,7 @@ export function quiz(subject=null,{consultation=true,withGift=false,withGlazingC
  const introPanel=sharedQuestions?'':`<div class="quiz-intro"><p class="eyebrow">${eyebrow}</p><h2 id="quiz-title">${heading}</h2><p class="explanatory-subtitle">${intro}</p><div class="quiz-note"><span aria-hidden="true">↗</span><p>${note}</p></div><a href="tel:${company.tel}" data-event="phone_click" class="quiz-phone">Или просто позвоните<br><strong>${company.phone}</strong></a>${emailLink}</div>`;
  const fields=questions.map((item,i)=>{
   const hint=sharedQuestions?` data-hint="${esc(quizHints[item.contact?'contact':item.name])}"`:'';
-  const contactCopy=sharedQuestions?(item.contact?channelPicker(uiIcon):''):`<p class="step-hint">${contactHint}</p>`;
+  const contactCopy=sharedQuestions?'':`<p class="step-hint">${contactHint}</p>`;
   const content=item.contact?contactCopy+contactFields('quiz-consent',{phoneOnly:sharedQuestions}):renderQuizOptions(item,sharedQuestions);
   return `<fieldset data-step="${i}"${hint}${i?' hidden':''}><legend tabindex="-1">${item.title}</legend>${content}</fieldset>`;
  }).join('');

@@ -312,35 +312,6 @@ dialog.ab-contact{
 .ab-channel label:first-child{grid-column:1/-1}
 .ab-channel .ab-options label>span{min-height:41px;gap:4px;padding:4px 1px;border-radius:11px;font-size:13px;letter-spacing:-.02em;white-space:nowrap}
 .ab-channel :is(svg,img){flex:none;color:var(--ab-teal);width:18px;height:18px}
-.ab-channel-picker{
- grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;
- background:linear-gradient(125deg,#d9f5f2,#c7ebeb 60%,#e0f3f5)
-}
-.quiz-form .ab-channel-picker{margin-bottom:18px}
-.ab-channel-picker button{
- display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;min-width:0;
- padding:4px 2px;border-radius:12px;border:1px solid transparent;
- background:transparent;font:inherit;font-weight:500;font-size:15px;line-height:1.25;color:#24494b
-}
-.ab-channel-picker :is(svg,img){flex:none;color:var(--ab-teal);width:19px;height:19px}
-.ab-channel-picker button:focus-visible{outline:2px solid var(--ab-teal);outline-offset:-2px}
-.ab-channel-picker button:hover{background:#ffffff80}
-.ab-channel-picker button[aria-pressed=true]{
- font-weight:600;color:#112c2e;background:linear-gradient(165deg,#fff,#f8fffeeb);border-color:#fff;
- box-shadow:0 1px 2px #0f505429,0 3px 7px #124b5114
-}
-.ab-mini .ab-channel-picker{grid-template-columns:repeat(6,minmax(0,1fr))}
-.ab-mini .ab-channel-picker button{grid-column:span 2;font-size:13px;gap:4px;min-height:40px}
-.ab-mini .ab-channel-picker button:nth-child(n+4){grid-column:span 3}
-@media(max-width:680px),(min-width:901px) and (max-width:1050px){
- .quiz-form .ab-channel-picker{grid-template-columns:repeat(6,minmax(0,1fr));margin-bottom:12px}
- .quiz-form .ab-channel-picker button{grid-column:span 2;font-size:14px;gap:4px}
- .quiz-form .ab-channel-picker button:nth-child(n+4){grid-column:span 3}
-}
-@media(max-width:380px){
- .ab-mini .ab-channel-picker button,.quiz-form .ab-channel-picker button{font-size:12px;gap:3px}
- .ab-channel-picker :is(svg,img){width:15px;height:15px}
-}
 .ab-phone-warning{display:block;color:#a33029;font-size:13px;line-height:1.3;font-weight:500}
 .ab-contact .ab-btn{min-height:50px;font-size:16px;margin:2px 0 0;cursor:pointer}
 :is(.ab-contact,.ab-mini) .ab-btn:disabled{background:linear-gradient(180deg,#73afaf,#599596);border-color:#6aa3a3;box-shadow:none;filter:none;opacity:1;cursor:not-allowed;transform:none}

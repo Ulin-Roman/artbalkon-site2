@@ -124,11 +124,6 @@ function contactChannels(uiIcon){
   ['СМС','Отправьте СМС',channelIcons.СМС]
  ];
 }
-export function channelPicker(uiIcon){
- return `<div class="ab-options ab-channel-picker" role="group" aria-label="Способ связи">
-  ${contactChannels(uiIcon).map(([label,,icon])=>`<button type="button" data-channel-choice value="${label}" aria-pressed="false">${icon}<span>${label}</span></button>`).join('')}
- </div>`;
-}
 const estimateFields=(mini=false)=>`<input type="hidden" name="calculation">
     ${mini?'<input type="hidden" name="variant" value="mini-estimate">':'<input class="ab-entry" type="text" name="name" aria-label="Ваше имя" autocomplete="given-name" placeholder="Ваше имя" maxlength="70" required>'}
     <input class="ab-entry" type="tel" name="phone" aria-label="Номер телефона" inputmode="tel" autocomplete="tel" placeholder="+7 (___) ___-__-__" maxlength="18" required>`;
@@ -230,7 +225,7 @@ function miniEstimate(consent,uiIcon){
   <dialog id="ab-mini-panel" aria-labelledby="ab-mini-title">
    <div class="ab-mini-head">
     ${avatar}
-    <div><strong id="ab-mini-title">Светлана</strong><small>Руководитель отдела продаж</small></div>
+    <div><strong id="ab-mini-title">Светлана</strong><small>Рассчитаю цену</small></div>
     <button class="ab-mini-close" type="button" aria-label="Свернуть расчёт"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M5 5l10 10M5 15 15 5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
    </div>
    <div class="ab-mini-body">
@@ -241,11 +236,10 @@ function miniEstimate(consent,uiIcon){
      </div>
     </div>`).join('')}
     <div class="ab-mini-step" hidden>
-     <h3 tabindex="-1">Куда отправить расчёт?</h3>
+     <h3 tabindex="-1">Укажите номер телефона</h3>
      <form id="ab-mini-form" data-lead-form="callback" novalidate>
       <div class="ab-review"></div>
       ${estimateFields(true)}
-      ${channelPicker(uiIcon)}
       <button type="submit" class="ab-btn" disabled>Получить расчёт</button>
       ${consent('ab-mini-consent')}
       <p class="form-error" role="status"></p>
