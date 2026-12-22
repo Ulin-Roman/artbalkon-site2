@@ -71,7 +71,7 @@ import {mountPhoneMask,phoneIsValid} from './phone-mask.mjs';
   return {href:'tel:+74951653905',text:'+7 (495) 165-39-05'};
  }
  function appendContactEmail(container,form){
-  if(form.matches('#gift-lead-modal form,#ab-contact-form,#ab-mini-form,.final-lead-form,[data-calc-lead],[data-lead-form="callback-popup"]'))return;
+  if(form.matches('#gift-lead-modal form,#ab-contact-form,#ab-mini-form,[data-shared-questions],.final-lead-form,[data-calc-lead],[data-lead-form="callback-popup"]'))return;
   if(container.matches('.form-error')&&form.closest('.quiz-layout')?.querySelector('.quiz-intro .contact-email'))return;
   const email=$('footer a.contact-email[href^="mailto:"]');
   if(!email)return;
@@ -87,7 +87,17 @@ import {mountPhoneMask,phoneIsValid} from './phone-mask.mjs';
   configRequest=fetch(new URL('site-config.json',siteBase),{cache:'no-store',signal:controller.signal}).then(r=>{if(!r.ok)throw Error();return r.json();}).then(c=>{
   if(!c||typeof c!=='object'||Array.isArray(c))throw Error();
   config=c;
-  if(!c.leadEndpoint)document.querySelectorAll('[data-lead-form]').forEach(form=>{const note=form.querySelector('.form-error');if(note){note.textContent='Отправка заявок через сайт пока не подключена. Позвоните нам по номеру '+contactPhone().text+'.';appendContactEmail(note,form);}});
+  if(!c.leadEndpoint)document.querySelectorAll('[data-lead-form]').forEach(form=>{
+   const contact=form.querySelector('fieldset[data-hint] input[name="phone"]')?.closest('fieldset');
+   if(contact){
+    contact.dataset.hint='Демоверсия. Заявки не отправляются.';
+    const hint=form.closest('.quiz-layout')?.querySelector('[data-quiz-hint]');
+    if(hint&&!contact.hidden)hint.textContent=contact.dataset.hint;
+    return;
+   }
+   const note=form.querySelector('.form-error');
+   if(note){note.textContent='Отправка заявок через сайт пока не подключена. Позвоните нам по номеру '+contactPhone().text+'.';appendContactEmail(note,form);}
+  });
   if(c.whatsapp){try{const url=new URL(c.whatsapp);if(['wa.me','api.whatsapp.com','www.whatsapp.com'].includes(url.hostname)&&url.protocol==='https:')document.querySelectorAll('.final-links').forEach(container=>{const link=document.createElement('a');link.className='messenger';link.href=url.href;link.target='_blank';link.rel='noopener';link.dataset.event='whatsapp_click';link.textContent='Написать в WhatsApp ↗';container.append(link);});}catch{}}
   scheduleIdle(()=>{(c.externalScripts||[]).forEach(s=>{try{const url=new URL(typeof s==='string'?s:s.src);if(url.protocol!=='https:')return;const tag=document.createElement('script');tag.src=url.href;tag.async=true;if(s.id)tag.id=s.id;document.head.append(tag);}catch{}});});
   configLoaded=true;return config;
@@ -265,6 +275,8 @@ import {mountPhoneMask,phoneIsValid} from './phone-mask.mjs';
  document.querySelectorAll('[data-lead-form="quiz"]').forEach(form=>{
   let step=0,started=false;
   const steps=[...form.querySelectorAll('[data-step]')],lastStep=Math.max(0,steps.length-1),stepCount=form.querySelector('[id^="step-count"]'),progress=form.querySelector('[id^="quiz-progress"]'),back=form.querySelector('.back-button'),submit=form.querySelector('[type="submit"]');
+  const stepPercent=form.querySelector('[data-quiz-percent]');
+  const hint=form.closest('.quiz-layout')?.querySelector('[data-quiz-hint]');
   const inline=form.hasAttribute('data-inline-estimate'),section=inline?form.closest('.project-estimate-section'):null,gallery=section?.querySelector('[data-estimate-gallery]'),previews=[...(section?.querySelectorAll('[data-estimate-preview]')||[])];
   const begin=()=>{if(!started){track('quiz_start',inline?{source:'inline_estimate'}:{});started=true;}};
   const syncPreview=()=>{
@@ -284,6 +296,8 @@ import {mountPhoneMask,phoneIsValid} from './phone-mask.mjs';
    steps.forEach((el,i)=>el.hidden=i!==step);
    stepCount.textContent='Шаг '+(step+1)+' из '+steps.length;
    progress.max=steps.length;progress.value=step+1;
+   if(stepPercent)stepPercent.textContent=Math.round((step+1)*100/steps.length)+'%';
+   if(hint)hint.textContent=steps[step].dataset.hint||'';
    back.hidden=back.disabled=step===0;
    submit.hidden=step!==lastStep;
    form.querySelector('.form-error')?.replaceChildren();
