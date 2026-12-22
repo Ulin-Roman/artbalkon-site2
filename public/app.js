@@ -71,7 +71,7 @@ import {mountPhoneMask,phoneIsValid,phoneNationalDigits} from './phone-mask.mjs'
   return {href:'tel:+74951653905',text:'+7 (495) 165-39-05'};
  }
  function appendContactEmail(container,form){
-  if(form.matches('#gift-lead-modal form,#ab-contact-form,#ab-mini-form,[data-shared-questions],.final-lead-form,[data-calc-lead],[data-lead-form="callback-popup"]'))return;
+  if(form.matches('#callback-modal form,#gift-lead-modal form,#ab-contact-form,#ab-mini-form,[data-shared-questions],.final-lead-form,[data-calc-lead],[data-lead-form="callback-popup"]'))return;
   if(container.matches('.form-error')&&form.closest('.quiz-layout')?.querySelector('.quiz-intro .contact-email'))return;
   const email=$('footer a.contact-email[href^="mailto:"]');
   if(!email)return;
