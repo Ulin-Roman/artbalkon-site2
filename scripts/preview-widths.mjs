@@ -157,7 +157,7 @@ function verify(servicePaths){
      test(find('header a[href^="tel:"]').offsetWidth>0,'phone stays visible');
      const head=w.getComputedStyle(find('.ab-mini-head'));
      test(head.backgroundImage.includes('linear-gradient')&&head.color==='rgb(255, 255, 255)','mini quiz has a teal header with white text');
-     test(!!(mini.elements.phone.compareDocumentPosition(mini.querySelector('.ab-channel-picker'))&w.Node.DOCUMENT_POSITION_FOLLOWING),'phone precedes the final contact selector');
+     test(steps.at(-1).dataset.question==='channel'&&steps.at(-1).querySelectorAll('[data-answer]').length===5&&!mini.querySelector('.ab-channel-picker,[data-channel-choice]'),'mini quiz asks for the contact method only on step six');
      // Test the deferred state, then measure the real template in this offline QA frame.
      // Navigation and remote frames are intentionally blocked by the test server CSP.
      const mapPanel=find('.contact-map');

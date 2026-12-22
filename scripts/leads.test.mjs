@@ -260,9 +260,9 @@ test('service consultations mirror the six floating questions and retain lead co
    return choices;
   });
   assert.deepEqual(answers[5],['Звонок','Telegram','MAX','WhatsApp','СМС'],label+': five contact methods');
-  for(const contacts of [steps.at(-1),widget.match(/<form id="ab-mini-form"[\s\S]*?<\/form>/u)?.[0]||'']){
-   assert.deepEqual([...contacts.matchAll(/data-channel-choice value="([^"]+)"/g)].map(m=>m[1]),answers[5],label+': contact method can be changed on the phone step');
-  }
+  assert.deepEqual([...steps.at(-1).matchAll(/data-channel-choice value="([^"]+)"/g)].map(m=>m[1]),answers[5],label+': full quiz allows changing the contact method on the phone step');
+  assert.match(widget,/<form id="ab-mini-form"[\s\S]*?name="phone"/u,label+': mini quiz keeps the phone field');
+  assert.doesNotMatch(widget,/data-channel-choice|ab-channel-picker/,label+': mini quiz asks for the contact method only once');
   const inputs=inputsIn(block),servicesInForm=inputs.filter(input=>input.name==='service');
   assert.equal(servicesInForm.length,1,label+': one service context');
   const [topic]=servicesInForm;
