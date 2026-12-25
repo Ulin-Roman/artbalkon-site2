@@ -655,7 +655,12 @@ function verify(servicePaths){
           checkTextGrid(frame);
           checkReviews(frame);
           const mini=doc.querySelector('#ab-mini-panel .ab-mini-head small');
-          if(mini&&mini.textContent.trim()!=='Рассчитать стоимость')throw Error('Mini quiz subtitle');
+          if(mini){
+            if(mini.textContent.trim()!=='Рассчитать стоимость')throw Error('Mini quiz subtitle');
+            for(const selector of ['.ab-mini-launch strong','#ab-mini-title']){
+              if(doc.querySelector(selector)?.textContent.trim()!=='Светлана Зыкова')throw Error('Mini quiz name: '+selector);
+            }
+          }
           const top=doc.querySelector('.finish-calc-topline');
           if(top){
             for(const [field,group] of [['.finish-calc-gift',px<=700?'floor':'walls'],['[name=length]','exterior'],['[name=width]','lighting']]){
